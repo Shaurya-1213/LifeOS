@@ -1,0 +1,21 @@
+export enum DocumentType {
+  Identity = 'Identity',
+  Passport = 'Passport',
+  DrivingLicense = 'Driving License',
+  Aadhaar = 'Aadhaar',
+  PAN = 'PAN',
+  VehicleRC = 'Vehicle RC',
+  Insurance = 'Insurance',
+  PUC = 'PUC',
+  Invoice = 'Invoice',
+  Receipt = 'Receipt',
+  MedicalReport = 'Medical Report',
+  Prescription = 'Prescription',
+  Certificate = 'Certificate',
+  Warranty = 'Warranty',
+  BusinessContract = 'Business Contract',
+  GST = 'GST',
+  Tax = 'Tax',
+  Education = 'Education',
+  Other = 'Other'
+}

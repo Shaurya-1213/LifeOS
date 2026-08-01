@@ -15,7 +15,13 @@ import {
   createBirthdaySchema, updateBirthdaySchema
 } from './validation/productivity.schema';
 
+import { ProductivitySearchProvider } from './services/ProductivitySearchProvider';
+import { EntityRegistry } from '../../shared/services/EntityRegistry';
+
 const router = Router();
+
+const productivitySearchProvider = new ProductivitySearchProvider();
+EntityRegistry.getInstance().registerSearchProvider('Productivity', productivitySearchProvider);
 
 router.use(requireAuth);
 

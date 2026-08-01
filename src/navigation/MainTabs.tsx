@@ -7,8 +7,15 @@ import { useAppTheme } from '@/theme/ThemeProvider';
 
 import { HomeStack } from '@/modules/dashboard/navigation/HomeStack';
 import { ProductivityStack } from '@/modules/productivity/navigation/ProductivityStack';
-import { ExploreStack } from '@/navigation/stacks/ExploreStack';
+import { PersonalStack } from '@/modules/personal/navigation/PersonalStack';
 import { SettingsStack } from '@/modules/settings/navigation/SettingsStack';
+import { MemoriesStack } from '@/modules/memories/navigation/MemoriesStack';
+import { TravelStack } from '@/modules/travel/navigation/TravelStack';
+import { VehicleStack } from '@/modules/vehicle/navigation/VehicleStack';
+import { DocumentStack } from '@/modules/documents/navigation/DocumentStack';
+import { BusinessStack } from '@/modules/business/navigation/BusinessStack';
+import { EntertainmentStack } from '@/modules/entertainment/navigation/EntertainmentStack';
+import { FoodStack } from '@/modules/food/navigation/FoodStack';
 import { QuickAddBottomSheet } from '@/shared/components/QuickAddBottomSheet';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -75,12 +82,82 @@ export function MainTabs() {
           }}
         />
         <Tab.Screen
-          name="ExploreTab"
-          component={ExploreStack}
+          name="PersonalTab"
+          component={PersonalStack}
           options={{
-            tabBarLabel: 'Explore',
+            tabBarLabel: 'Personal',
             tabBarIcon: ({ color, size }) => (
-              <MaterialIcons name="explore" size={size} color={color} />
+              <MaterialIcons name="person" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="MemoriesTab"
+          component={MemoriesStack}
+          options={{
+            tabBarLabel: 'Memories',
+            tabBarIcon: ({ color, size }) => (
+              <MaterialIcons name="photo-album" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="TravelTab"
+          component={TravelStack}
+          options={{
+            tabBarLabel: 'Travel',
+            tabBarIcon: ({ color, size }) => (
+              <MaterialIcons name="flight" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="VehicleTab"
+          component={VehicleStack}
+          options={{
+            tabBarLabel: 'Vehicle',
+            tabBarIcon: ({ color, size }) => (
+              <MaterialIcons name="directions-car" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="DocumentTab"
+          component={DocumentStack}
+          options={{
+            tabBarLabel: 'Docs',
+            tabBarIcon: ({ color, size }) => (
+              <MaterialIcons name="folder" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="BusinessTab"
+          component={BusinessStack}
+          options={{
+            tabBarLabel: 'Business',
+            tabBarIcon: ({ color, size }) => (
+              <MaterialIcons name="business-center" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="EntertainmentTab"
+          component={EntertainmentStack}
+          options={{
+            tabBarLabel: 'Media',
+            tabBarIcon: ({ color, size }) => (
+              <MaterialIcons name="local-movies" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="FoodTab"
+          component={FoodStack}
+          options={{
+            tabBarLabel: 'Food',
+            tabBarIcon: ({ color, size }) => (
+              <MaterialIcons name="restaurant" size={size} color={color} />
             ),
           }}
         />

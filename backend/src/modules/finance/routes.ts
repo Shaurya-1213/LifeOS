@@ -15,7 +15,13 @@ import {
   createExpenseCategorySchema
 } from './validation/finance.schema';
 
+import { FinanceSearchProvider } from './services/FinanceSearchProvider';
+import { EntityRegistry } from '../../shared/services/EntityRegistry';
+
 const router = Router();
+
+const financeSearchProvider = new FinanceSearchProvider();
+EntityRegistry.getInstance().registerSearchProvider('Finance', financeSearchProvider);
 
 router.use(requireAuth);
 

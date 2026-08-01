@@ -1,0 +1,42 @@
+import { ISearchProvider, SearchResult } from '../../../shared/interfaces/Providers';
+import { NotificationModel } from '../models/Notification';
+
+export class NotificationSearchProvider implements ISearchProvider {
+  async search(query: string, options?: any): Promise<SearchResult[]> {
+    if (!query) return [];
+    
+    const items = await NotificationModel.find({
+      title: { $regex: query, $options: 'i' },
+      userId: 'user123'
+    }).limit(10);
+
+    return items.map(item => ({
+      id: item._id.toString(),
+      type: 'Notification',
+      title: item.title,
+      subtitle: item.description,
+      score: 0,
+      metadata: {
+        entityType: 'Notification',
+        entityName: item.title,
+        displayTitle: item.title,
+        navigation: { screen: 'NotificationCenter', params: { id: item._id } },
+        searchText: item.title + ' ' + (item.description || ''),
+        keywords: [],
+        favorite: false,
+        lastUpdated: item.updatedAt
+      }
+    }));
+  }
+
+  async suggest(query: string): Promise<string[]> { return []; }
+  async index(entityId: string, data: any): Promise<void> {}
+  async recent(userId: string): Promise<SearchResult[]> { return []; }
+  async reindex(): Promise<void> {}
+  async getEntity(entityId: string): Promise<any> { return null; }
+  supports(entityType: string): boolean { return entityType === 'Notification'; }
+  
+  async health(): Promise<boolean> { return true; }
+  async entityCount(): Promise<number> { return await NotificationModel.countDocuments(); }
+  async lastIndexed(): Promise<Date> { return new Date(); }
+}
