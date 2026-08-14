@@ -27,4 +27,6 @@ const SearchSessionSchema = new Schema<ISearchSession>(
   { timestamps: true }
 );
 
+SearchSessionSchema.index({ userId: 1 });
+
 export const SearchSessionModel = mongoose.model<ISearchSession>('SearchSession', SearchSessionSchema);

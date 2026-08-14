@@ -2,6 +2,7 @@ import { NotificationProviderRegistry } from '../notifications/NotificationProvi
 import { NotificationFactory } from '../notifications/NotificationFactory';
 import { EventBus } from '../EventBus';
 import { Reminder } from '../../interfaces/notification/Notification';
+import { PromisePool } from '../../utils/PromisePool';
 
 export class ReminderEngine {
   async execute(userId: string): Promise<void> {
@@ -11,19 +12,26 @@ export class ReminderEngine {
     let allReminders: Reminder[] = [];
 
     // 1. Concurrent Provider Execution
-    await Promise.all(providers.map(async (provider) => {
-      try {
+    const results = await PromisePool.mapSettled(
+      providers,
+      async (provider) => {
         const reminders = await provider.getReminders(userId);
-        allReminders = allReminders.concat(reminders);
-        
         EventBus.getInstance().publish('Notification:ReminderGenerated', {
           provider: provider.constructor.name,
           count: reminders.length
         });
-      } catch (error) {
-        console.error(`Provider failed to fetch reminders`, error);
+        return reminders;
+      },
+      { concurrency: 5 }
+    );
+
+    for (const result of results) {
+      if (result.status === 'fulfilled') {
+        allReminders = allReminders.concat(result.value);
+      } else {
+        console.error(`Provider failed to fetch reminders`, result.reason);
       }
-    }));
+    }
 
     // 2. Sort by Priority & Date
     allReminders.sort((a, b) => {

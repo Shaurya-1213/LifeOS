@@ -34,4 +34,6 @@ const foodExperienceSchema = new Schema<IFoodExperience>({
 
 applyBaseSchema(foodExperienceSchema);
 
+foodExperienceSchema.index({ workspaceId: 1 });
+
 export const FoodExperience = mongoose.model<IFoodExperience>('FoodExperience', foodExperienceSchema);

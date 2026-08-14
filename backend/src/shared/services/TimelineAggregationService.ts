@@ -1,3 +1,5 @@
+import { PromisePool } from '../utils/PromisePool';
+
 export interface ITimelineEvent {
   id: string;
   type: string; // e.g., 'Memory', 'Achievement', 'Journal', 'Birthday'
@@ -20,11 +22,21 @@ export class TimelineAggregationService {
   }
 
   async getTimeline(userId: string, startDate?: Date, endDate?: Date): Promise<ITimelineEvent[]> {
-    const eventPromises = this.providers.map(provider => provider.getEvents(userId, startDate, endDate));
-    const eventsArrays = await Promise.all(eventPromises);
+    const results = await PromisePool.mapSettled(
+      this.providers,
+      async (provider) => await provider.getEvents(userId, startDate, endDate),
+      { concurrency: 5 }
+    );
     
     // Flatten the arrays
-    const allEvents = eventsArrays.flat();
+    const allEvents: ITimelineEvent[] = [];
+    for (const result of results) {
+      if (result.status === 'fulfilled') {
+        allEvents.push(...result.value);
+      } else {
+        console.error(`[TimelineAggregationService] Provider failed`, result.reason);
+      }
+    }
     
     // Sort by date descending
     allEvents.sort((a, b) => b.date.getTime() - a.date.getTime());

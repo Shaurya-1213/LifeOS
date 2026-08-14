@@ -54,4 +54,6 @@ const meetingSchema = new Schema<IMeeting>({
 
 applyBaseSchema(meetingSchema);
 
+actionItemSchema.index({ workspaceId: 1 });
+
 export const Meeting = mongoose.model<IMeeting>('Meeting', meetingSchema);

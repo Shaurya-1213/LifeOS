@@ -93,5 +93,8 @@ companySchema.pre('save', function(next: any) {
   next();
 });
 
+businessAIMetadataSchema.index({ workspaceId: 1 });
+businessAIMetadataSchema.index({ status: 1 });
+
 export const Company = mongoose.model<ICompany>('Company', companySchema);
 export { businessAIMetadataSchema };

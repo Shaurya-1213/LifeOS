@@ -1,5 +1,5 @@
 import { IAITool, ToolResult } from '../../../interfaces/ai/AI';
-import { TrendModel } from '../../../../modules/intelligence/models/Trend';
+import { IntelligenceQueryService } from '../../intelligence/IntelligenceQueryService';
 
 export class TrendsTool implements IAITool {
   name = 'TrendsTool';
@@ -21,9 +21,7 @@ export class TrendsTool implements IAITool {
     const workspaceId = context?.workspaceId;
     const start = Date.now();
 
-    const query: any = {};
-    if (workspaceId) query.workspaceId = workspaceId;
-    const data = await TrendModel.find(query).sort({ importance: -1 }).limit(Math.min(limit, 20)).lean();
+    const data = await IntelligenceQueryService.getTrends(workspaceId, limit);
     
     return { toolName: this.name, status: 'success', executionTime: Date.now() - start, confidence: 1.0, data };
   }

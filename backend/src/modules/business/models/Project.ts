@@ -60,4 +60,7 @@ projectSchema.pre('save', function(next: any) {
   next();
 });
 
+projectSchema.index({ workspaceId: 1 });
+projectSchema.index({ status: 1 });
+
 export const Project = mongoose.model<IProject>('Project', projectSchema);

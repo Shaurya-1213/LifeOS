@@ -25,4 +25,6 @@ const SearchPreferencesSchema = new Schema<ISearchPreferences>(
   { timestamps: true }
 );
 
+SearchPreferencesSchema.index({ userId: 1 });
+
 export const SearchPreferencesModel = mongoose.model<ISearchPreferences>('SearchPreferences', SearchPreferencesSchema);

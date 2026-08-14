@@ -27,4 +27,6 @@ const UserSessionSchema = new Schema<IUserSession>({
 }, { timestamps: true });
 
 applyBaseSchema(UserSessionSchema);
+UserSessionSchema.index({ userId: 1 });
+
 export const UserSessionModel = mongoose.model<IUserSession>('UserSession', UserSessionSchema);

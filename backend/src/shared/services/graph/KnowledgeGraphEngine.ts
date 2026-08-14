@@ -2,6 +2,7 @@ import { GraphProviderRegistry } from './GraphProviderRegistry';
 import { GraphNodeModel } from '../../../modules/graph/models/GraphNode';
 import { GraphEdgeModel } from '../../../modules/graph/models/GraphEdge';
 import { EventBus } from '../EventBus';
+import { PromisePool } from '../../utils/PromisePool';
 
 export class KnowledgeGraphEngine {
   async rebuildGraph(userId: string): Promise<void> {
@@ -9,38 +10,51 @@ export class KnowledgeGraphEngine {
     const providers = registry.getProviders();
 
     // 1. Concurrent Execution
-    await Promise.all(providers.map(async (provider) => {
-      try {
+    const results = await PromisePool.mapSettled(
+      providers,
+      async (provider) => {
         const nodes = await provider.publishNodes(userId);
         const edges = await provider.publishEdges(userId);
 
-        // 2. Publish Nodes (Upsert deduplication)
-        for (const node of nodes) {
-          await GraphNodeModel.findOneAndUpdate(
-            { userId, entityId: node.entityId },
-            { $set: node },
-            { upsert: true }
-          );
+        // 2. Publish Nodes (Upsert deduplication via bulkWrite)
+        if (nodes.length > 0) {
+          const nodeBulkOps = nodes.map(node => ({
+            updateOne: {
+              filter: { userId, entityId: node.entityId },
+              update: { $set: node },
+              upsert: true
+            }
+          }));
+          await GraphNodeModel.bulkWrite(nodeBulkOps);
         }
 
-        // 3. Publish Edges (Soft-delete old active edges, create new)
-        for (const edge of edges) {
-          // Mark obsolete edges inactive
-          await GraphEdgeModel.updateMany(
-            { userId, source: edge.source, target: edge.target, relationshipType: edge.relationshipType, isActive: true },
-            { $set: { isActive: false } }
-          );
-
-          await GraphEdgeModel.create({
-            userId,
-            ...edge,
-            isActive: true
-          });
+        // 3. Publish Edges (Soft-delete old active edges, create new via bulkWrite)
+        if (edges.length > 0) {
+          const edgeBulkOps: any[] = [];
+          for (const edge of edges) {
+            edgeBulkOps.push({
+              updateMany: {
+                filter: { userId, source: edge.source, target: edge.target, relationshipType: edge.relationshipType, isActive: true },
+                update: { $set: { isActive: false } }
+              }
+            });
+            edgeBulkOps.push({
+              insertOne: {
+                document: { userId, ...edge, isActive: true }
+              }
+            });
+          }
+          await GraphEdgeModel.bulkWrite(edgeBulkOps);
         }
-      } catch (error) {
-        console.error(`Graph provider execution failed`, error);
+      },
+      { concurrency: 3 }
+    );
+
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        console.error(`[KnowledgeGraphEngine] Graph provider execution failed`, result.reason);
       }
-    }));
+    }
 
     EventBus.getInstance().publish('Graph:GraphRebuilt', { userId, timestamp: new Date() });
   }

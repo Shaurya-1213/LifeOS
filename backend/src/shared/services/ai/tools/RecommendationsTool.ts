@@ -1,5 +1,5 @@
 import { IAITool, ToolResult } from '../../../interfaces/ai/AI';
-import { RecommendationModel } from '../../../../modules/intelligence/models/Recommendation';
+import { IntelligenceQueryService } from '../../intelligence/IntelligenceQueryService';
 
 export class RecommendationsTool implements IAITool {
   name = 'RecommendationsTool';
@@ -21,9 +21,7 @@ export class RecommendationsTool implements IAITool {
     const workspaceId = context?.workspaceId;
     const start = Date.now();
 
-    const query: any = { isDismissed: false };
-    if (workspaceId) query.workspaceId = workspaceId;
-    const data = await RecommendationModel.find(query).sort({ importance: -1 }).limit(Math.min(limit, 20)).lean();
+    const data = await IntelligenceQueryService.getRecommendations(workspaceId, limit);
     
     return { toolName: this.name, status: 'success', executionTime: Date.now() - start, confidence: 1.0, data };
   }

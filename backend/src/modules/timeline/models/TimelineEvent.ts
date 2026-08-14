@@ -47,4 +47,7 @@ const TimelineEventSchema = new Schema<ITimelineEvent>({
   generatedBy: { type: String, default: 'System' }
 }, { timestamps: true });
 
+TimelineEventSchema.index({ userId: 1, createdAt: -1 });
+TimelineEventSchema.index({ entityId: 1 });
+
 export const TimelineEventModel = mongoose.model<ITimelineEvent>('TimelineEvent', TimelineEventSchema);

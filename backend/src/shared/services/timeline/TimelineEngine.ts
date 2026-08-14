@@ -5,6 +5,7 @@ import { TimelineContextBuilder } from './TimelineContextBuilder';
 import { TimelineRankingService } from './TimelineRankingService';
 import { TimelineGroupingService } from './TimelineGroupingService';
 import { EventBus } from '../EventBus';
+import { PromisePool } from '../../utils/PromisePool';
 
 export class TimelineEngine {
   /**
@@ -16,14 +17,18 @@ export class TimelineEngine {
     let allEvents: any[] = [];
     
     // Concurrently fetch from all providers
-    await Promise.all(providers.map(async (provider) => {
-      try {
-        const events = await provider.getTimelineEvents(userId);
-        allEvents = [...allEvents, ...events];
-      } catch (err) {
-        console.error(`Provider ${provider.domain} failed:`, err);
+    const results = await PromisePool.mapSettled(providers, async (provider) => {
+      const events = await provider.getTimelineEvents(userId);
+      return events;
+    }, { concurrency: 3 });
+
+    for (const result of results) {
+      if (result.status === 'fulfilled') {
+        allEvents = [...allEvents, ...result.value];
+      } else {
+        console.error(`Provider execution failed:`, result.reason);
       }
-    }));
+    }
 
     // Normalize
     const normalized = TimelineNormalizer.normalize(allEvents);

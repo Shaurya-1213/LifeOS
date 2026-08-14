@@ -8,6 +8,7 @@ import {
   IRecommendation, 
   IAnomaly 
 } from '../../interfaces/intelligence';
+import { PromisePool } from '../../utils/PromisePool';
 
 export class IntelligenceEngine {
   private static instance: IntelligenceEngine;
@@ -31,7 +32,7 @@ export class IntelligenceEngine {
     const recommendationProviders = registry.getRecommendationProviders();
     const anomalyProviders = registry.getAnomalyProviders();
 
-    // Execute concurrently using Promise.allSettled to handle failures gracefully
+    // Execute concurrently using PromisePool to handle failures gracefully
     const [
       insightResults,
       trendResults,
@@ -39,11 +40,11 @@ export class IntelligenceEngine {
       recommendationResults,
       anomalyResults
     ] = await Promise.all([
-      Promise.allSettled(insightProviders.map(p => p.generateInsights(workspaceId))),
-      Promise.allSettled(trendProviders.map(p => p.generateTrends(workspaceId))),
-      Promise.allSettled(patternProviders.map(p => p.generatePatterns(workspaceId))),
-      Promise.allSettled(recommendationProviders.map(p => p.generateRecommendations(workspaceId))),
-      Promise.allSettled(anomalyProviders.map(p => p.detectAnomalies(workspaceId)))
+      PromisePool.mapSettled(insightProviders, p => p.generateInsights(workspaceId), { concurrency: 3 }),
+      PromisePool.mapSettled(trendProviders, p => p.generateTrends(workspaceId), { concurrency: 3 }),
+      PromisePool.mapSettled(patternProviders, p => p.generatePatterns(workspaceId), { concurrency: 3 }),
+      PromisePool.mapSettled(recommendationProviders, p => p.generateRecommendations(workspaceId), { concurrency: 3 }),
+      PromisePool.mapSettled(anomalyProviders, p => p.detectAnomalies(workspaceId), { concurrency: 3 })
     ]);
 
     let insights: IInsight[] = this.extractSettledResults(insightResults);

@@ -17,4 +17,6 @@ const genreSchema = new Schema<IGenre>({
 
 applyBaseSchema(genreSchema);
 
+genreSchema.index({ workspaceId: 1 });
+
 export const Genre = mongoose.model<IGenre>('Genre', genreSchema);

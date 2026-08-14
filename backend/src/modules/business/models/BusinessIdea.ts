@@ -72,4 +72,6 @@ businessIdeaSchema.pre('save', function(next: any) {
   next();
 });
 
+businessIdeaSchema.index({ workspaceId: 1 });
+
 export const BusinessIdea = mongoose.model<IBusinessIdea>('BusinessIdea', businessIdeaSchema);

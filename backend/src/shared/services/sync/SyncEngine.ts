@@ -13,19 +13,30 @@ export class SyncEngine {
     const providers = SyncProviderRegistry.getInstance().getAllProviders();
     let allChanges: SyncOperation[] = [];
 
+    const domains = providers.map(p => p.domain);
+    const checkpoints = await SyncCheckpointModel.find({ userId, deviceId, domain: { $in: domains } });
+    const checkpointMap = new Map(checkpoints.map(cp => [cp.domain, cp.lastSyncedAt]));
+    
+    const checkpointUpdates = [];
+
     for (const provider of providers) {
-      const checkpoint = await SyncCheckpointModel.findOne({ userId, deviceId, domain: provider.domain });
-      const lastSyncedAt = checkpoint ? checkpoint.lastSyncedAt : new Date(0);
+      const lastSyncedAt = checkpointMap.get(provider.domain) || new Date(0);
       
       const changes = await ChangeDetector.getChangesSince(provider, lastSyncedAt);
       allChanges = [...allChanges, ...changes];
       
       // Update Checkpoint
-      await SyncCheckpointModel.updateOne(
-        { userId, deviceId, domain: provider.domain },
-        { lastSyncedAt: new Date() },
-        { upsert: true }
-      );
+      checkpointUpdates.push({
+        updateOne: {
+          filter: { userId, deviceId, domain: provider.domain },
+          update: { $set: { lastSyncedAt: new Date() } },
+          upsert: true
+        }
+      });
+    }
+
+    if (checkpointUpdates.length > 0) {
+      await SyncCheckpointModel.bulkWrite(checkpointUpdates);
     }
     
     return allChanges;

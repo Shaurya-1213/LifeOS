@@ -18,4 +18,6 @@ const TimelineCollectionSchema = new Schema<ITimelineCollection>({
   metadata: { type: Schema.Types.Mixed, default: {} }
 }, { timestamps: true });
 
+TimelineCollectionSchema.index({ userId: 1, createdAt: -1 });
+
 export const TimelineCollectionModel = mongoose.model<ITimelineCollection>('TimelineCollection', TimelineCollectionSchema);

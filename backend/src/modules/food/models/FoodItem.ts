@@ -136,5 +136,8 @@ foodItemSchema.pre('save', function(next: any) {
   next();
 });
 
+reviewSchema.index({ workspaceId: 1 });
+reviewSchema.index({ status: 1 });
+
 export const FoodItem = mongoose.model<IFoodItem>('FoodItem', foodItemSchema);
 export { reviewSchema };

@@ -6,6 +6,7 @@ import { SearchGroupRegistry } from './SearchGroupRegistry';
 import { HighlightService } from './HighlightService';
 import { PreviewGenerator } from './PreviewGenerator';
 import { EventBus } from '../EventBus';
+import { PromisePool } from '../../utils/PromisePool';
 
 export class GlobalSearchService {
   private rankingStrategy = new DefaultRankingStrategy();
@@ -20,16 +21,20 @@ export class GlobalSearchService {
     const providers = EntityRegistry.getInstance().getSearchProviders();
 
     // 2. Execute Concurrently
-    const resultsArrays = await Promise.all(
-      providers.map(async provider => {
-        try {
-          return await provider.search(query, options);
-        } catch (error) {
-          console.error('Provider search error', error);
-          return [];
-        }
-      })
+    const resultsSettled = await PromisePool.mapSettled(
+      providers,
+      async (provider) => provider.search(query, options),
+      { concurrency: 5 }
     );
+
+    let resultsArrays: SearchResult[][] = [];
+    for (const result of resultsSettled) {
+      if (result.status === 'fulfilled') {
+        resultsArrays.push(result.value);
+      } else {
+        console.error('Provider search error', result.reason);
+      }
+    }
 
     // 3. Merge & Deduplicate
     let mergedResults = this.mergeAndDeduplicate(resultsArrays);

@@ -21,12 +21,15 @@ export class PermissionRegistry {
       { name: 'DASHBOARD_READ', description: 'View dashboard', resourceType: 'DASHBOARD', action: 'READ' },
     ];
 
-    for (const perm of standardPermissions) {
-      await PermissionModel.findOneAndUpdate(
-        { name: perm.name },
-        perm,
-        { upsert: true, new: true }
-      );
+    const bulkOps = standardPermissions.map(perm => ({
+      updateOne: {
+        filter: { name: perm.name },
+        update: { $set: perm },
+        upsert: true
+      }
+    }));
+    if (bulkOps.length > 0) {
+      await PermissionModel.bulkWrite(bulkOps);
     }
 
     // Seed Admin Role

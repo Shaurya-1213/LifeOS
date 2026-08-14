@@ -1,6 +1,5 @@
 import { IAITool, ToolResult } from '../../../interfaces/ai/AI';
-import { InsightModel } from '../../../../modules/intelligence/models/Insight';
-import { PatternModel } from '../../../../modules/intelligence/models/Pattern';
+import { IntelligenceQueryService } from '../../intelligence/IntelligenceQueryService';
 
 export class InsightsTool implements IAITool {
   name = 'InsightsTool';
@@ -30,17 +29,13 @@ export class InsightsTool implements IAITool {
 
     switch (action) {
       case 'GET_INSIGHTS': {
-        const query: any = { isDismissed: false };
-        if (workspaceId) query.workspaceId = workspaceId;
-        const data = await InsightModel.find(query).sort({ importance: -1 }).limit(Math.min(limit, 20)).lean();
+        const data = await IntelligenceQueryService.getInsights(workspaceId, limit);
         return { toolName: this.name, status: 'success', executionTime: Date.now() - start, confidence: 1.0, data };
       }
       
       case 'GET_PATTERNS':
       case 'SUMMARIZE_PATTERNS': {
-        const query: any = {};
-        if (workspaceId) query.workspaceId = workspaceId;
-        const data = await PatternModel.find(query).sort({ importance: -1 }).limit(Math.min(limit, 20)).lean();
+        const data = await IntelligenceQueryService.getPatterns(workspaceId, limit);
         return { toolName: this.name, status: 'success', executionTime: Date.now() - start, confidence: 1.0, data };
       }
         

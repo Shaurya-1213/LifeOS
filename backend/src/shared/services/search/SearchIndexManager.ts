@@ -1,5 +1,6 @@
 import { EntityRegistry } from '../EntityRegistry';
 import { EventBus } from '../EventBus';
+import { PromisePool } from '../../utils/PromisePool';
 
 export class SearchIndexManager {
   static async validate(): Promise<boolean> {
@@ -38,7 +39,7 @@ export class SearchIndexManager {
     EventBus.getInstance().publish('Search:ReindexStarted', { timestamp: new Date() });
     
     const providers = EntityRegistry.getInstance().getSearchProviders();
-    await Promise.all(providers.map(p => p.reindex()));
+    await PromisePool.mapSettled(providers, p => p.reindex(), { concurrency: 2 });
     
     EventBus.getInstance().publish('Search:ReindexCompleted', { timestamp: new Date() });
   }

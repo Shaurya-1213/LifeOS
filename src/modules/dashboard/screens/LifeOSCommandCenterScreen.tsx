@@ -3,6 +3,8 @@ import { ScrollView, View, Text, StyleSheet, RefreshControl, TouchableOpacity } 
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { useDashboard, useRefreshDashboard } from '../api/hooks';
 import { useIntelligenceDashboard, useIntelligenceRefresh } from '../../intelligence/api/hooks';
+import { useTimeline } from '../../timeline/api/hooks';
+import { useWorkflowExecutions } from '../../workflows/api/hooks';
 import { DashboardWidget } from '../../../shared/components/dashboard/DashboardWidget';
 import { NotificationBadge } from '@/shared/components/notifications/NotificationBadge';
 import { OfflineBanner } from '@/shared/components/sync/OfflineBanner';
@@ -14,13 +16,18 @@ export function LifeOSCommandCenterScreen() {
   const { data, isLoading, refetch } = useDashboard();
   const refreshMutation = useRefreshDashboard();
   
-  const { data: intelData, isLoading: isIntelLoading } = useIntelligenceDashboard();
+  const { data: intelData, isLoading: isIntelLoading, refetch: refetchIntel } = useIntelligenceDashboard();
   const refreshIntelMutation = useIntelligenceRefresh();
+
+  const { data: timelineData, isLoading: isTimelineLoading, refetch: refetchTimeline } = useTimeline();
+  const { data: automationsData, isLoading: isAutomationsLoading, refetch: refetchAutomations } = useWorkflowExecutions();
 
   const onRefresh = async () => {
     await Promise.all([
       refreshMutation.mutateAsync(),
-      refreshIntelMutation.mutateAsync()
+      refreshIntelMutation.mutateAsync(),
+      refetchTimeline(),
+      refetchAutomations()
     ]);
   };
 
@@ -49,23 +56,39 @@ export function LifeOSCommandCenterScreen() {
           {/* Quick Actions Placeholder */}
           
           <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Today's Timeline</Text>
-          <View style={[styles.timelineWidget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-            <View style={[styles.timelineStem, { backgroundColor: theme.colors.primary }]} />
-            <View style={{ marginLeft: 12, flex: 1 }}>
-              <Text style={{ color: theme.colors.text, fontWeight: 'bold' }}>Trip to Japan Completed</Text>
-              <Text style={{ color: theme.colors.text + '80', fontSize: 12 }}>Travel • 2 hours ago</Text>
-            </View>
-          </View>
+          {isTimelineLoading ? (
+            <Text style={{ color: theme.colors.text }}>Loading Timeline...</Text>
+          ) : timelineData && timelineData.length > 0 ? (
+            timelineData.slice(0, 3).map((evt: any) => (
+              <View key={evt.id} style={[styles.timelineWidget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+                <View style={[styles.timelineStem, { backgroundColor: theme.colors.primary }]} />
+                <View style={{ marginLeft: 12, flex: 1 }}>
+                  <Text style={{ color: theme.colors.text, fontWeight: 'bold' }}>{evt.title}</Text>
+                  <Text style={{ color: theme.colors.text + '80', fontSize: 12 }}>{evt.type} • {new Date(evt.date).toLocaleString()}</Text>
+                </View>
+              </View>
+            ))
+          ) : (
+             <Text style={{ color: theme.colors.text + '80' }}>No timeline events today.</Text>
+          )}
           
           <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Active Automations</Text>
-          <View style={[styles.automationWidget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-            <Ionicons name="git-merge-outline" size={20} color={theme.colors.primary} />
-            <View style={{ marginLeft: 12, flex: 1 }}>
-              <Text style={{ color: theme.colors.text, fontWeight: 'bold' }}>Trip Expense Summary</Text>
-              <Text style={{ color: theme.colors.text + '80', fontSize: 12 }}>Triggered by TripCompletion</Text>
-            </View>
-            <Text style={{ color: 'green', fontSize: 12, fontWeight: 'bold' }}>Running</Text>
-          </View>
+          {isAutomationsLoading ? (
+             <Text style={{ color: theme.colors.text }}>Loading Automations...</Text>
+          ) : automationsData && automationsData.length > 0 ? (
+            automationsData.slice(0, 3).map((execution: any) => (
+              <View key={execution.id || execution._id} style={[styles.automationWidget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+                <Ionicons name="git-merge-outline" size={20} color={theme.colors.primary} />
+                <View style={{ marginLeft: 12, flex: 1 }}>
+                  <Text style={{ color: theme.colors.text, fontWeight: 'bold' }}>{execution.workflowId}</Text>
+                  <Text style={{ color: theme.colors.text + '80', fontSize: 12 }}>Started • {new Date(execution.startTime).toLocaleString()}</Text>
+                </View>
+                <Text style={{ color: execution.status === 'Completed' ? 'green' : theme.colors.primary, fontSize: 12, fontWeight: 'bold' }}>{execution.status}</Text>
+              </View>
+            ))
+          ) : (
+            <Text style={{ color: theme.colors.text + '80' }}>No active automations.</Text>
+          )}
           
           <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>For You</Text>
           {isIntelLoading ? (

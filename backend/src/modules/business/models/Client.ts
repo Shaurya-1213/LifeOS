@@ -24,4 +24,7 @@ const clientSchema = new Schema<IClient>({
 
 applyBaseSchema(clientSchema);
 
+clientSchema.index({ workspaceId: 1 });
+clientSchema.index({ status: 1 });
+
 export const Client = mongoose.model<IClient>('Client', clientSchema);

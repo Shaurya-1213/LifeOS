@@ -16,4 +16,6 @@ const SecurityPolicySchema = new Schema<ISecurityPolicy>({
 }, { timestamps: true });
 
 applyBaseSchema(SecurityPolicySchema);
+SecurityPolicySchema.index({ workspaceId: 1 });
+
 export const SecurityPolicyModel = mongoose.model<ISecurityPolicy>('SecurityPolicy', SecurityPolicySchema);

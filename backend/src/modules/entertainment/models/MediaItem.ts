@@ -151,4 +151,7 @@ mediaItemSchema.pre('save', function(next: any) {
   next();
 });
 
+creatorSchema.index({ workspaceId: 1 });
+creatorSchema.index({ status: 1 });
+
 export const MediaItem = mongoose.model<IMediaItem>('MediaItem', mediaItemSchema);

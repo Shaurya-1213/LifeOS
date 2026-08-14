@@ -30,4 +30,6 @@ const WorkflowSchema = new Schema<IWorkflow>({
   actions: [{ type: Schema.Types.Mixed }]
 }, { timestamps: true });
 
+WorkflowSchema.index({ userId: 1, createdAt: -1 });
+
 export const WorkflowModel = mongoose.model<IWorkflow>('Workflow', WorkflowSchema);

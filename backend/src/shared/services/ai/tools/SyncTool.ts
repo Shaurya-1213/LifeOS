@@ -1,6 +1,5 @@
 import { IAITool, ToolResult } from '../../../interfaces/ai/AI';
-import { SyncLogModel } from '../../../../modules/sync/models/SyncLog';
-import { SyncConflictModel } from '../../../../modules/sync/models/SyncConflict';
+import { SyncQueryService } from '../../sync/SyncQueryService';
 
 export class SyncTool implements IAITool {
   name = 'SyncTool';
@@ -8,13 +7,12 @@ export class SyncTool implements IAITool {
   parametersSchema = { deviceId: 'string' };
   permissions: 'read' | 'write' | 'none' = 'read';
 
-  async execute(args: any): Promise<ToolResult> {
+  async execute(args: any, context?: any): Promise<ToolResult> {
     const start = performance.now();
-    const userId = 'user123';
+    const userId = context?.userId || 'user123';
     
     // AI does not execute sync. It just checks status.
-    const conflictsCount = await SyncConflictModel.countDocuments({ userId, status: 'Pending' });
-    const lastSync = await SyncLogModel.findOne({ userId, status: 'Completed' }).sort({ completedAt: -1 });
+    const { conflictsCount, lastSync } = await SyncQueryService.getSyncStatus(userId);
 
     return {
       toolName: this.name,

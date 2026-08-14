@@ -19,4 +19,6 @@ const platformSchema = new Schema<IPlatform>({
 
 applyBaseSchema(platformSchema);
 
+platformSchema.index({ workspaceId: 1 });
+
 export const Platform = mongoose.model<IPlatform>('Platform', platformSchema);

@@ -28,4 +28,8 @@ const SyncConflictSchema = new Schema<ISyncConflict>({
   createdAt: { type: Date, default: Date.now }
 });
 
+SyncConflictSchema.index({ userId: 1, createdAt: -1 });
+SyncConflictSchema.index({ entityId: 1 });
+SyncConflictSchema.index({ status: 1 });
+
 export const SyncConflictModel = mongoose.model<ISyncConflict>('SyncConflict', SyncConflictSchema);

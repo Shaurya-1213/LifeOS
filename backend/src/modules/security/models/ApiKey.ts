@@ -28,4 +28,7 @@ const ApiKeySchema = new Schema<IApiKey>({
 }, { timestamps: true });
 
 applyBaseSchema(ApiKeySchema);
+ApiKeySchema.index({ workspaceId: 1 });
+ApiKeySchema.index({ userId: 1 });
+
 export const ApiKeyModel = mongoose.model<IApiKey>('ApiKey', ApiKeySchema);

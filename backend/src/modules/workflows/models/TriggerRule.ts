@@ -18,4 +18,6 @@ const TriggerRuleSchema = new Schema<ITriggerRule>({
   isActive: { type: Boolean, default: true }
 });
 
+TriggerRuleSchema.index({ userId: 1 });
+
 export const TriggerRuleModel = mongoose.model<ITriggerRule>('TriggerRule', TriggerRuleSchema);

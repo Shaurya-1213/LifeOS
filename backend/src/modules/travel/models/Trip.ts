@@ -82,4 +82,6 @@ tripSchema.pre('save', function(next: any) {
   next();
 });
 
+travelCompanionSchema.index({ status: 1 });
+
 export const Trip = mongoose.model<ITrip>('Trip', tripSchema);

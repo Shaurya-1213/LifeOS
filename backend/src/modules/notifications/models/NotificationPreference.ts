@@ -27,4 +27,6 @@ const NotificationPreferenceSchema = new Schema<INotificationPreference>(
   { timestamps: true }
 );
 
+NotificationPreferenceSchema.index({ userId: 1 });
+
 export const NotificationPreferenceModel = mongoose.model<INotificationPreference>('NotificationPreference', NotificationPreferenceSchema);

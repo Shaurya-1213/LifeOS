@@ -28,4 +28,7 @@ const AuditLogSchema = new Schema<IAuditLog>({
 }, { timestamps: true });
 
 applyBaseSchema(AuditLogSchema);
+AuditLogSchema.index({ workspaceId: 1 });
+AuditLogSchema.index({ userId: 1 });
+
 export const AuditLogModel = mongoose.model<IAuditLog>('AuditLog', AuditLogSchema);

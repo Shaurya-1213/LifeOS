@@ -19,4 +19,6 @@ const cuisineSchema = new Schema<ICuisine>({
 
 applyBaseSchema(cuisineSchema);
 
+cuisineSchema.index({ workspaceId: 1 });
+
 export const Cuisine = mongoose.model<ICuisine>('Cuisine', cuisineSchema);

@@ -25,4 +25,6 @@ const challanSchema = new Schema<IChallan>({
 
 applyBaseSchema(challanSchema);
 
+challanSchema.index({ status: 1 });
+
 export const Challan = mongoose.model<IChallan>('Challan', challanSchema);

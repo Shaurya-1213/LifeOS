@@ -22,4 +22,6 @@ const DeviceRegistrationSchema = new Schema<IDeviceRegistration>({
   lastSeen: { type: Date, default: Date.now }
 });
 
+DeviceRegistrationSchema.index({ userId: 1 });
+
 export const DeviceRegistrationModel = mongoose.model<IDeviceRegistration>('DeviceRegistration', DeviceRegistrationSchema);

@@ -16,8 +16,12 @@ export class CrossDomainInsightService {
         { $match: { connectionCount: { $gt: 5 } } }
       ]);
 
+      const nodeIds = nodeConnections.map(nc => nc._id);
+      const nodes = await GraphNodeModel.find({ entityId: { $in: nodeIds } });
+      const nodeMap = new Map(nodes.map(n => [n.entityId, n]));
+
       for (const nodeConn of nodeConnections) {
-        const node = await GraphNodeModel.findOne({ entityId: nodeConn._id });
+        const node = nodeMap.get(nodeConn._id);
         if (node) {
           insights.push({
             id: `cd-insight-${node.entityId}`,

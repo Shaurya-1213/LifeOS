@@ -31,4 +31,6 @@ const SearchStatisticsSchema = new Schema<ISearchStatistics>(
   { timestamps: false }
 );
 
+SearchStatisticsSchema.index({ userId: 1 });
+
 export const SearchStatisticsModel = mongoose.model<ISearchStatistics>('SearchStatistics', SearchStatisticsSchema);

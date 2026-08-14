@@ -18,4 +18,7 @@ const ConversationSchema = new Schema<IConversation>({
   lastActiveAt: { type: Date, default: Date.now }
 });
 
+ConversationSchema.index({ userId: 1 });
+ConversationSchema.index({ status: 1 });
+
 export const ConversationModel = mongoose.model<IConversation>('Conversation', ConversationSchema);

@@ -38,4 +38,7 @@ const WorkflowExecutionSchema = new Schema<IWorkflowExecution>({
   completedAt: { type: Date }
 });
 
+WorkflowExecutionSchema.index({ userId: 1 });
+WorkflowExecutionSchema.index({ status: 1 });
+
 export const WorkflowExecutionModel = mongoose.model<IWorkflowExecution>('WorkflowExecution', WorkflowExecutionSchema);
