@@ -7,10 +7,10 @@ export class MemorySearchProvider implements ISearchProvider {
   async search(query: string, options?: any): Promise<SearchResult[]> {
     if (!query) return [];
     
-    const items = await this.memoryRepo.model.find({
+    const items = await this.memoryRepo.findWithLimit({
       searchText: { $regex: query, $options: 'i' },
       isDeleted: false
-    }).limit(20);
+    }, 20);
 
     return items.map(item => ({
       id: item._id.toString(),
@@ -39,6 +39,6 @@ export class MemorySearchProvider implements ISearchProvider {
   supports(entityType: string): boolean { return entityType === 'Memory'; }
   
   async health(): Promise<boolean> { return true; }
-  async entityCount(): Promise<number> { return await this.memoryRepo.model.countDocuments({ isDeleted: false }); }
+  async entityCount(): Promise<number> { return await this.memoryRepo.count({ isDeleted: false }); }
   async lastIndexed(): Promise<Date> { return new Date(); }
 }

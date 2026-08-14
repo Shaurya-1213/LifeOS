@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { getStatus, pullChanges, pushChanges, getConflicts, resolveConflict } from './controllers/sync.controller';
-import { requireAuth } from '../../middlewares/requireAuth';
+import { requireAuth } from '../../core/auth/auth';
 
 const router = Router();
 

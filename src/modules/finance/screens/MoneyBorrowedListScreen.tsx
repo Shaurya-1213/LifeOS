@@ -2,10 +2,10 @@ import React from 'react';
 import { View, StyleSheet, ActivityIndicator } from 'react-native';
 import { useMoneyBorrowed } from '../hooks/useFinance';
 import { TransactionList, TransactionItemProps } from '../components/TransactionList';
-import { useTheme } from '../../../theme/ThemeProvider';
+import { useAppTheme } from '../../../theme/ThemeProvider';
 
 export const MoneyBorrowedListScreen = ({ navigation }: any) => {
-  const { colors } = useTheme();
+  const { theme } = useAppTheme(); const colors = theme.colors;
   const { data, isLoading } = useMoneyBorrowed();
 
   if (isLoading) {
@@ -23,7 +23,7 @@ export const MoneyBorrowedListScreen = ({ navigation }: any) => {
     amount: p.totalAmount,
     date: p.date,
     type: 'borrowed',
-    onPress: (id) => navigation.navigate('MoneyBorrowedDetails', { id })
+    onPress: (id: any) => navigation.navigate('MoneyBorrowedDetails', { id })
   }));
 
   return (

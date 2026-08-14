@@ -1,4 +1,4 @@
-import { ISyncProvider } from '../../../interfaces/sync/Sync';
+import { ISyncProvider } from '../../interfaces/sync/Sync';
 
 export class SyncProviderRegistry {
   private static instance: SyncProviderRegistry;

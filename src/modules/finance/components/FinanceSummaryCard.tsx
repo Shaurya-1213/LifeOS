@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { useTheme } from '../../../theme/ThemeProvider';
+import { useAppTheme } from '../../../theme/ThemeProvider';
 
 interface FinanceSummaryCardProps {
   title: string;
@@ -17,19 +17,19 @@ export const FinanceSummaryCard: React.FC<FinanceSummaryCardProps> = ({
   icon,
   trend,
 }) => {
-  const { colors } = useTheme();
+  const { theme } = useAppTheme(); const colors = theme.colors;
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.textSecondary }]}>{title}</Text>
+        <Text style={[styles.title, { color: colors.secondary }]}>{title}</Text>
         {icon && <View style={styles.iconContainer}>{icon}</View>}
       </View>
       <Text style={[styles.amount, { color: colors.text }]}>
         ${amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}
       </Text>
       {subtitle && (
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+        <Text style={[styles.subtitle, { color: colors.secondary }]}>
           {subtitle}
         </Text>
       )}

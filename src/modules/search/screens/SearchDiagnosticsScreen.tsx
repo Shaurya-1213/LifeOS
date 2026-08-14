@@ -23,7 +23,7 @@ export function SearchDiagnosticsScreen() {
     );
   }
 
-  const { isHealthy, providerStatistics, cacheStatus, indexVersion } = data;
+  const { isHealthy, providerStatistics, cacheStatus, indexVersion } = data as any;
 
   return (
     <ScrollView style={[styles.container, { backgroundColor: theme.colors.background }]}>

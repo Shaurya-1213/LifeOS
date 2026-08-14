@@ -3,7 +3,7 @@ import { View, Text, TextInput, StyleSheet, TouchableOpacity } from 'react-nativ
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useTheme } from '../../../theme/ThemeProvider';
+import { useAppTheme } from '../../../theme/ThemeProvider';
 
 interface TransactionFormProps {
   schema: z.ZodObject<any, any>;
@@ -13,7 +13,7 @@ interface TransactionFormProps {
 }
 
 export const TransactionForm: React.FC<TransactionFormProps> = ({ schema, onSubmit, defaultValues, submitLabel = "Save" }) => {
-  const { colors } = useTheme();
+  const { theme } = useAppTheme(); const colors = theme.colors;
   
   const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
@@ -28,7 +28,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({ schema, onSubm
         
         return (
           <View key={key} style={styles.inputGroup}>
-            <Text style={[styles.label, { color: colors.textSecondary }]}>
+            <Text style={[styles.label, { color: colors.secondary }]}>
               {key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1').trim()}
             </Text>
             <Controller
@@ -36,7 +36,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({ schema, onSubm
               name={key}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  style={[styles.input, { borderColor: colors.border, color: colors.text, backgroundColor: colors.surface }]}
+                  style={[styles.input, { borderColor: colors.border, color: colors.text, backgroundColor: colors.card }]}
                   onChangeText={val => {
                     if (isNumber) {
                       const num = parseFloat(val);
@@ -47,11 +47,11 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({ schema, onSubm
                   }}
                   value={value !== undefined && value !== null ? value.toString() : ''}
                   keyboardType={isNumber ? 'numeric' : 'default'}
-                  placeholderTextColor={colors.textSecondary}
+                  placeholderTextColor={colors.secondary}
                 />
               )}
             />
-            {errors[key] && <Text style={{ color: colors.error, fontSize: 12, marginTop: 4 }}>{errors[key]?.message as string}</Text>}
+            {errors[key] && <Text style={{ color: colors.danger, fontSize: 12, marginTop: 4 }}>{errors[key]?.message as string}</Text>}
           </View>
         );
       })}

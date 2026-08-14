@@ -1,5 +1,5 @@
 import { IAITool, ToolResult } from '../../../interfaces/ai/AI';
-import { GraphSearchProvider } from '../../../modules/graph/services/GraphSearchProvider';
+import { GraphSearchProvider } from '../../../../modules/graph/services/GraphSearchProvider';
 
 export class SearchTool implements IAITool {
   name = 'SearchTool';

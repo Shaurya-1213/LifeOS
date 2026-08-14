@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate } from '../../core/auth/auth';
+import { requireAuth } from '../../core/auth/auth';
 import { validateRequest } from '../../middleware/validate';
 import {
   vehicleSchema,
@@ -91,7 +91,7 @@ const challanController = new ChallanController(challanService);
 const dashboardController = new VehicleDashboardController(dashboardService);
 const analyticsController = new VehicleAnalyticsController(analyticsService);
 
-router.use(authenticate);
+router.use(requireAuth);
 
 // Dashboard & Analytics
 router.get('/dashboard', dashboardController.getDashboardSummary);

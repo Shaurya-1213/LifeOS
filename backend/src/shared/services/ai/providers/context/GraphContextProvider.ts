@@ -1,5 +1,5 @@
-import { IContextProvider } from '../../../interfaces/ai/AI';
-import { ContextEngine } from '../../graph/ContextEngine';
+import { IContextProvider, AIContext } from '../../../../interfaces/ai/AI';
+import { ContextEngine } from '../../../graph/ContextEngine';
 
 export class GraphContextProvider implements IContextProvider {
   name = 'Graph';

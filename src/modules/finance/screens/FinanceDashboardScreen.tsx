@@ -2,10 +2,10 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useFinanceAnalytics } from '../hooks/useFinance';
 import { FinanceSummaryCard } from '../components/FinanceSummaryCard';
-import { useTheme } from '../../../theme/ThemeProvider';
+import { useAppTheme } from '../../../theme/ThemeProvider';
 
 export const FinanceDashboardScreen = ({ navigation }: any) => {
-  const { colors } = useTheme();
+  const { theme } = useAppTheme(); const colors = theme.colors;
   const { data, isLoading, error } = useFinanceAnalytics();
 
   if (isLoading) {
@@ -19,7 +19,7 @@ export const FinanceDashboardScreen = ({ navigation }: any) => {
   if (error) {
     return (
       <View style={[styles.center, { backgroundColor: colors.background }]}>
-        <Text style={{ color: colors.error }}>Failed to load dashboard data.</Text>
+        <Text style={{ color: colors.danger }}>Failed to load dashboard data.</Text>
       </View>
     );
   }
@@ -37,16 +37,16 @@ export const FinanceDashboardScreen = ({ navigation }: any) => {
       <Text style={[styles.sectionTitle, { color: colors.text }]}>Modules</Text>
       
       <View style={styles.grid}>
-        <TouchableOpacity style={[styles.gridItem, { backgroundColor: colors.surface }]} onPress={() => navigation.navigate('PaymentList')}>
+        <TouchableOpacity style={[styles.gridItem, { backgroundColor: colors.card }]} onPress={() => navigation.navigate('PaymentList')}>
           <Text style={[styles.gridText, { color: colors.text }]}>Payments</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.gridItem, { backgroundColor: colors.surface }]} onPress={() => navigation.navigate('MoneyLentList')}>
+        <TouchableOpacity style={[styles.gridItem, { backgroundColor: colors.card }]} onPress={() => navigation.navigate('MoneyLentList')}>
           <Text style={[styles.gridText, { color: colors.text }]}>Money Lent</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.gridItem, { backgroundColor: colors.surface }]} onPress={() => navigation.navigate('MoneyBorrowedList')}>
+        <TouchableOpacity style={[styles.gridItem, { backgroundColor: colors.card }]} onPress={() => navigation.navigate('MoneyBorrowedList')}>
           <Text style={[styles.gridText, { color: colors.text }]}>Money Borrowed</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.gridItem, { backgroundColor: colors.surface }]} onPress={() => navigation.navigate('FinanceAnalytics')}>
+        <TouchableOpacity style={[styles.gridItem, { backgroundColor: colors.card }]} onPress={() => navigation.navigate('FinanceAnalytics')}>
           <Text style={[styles.gridText, { color: colors.text }]}>Analytics</Text>
         </TouchableOpacity>
       </View>

@@ -5,7 +5,7 @@ interface WorkflowState {
   setCategory: (category: string) => void;
 }
 
-export const useWorkflowStore = create<WorkflowState>((set) => ({
+export const useWorkflowStore = create<WorkflowState>((set: any) => ({
   selectedCategory: 'All',
-  setCategory: (category) => set({ selectedCategory: category })
+  setCategory: (category: string) => set({ selectedCategory: category })
 }));

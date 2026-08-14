@@ -7,10 +7,10 @@ export class PersonalSearchProvider implements ISearchProvider {
   async search(query: string, options?: any): Promise<SearchResult[]> {
     if (!query) return [];
     
-    const items = await this.personRepo.model.find({
-      searchText: { $regex: query, $options: 'i' },
+    const items = await this.personRepo.findWithLimit({
+      firstName: { $regex: query, $options: 'i' },
       isDeleted: false
-    }).limit(20);
+    }, 20);
 
     return items.map(item => ({
       id: item._id.toString(),
@@ -23,7 +23,7 @@ export class PersonalSearchProvider implements ISearchProvider {
         displayTitle: `${item.firstName} ${item.lastName || ''}`.trim(),
         navigation: { screen: 'PersonDetails', params: { id: item._id } },
         preview: { title: item.firstName },
-        searchText: item.searchText || '',
+        searchText: item.firstName || '',
         keywords: [],
         favorite: false,
         lastUpdated: item.updatedAt
@@ -39,6 +39,6 @@ export class PersonalSearchProvider implements ISearchProvider {
   supports(entityType: string): boolean { return entityType === 'Personal' || entityType === 'Person'; }
   
   async health(): Promise<boolean> { return true; }
-  async entityCount(): Promise<number> { return await this.personRepo.model.countDocuments({ isDeleted: false }); }
+  async entityCount(): Promise<number> { return await this.personRepo.count({ isDeleted: false }); }
   async lastIndexed(): Promise<Date> { return new Date(); }
 }

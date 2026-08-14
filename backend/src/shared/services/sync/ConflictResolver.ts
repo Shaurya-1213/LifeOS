@@ -1,4 +1,4 @@
-import { SyncOperation, ConflictRecord, ConflictCategory, ConflictStrategy } from '../../../interfaces/sync/Sync';
+import { SyncOperation, ConflictRecord, ConflictCategory, ConflictStrategy } from '../../interfaces/sync/Sync';
 
 export class ConflictResolver {
   static detectAndResolve(clientOp: SyncOperation, serverPayload: any): ConflictRecord | null {

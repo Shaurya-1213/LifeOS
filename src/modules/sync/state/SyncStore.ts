@@ -8,10 +8,10 @@ interface SyncState {
   clearOperations: () => void;
 }
 
-export const useSyncStore = create<SyncState>((set) => ({
+export const useSyncStore = create<SyncState>((set: any) => ({
   isOnline: true, // Stub
   setOnline: (status) => set({ isOnline: status }),
   pendingOperations: [],
-  addOperation: (op) => set((state) => ({ pendingOperations: [...state.pendingOperations, op] })),
+  addOperation: (op) => set((state: any) => ({ pendingOperations: [...state.pendingOperations, op] })),
   clearOperations: () => set({ pendingOperations: [] })
 }));

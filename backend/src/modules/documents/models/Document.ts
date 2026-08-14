@@ -77,7 +77,7 @@ const documentSchema = new Schema<IDocument>({
 
 applyBaseSchema(documentSchema);
 
-documentSchema.pre('save', async function(next) {
+documentSchema.pre('save', function(next: any) {
   const doc = this as any;
   const parts = [
     doc.title,

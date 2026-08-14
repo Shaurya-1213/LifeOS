@@ -70,7 +70,7 @@ const tripSchema = new Schema<ITrip>({
 
 applyBaseSchema(tripSchema);
 
-tripSchema.pre('save', async function(next) {
+tripSchema.pre('save', function(next: any) {
   const trip = this as any;
   const parts = [
     trip.title,

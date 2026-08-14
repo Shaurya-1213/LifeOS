@@ -21,7 +21,7 @@ export class GraphSearchProvider implements ISearchProvider {
         entityType: node.entityType,
         entityName: node.title,
         displayTitle: node.title,
-        navigation: { deepLink: node.deepLink },
+        navigation: { screen: 'GraphNode', deepLink: node.deepLink },
         searchText: node.title,
         keywords: node.labels,
         favorite: node.favorite,

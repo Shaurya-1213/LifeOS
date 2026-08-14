@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { useGlobalSearch } from '../api/hooks';
-import { useSearchStore, useSearchHistoryStore } from '../state/SearchStore';
+import { useSearchStore } from '../state/SearchStore';
+import { useSearchHistoryStore } from '../state/SearchHistoryStore';
 import { SearchGroup } from '../../../shared/components/search/SearchGroup';
 import { SearchFilterChip } from '../../../shared/components/search/SearchFilterChip';
 import { EmptyState } from '../../../shared/components/search/EmptyState';
@@ -26,7 +27,7 @@ export function SearchResultsScreen() {
 
   // Effect to track history when search succeeds
   React.useEffect(() => {
-    if (data?.topResults.length && debouncedQuery.length > 2) {
+    if (data?.results.length && debouncedQuery.length > 2) {
       addSearch(debouncedQuery);
     }
   }, [data, debouncedQuery]);
@@ -36,7 +37,7 @@ export function SearchResultsScreen() {
     setSearchActive(false);
   };
 
-  if (debouncedQuery && !isLoading && (!data || data.topResults.length === 0)) {
+  if (debouncedQuery && !isLoading && (!data || (data as any).results.length === 0)) {
     return <EmptyState query={debouncedQuery} onClear={handleClear} />;
   }
 
@@ -56,7 +57,7 @@ export function SearchResultsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.results}>
-        {data?.groups.map((group: any) => (
+        {data?.results.map((group: any) => (
           <SearchGroup 
             key={group.name} 
             name={group.name} 

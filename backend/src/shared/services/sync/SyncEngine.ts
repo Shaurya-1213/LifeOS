@@ -1,7 +1,7 @@
 import { SyncProviderRegistry } from './SyncProviderRegistry';
 import { ChangeDetector } from './ChangeDetector';
 import { SyncCheckpointModel } from '../../../modules/sync/models/SyncCheckpoint';
-import { SyncOperation, SyncResult } from '../../../interfaces/sync/Sync';
+import { ISyncProvider, SyncOperation, SyncResult } from '../../interfaces/sync/Sync';
 import { EventBus } from '../EventBus';
 import { v4 as uuidv4 } from 'uuid';
 import { SyncLogModel } from '../../../modules/sync/models/SyncLog';

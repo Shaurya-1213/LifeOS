@@ -5,7 +5,7 @@ import { VehicleType, FuelType } from '../../../shared/constants/VehicleEnums';
 export interface IVehicle extends IBaseModel {
   name: string;
   brand: string;
-  model: string;
+  vehicleModel: string;
   variant?: string;
   registrationNumber: string;
   engineNumber?: string;
@@ -40,7 +40,7 @@ export interface IVehicle extends IBaseModel {
 const vehicleSchema = new Schema<IVehicle>({
   name: { type: String, required: true },
   brand: { type: String, required: true },
-  model: { type: String, required: true },
+  vehicleModel: { type: String, required: true },
   variant: { type: String, required: false },
   registrationNumber: { type: String, required: true },
   engineNumber: { type: String, required: false },
@@ -74,12 +74,12 @@ const vehicleSchema = new Schema<IVehicle>({
 
 applyBaseSchema(vehicleSchema);
 
-vehicleSchema.pre('save', async function(next) {
+vehicleSchema.pre('save', function(next: any) {
   const vehicle = this as any;
   const parts = [
     vehicle.name,
     vehicle.brand,
-    vehicle.model,
+    vehicle.vehicleModel,
     vehicle.variant,
     vehicle.registrationNumber,
     vehicle.VIN,

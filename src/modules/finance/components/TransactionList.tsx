@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, FlatList, TextInput, StyleSheet, TouchableOpacity } from 'react-native';
-import { useTheme } from '../../../theme/ThemeProvider';
+import { useAppTheme } from '../../../theme/ThemeProvider';
 
 export interface TransactionItemProps {
   id: string;
@@ -23,7 +23,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
   searchPlaceholder = 'Search...',
   emptyText = 'No transactions found.',
 }) => {
-  const { colors } = useTheme();
+  const { theme } = useAppTheme(); const colors = theme.colors;
   const [search, setSearch] = useState('');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'highest' | 'lowest'>('newest');
 
@@ -51,15 +51,15 @@ export const TransactionList: React.FC<TransactionListProps> = ({
 
   const renderItem = ({ item }: { item: TransactionItemProps }) => (
     <TouchableOpacity 
-      style={[styles.item, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      style={[styles.item, { backgroundColor: colors.card, borderColor: colors.border }]}
       onPress={() => item.onPress(item.id)}
     >
       <View style={styles.itemLeft}>
         <Text style={[styles.itemTitle, { color: colors.text }]}>{item.title}</Text>
-        <Text style={[styles.itemSubtitle, { color: colors.textSecondary }]}>{item.subtitle} • {new Date(item.date).toLocaleDateString()}</Text>
+        <Text style={[styles.itemSubtitle, { color: colors.secondary }]}>{item.subtitle} • {new Date(item.date).toLocaleDateString()}</Text>
       </View>
       <View style={styles.itemRight}>
-        <Text style={[styles.itemAmount, { color: item.type === 'payment' ? colors.error : (item.type === 'lent' ? colors.success : colors.warning) }]}>
+        <Text style={[styles.itemAmount, { color: item.type === 'payment' ? colors.danger : (item.type === 'lent' ? colors.success : colors.warning) }]}>
           ${item.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}
         </Text>
       </View>
@@ -70,9 +70,9 @@ export const TransactionList: React.FC<TransactionListProps> = ({
     <View style={styles.container}>
       <View style={styles.controls}>
         <TextInput
-          style={[styles.searchInput, { backgroundColor: colors.surface, color: colors.text, borderColor: colors.border }]}
+          style={[styles.searchInput, { backgroundColor: colors.card, color: colors.text, borderColor: colors.border }]}
           placeholder={searchPlaceholder}
-          placeholderTextColor={colors.textSecondary}
+          placeholderTextColor={colors.secondary}
           value={search}
           onChangeText={setSearch}
         />
@@ -83,7 +83,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
               onPress={() => setSortOrder(order as any)}
               style={[styles.sortBadge, sortOrder === order && { backgroundColor: colors.primary }]}
             >
-              <Text style={{ color: sortOrder === order ? '#FFF' : colors.textSecondary, fontSize: 12 }}>
+              <Text style={{ color: sortOrder === order ? '#FFF' : colors.secondary, fontSize: 12 }}>
                 {order}
               </Text>
             </TouchableOpacity>
@@ -98,7 +98,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
         contentContainerStyle={styles.listContainer}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={{ color: colors.textSecondary }}>{emptyText}</Text>
+            <Text style={{ color: colors.secondary }}>{emptyText}</Text>
           </View>
         }
       />

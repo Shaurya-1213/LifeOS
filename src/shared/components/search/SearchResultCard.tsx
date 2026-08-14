@@ -14,12 +14,12 @@ interface SearchResultCardProps {
 
 export function SearchResultCard({ result, onPressPreview }: SearchResultCardProps) {
   const { theme } = useAppTheme();
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   
-  const { preview, icon, color, navigation: navMeta } = result.metadata;
-  const title = preview?.title || result.title;
-  const subtitle = preview?.subtitle || result.subtitle;
-  const thumbnail = preview?.thumbnail || result.metadata.previewImage;
+  const { preview, icon, color, navigation: navMeta } = (result.metadata as any);
+  const title = preview?.title || (result as any).title;
+  const subtitle = preview?.subtitle || (result as any).subtitle;
+  const thumbnail = preview?.thumbnail || (result.metadata as any).previewImage;
 
   const handlePress = () => {
     NavigationResolver.navigate(navigation, navMeta);
@@ -41,18 +41,18 @@ export function SearchResultCard({ result, onPressPreview }: SearchResultCardPro
       
       <View style={styles.content}>
         <Text style={[styles.title, { color: theme.colors.text }]} numberOfLines={1}>
-          <HighlightText text={title} highlights={result.highlights} field="title" />
+          <HighlightText text={title} highlights={(result as any).highlights} field="title" />
         </Text>
         {subtitle && (
           <Text style={[styles.subtitle, { color: theme.colors.text + '90' }]} numberOfLines={1}>
             {subtitle}
           </Text>
         )}
-        {result.previewSegment && (
+        {(result as any).previewSegment && (
           <Text style={[styles.preview, { color: theme.colors.text + '70' }]} numberOfLines={2}>
-            {result.previewSegment.before}
-            <Text style={{ fontWeight: 'bold', color: theme.colors.text }}>{result.previewSegment.match}</Text>
-            {result.previewSegment.after}
+            {(result as any).previewSegment.before}
+            <Text style={{ fontWeight: 'bold', color: theme.colors.text }}>{(result as any).previewSegment.match}</Text>
+            {(result as any).previewSegment.after}
           </Text>
         )}
       </View>

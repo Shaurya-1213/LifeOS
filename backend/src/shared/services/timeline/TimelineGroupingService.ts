@@ -1,4 +1,4 @@
-import { ITimelineEventData } from '../../../interfaces/timeline/Timeline';
+import { ITimelineEventData } from '../../interfaces/timeline/Timeline';
 
 export class TimelineGroupingService {
   static groupByDay(events: ITimelineEventData[]): Record<string, ITimelineEventData[]> {

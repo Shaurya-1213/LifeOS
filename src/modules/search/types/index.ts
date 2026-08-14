@@ -19,6 +19,8 @@ export interface SearchResult {
   title: string;
   subtitle?: string;
   score: number;
+  highlights?: any[];
+  previewSegment?: any;
   data?: any;
   metadata: EntityMetadata;
 }
@@ -43,6 +45,10 @@ export interface SearchGroup {
   name: string;
   results: SearchResult[];
 }
+
+export interface NavigationMetadata { screen: string; params?: any; stack?: string; deepLink?: string; }
+
+export interface GlobalSearchResponse { results: any[]; }
 
 export interface SearchOptions {
   filters?: SearchFilter[];

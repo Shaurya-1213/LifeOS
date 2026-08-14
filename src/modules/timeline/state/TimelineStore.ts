@@ -6,8 +6,8 @@ interface TimelineState {
   clearFilter: () => void;
 }
 
-export const useTimelineStore = create<TimelineState>((set) => ({
+export const useTimelineStore = create<TimelineState>((set: any) => ({
   filter: {},
-  setFilter: (filter) => set((state) => ({ filter: { ...state.filter, ...filter } })),
+  setFilter: (filter: any) => set((state: any) => ({ filter: { ...state.filter, ...filter } })),
   clearFilter: () => set({ filter: {} })
 }));

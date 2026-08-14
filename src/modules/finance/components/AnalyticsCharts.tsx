@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, Dimensions } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
-import { useTheme } from '../../../theme/ThemeProvider';
+import { useAppTheme } from '../../../theme/ThemeProvider';
 
 const { width } = Dimensions.get('window');
 const CHART_HEIGHT = 150;
@@ -12,7 +12,7 @@ interface BarChartProps {
 }
 
 export const BarChart: React.FC<BarChartProps> = ({ data, color }) => {
-  const { colors } = useTheme();
+  const { theme } = useAppTheme(); const colors = theme.colors;
   const maxVal = Math.max(...data.map(d => d.value), 1);
   const barColor = color || colors.primary;
 
@@ -22,11 +22,11 @@ export const BarChart: React.FC<BarChartProps> = ({ data, color }) => {
         const height = (item.value / maxVal) * CHART_HEIGHT;
         return (
           <View key={index} style={styles.barWrapper}>
-            <Text style={[styles.barLabelTop, { color: colors.textSecondary }]}>${item.value}</Text>
+            <Text style={[styles.barLabelTop, { color: colors.secondary }]}>${item.value}</Text>
             <View style={[styles.barBackground, { height: CHART_HEIGHT, backgroundColor: colors.border }]}>
               <AnimatedBar height={height} color={barColor} />
             </View>
-            <Text style={[styles.barLabel, { color: colors.textSecondary }]} numberOfLines={1}>{item.label}</Text>
+            <Text style={[styles.barLabel, { color: colors.secondary }]} numberOfLines={1}>{item.label}</Text>
           </View>
         );
       })}

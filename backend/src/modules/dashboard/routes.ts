@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { getDashboard } from './controllers/dashboard.controller';
-import { requireAuth } from '../../middlewares/requireAuth';
+import { requireAuth } from '../../core/auth/auth';
 
 const router = Router();
 

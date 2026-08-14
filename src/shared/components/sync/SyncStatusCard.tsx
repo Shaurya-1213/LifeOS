@@ -2,8 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { Ionicons } from '@expo/vector-icons';
-import { useSyncStatus } from '../../modules/sync/api/hooks';
-import { useSyncStore } from '../../modules/sync/state/SyncStore';
+import { useSyncStatus } from '../../../modules/sync/api/hooks';
+import { useSyncStore } from '../../../modules/sync/state/SyncStore';
 
 export function SyncStatusCard() {
   const { theme } = useAppTheme();

@@ -1,11 +1,11 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { useFinanceAnalytics } from '../hooks/useFinance';
-import { useTheme } from '../../../theme/ThemeProvider';
+import { useAppTheme } from '../../../theme/ThemeProvider';
 import { BarChart } from '../components/AnalyticsCharts';
 
 export const FinanceAnalyticsScreen = () => {
-  const { colors } = useTheme();
+  const { theme } = useAppTheme(); const colors = theme.colors;
   const { data, isLoading } = useFinanceAnalytics();
 
   if (isLoading) {
@@ -24,30 +24,30 @@ export const FinanceAnalyticsScreen = () => {
     <ScrollView style={[styles.container, { backgroundColor: colors.background }]} contentContainerStyle={{ paddingBottom: 40 }}>
       <Text style={[styles.header, { color: colors.text }]}>Analytics</Text>
       
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>6-Month Trend</Text>
         {monthlyData.length > 0 ? (
           <BarChart data={monthlyData} color={colors.primary} />
         ) : (
-          <Text style={{ color: colors.textSecondary, marginTop: 16 }}>No data available</Text>
+          <Text style={{ color: colors.secondary, marginTop: 16 }}>No data available</Text>
         )}
       </View>
 
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>Top Categories</Text>
         {categoryData.length > 0 ? (
           <BarChart data={categoryData} color={colors.success} />
         ) : (
-          <Text style={{ color: colors.textSecondary, marginTop: 16 }}>No data available</Text>
+          <Text style={{ color: colors.secondary, marginTop: 16 }}>No data available</Text>
         )}
       </View>
 
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>Payment Methods</Text>
         {methodData.length > 0 ? (
           <BarChart data={methodData} color={colors.warning} />
         ) : (
-          <Text style={{ color: colors.textSecondary, marginTop: 16 }}>No data available</Text>
+          <Text style={{ color: colors.secondary, marginTop: 16 }}>No data available</Text>
         )}
       </View>
     </ScrollView>

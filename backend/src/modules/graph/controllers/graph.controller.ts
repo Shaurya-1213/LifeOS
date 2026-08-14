@@ -18,7 +18,7 @@ export const getContext = async (req: Request, res: Response) => {
   try {
     const engine = new ContextEngine();
     const query: GraphQuery = { 
-      originEntityId: req.params.id, 
+      originEntityId: req.params.id as string, 
       hydrate: req.query.hydrate === 'true' 
     };
     const context = await engine.getContext('user123', query);

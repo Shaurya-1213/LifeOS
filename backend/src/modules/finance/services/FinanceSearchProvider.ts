@@ -1,30 +1,30 @@
 import { ISearchProvider, SearchResult } from '../../../shared/interfaces/Providers';
-import { TransactionRepository } from '../repositories/finance.repository';
+import { PaymentRepository } from '../repositories/finance.repository';
 
 export class FinanceSearchProvider implements ISearchProvider {
-  private transactionRepo = new TransactionRepository();
+  private transactionRepo = new PaymentRepository();
 
   async search(query: string, options?: any): Promise<SearchResult[]> {
     if (!query) return [];
     
     // Exact/Regex Search on searchText
-    const items = await this.transactionRepo.model.find({
-      searchText: { $regex: query, $options: 'i' },
+    const items = await this.transactionRepo.findWithLimit({
+      reason: { $regex: query, $options: 'i' },
       isDeleted: false
-    }).limit(20);
+    }, 20);
 
     return items.map(item => ({
       id: item._id.toString(),
       type: 'Transaction',
-      title: item.title,
+      title: item.reason,
       score: 0,
       metadata: {
         entityType: 'Transaction',
-        entityName: item.title,
-        displayTitle: item.title,
+        entityName: item.reason,
+        displayTitle: item.reason,
         navigation: { screen: 'TransactionDetails', params: { id: item._id } },
-        preview: { title: item.title },
-        searchText: item.searchText || '',
+        preview: { title: item.reason },
+        searchText: item.reason || '',
         keywords: [],
         favorite: false,
         lastUpdated: item.updatedAt
@@ -40,6 +40,6 @@ export class FinanceSearchProvider implements ISearchProvider {
   supports(entityType: string): boolean { return entityType === 'Finance' || entityType === 'Transaction'; }
   
   async health(): Promise<boolean> { return true; }
-  async entityCount(): Promise<number> { return await this.transactionRepo.model.countDocuments({ isDeleted: false }); }
+  async entityCount(): Promise<number> { return await this.transactionRepo.count({ isDeleted: false }); }
   async lastIndexed(): Promise<Date> { return new Date(); }
 }

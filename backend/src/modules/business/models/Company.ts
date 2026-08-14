@@ -78,7 +78,7 @@ const companySchema = new Schema<ICompany>({
 
 applyBaseSchema(companySchema);
 
-companySchema.pre('save', async function(next) {
+companySchema.pre('save', function(next: any) {
   const doc = this as any;
   const parts = [
     doc.name,

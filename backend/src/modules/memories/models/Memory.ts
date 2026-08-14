@@ -35,7 +35,7 @@ const memorySchema = new Schema<IMemory>({
 applyBaseSchema(memorySchema);
 
 // Pre-save hook to generate searchText for indexing
-memorySchema.pre('save', async function(next) {
+memorySchema.pre('save', function(next: any) {
   const memory = this as any;
   const parts = [
     memory.title,

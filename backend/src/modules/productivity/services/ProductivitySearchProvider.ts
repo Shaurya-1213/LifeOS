@@ -1,5 +1,5 @@
 import { ISearchProvider, SearchResult } from '../../../shared/interfaces/Providers';
-import { TaskRepository } from '../repositories/productivity.repository';
+import { TaskRepository } from '../repositories/TaskRepository';
 
 export class ProductivitySearchProvider implements ISearchProvider {
   private taskRepo = new TaskRepository();
@@ -7,10 +7,10 @@ export class ProductivitySearchProvider implements ISearchProvider {
   async search(query: string, options?: any): Promise<SearchResult[]> {
     if (!query) return [];
     
-    const items = await this.taskRepo.model.find({
+    const items = await this.taskRepo.findWithLimit({
       searchText: { $regex: query, $options: 'i' },
       isDeleted: false
-    }).limit(20);
+    }, 20);
 
     return items.map(item => ({
       id: item._id.toString(),
@@ -23,7 +23,7 @@ export class ProductivitySearchProvider implements ISearchProvider {
         displayTitle: item.title,
         navigation: { screen: 'TaskDetails', params: { id: item._id } },
         preview: { title: item.title },
-        searchText: item.searchText || '',
+        searchText: item.title || '',
         keywords: [],
         favorite: false,
         lastUpdated: item.updatedAt
@@ -39,6 +39,6 @@ export class ProductivitySearchProvider implements ISearchProvider {
   supports(entityType: string): boolean { return entityType === 'Productivity' || entityType === 'Task'; }
   
   async health(): Promise<boolean> { return true; }
-  async entityCount(): Promise<number> { return await this.taskRepo.model.countDocuments({ isDeleted: false }); }
+  async entityCount(): Promise<number> { return await this.taskRepo.count({ isDeleted: false }); }
   async lastIndexed(): Promise<Date> { return new Date(); }
 }

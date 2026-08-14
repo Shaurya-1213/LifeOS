@@ -14,19 +14,19 @@ interface PreviewBottomSheetProps {
 
 export function PreviewBottomSheet({ result, onClose }: PreviewBottomSheetProps) {
   const { theme } = useAppTheme();
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
 
   if (!result) return null;
 
   const handleOpen = () => {
     onClose();
-    NavigationResolver.navigate(navigation, result.metadata.navigation);
+    NavigationResolver.navigate(navigation as any, (result.metadata as any).navigation);
   };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-      <Text style={[styles.title, { color: theme.colors.text }]}>{result.metadata.displayTitle}</Text>
-      <Text style={[styles.subtitle, { color: theme.colors.text + '90' }]}>{result.metadata.entityType}</Text>
+      <Text style={[styles.title, { color: theme.colors.text }]}>{(result.metadata as any).displayTitle}</Text>
+      <Text style={[styles.subtitle, { color: theme.colors.text + '90' }]}>{(result.metadata as any).entityType}</Text>
       
       <View style={styles.actions}>
         <TouchableOpacity style={[styles.btn, { backgroundColor: theme.colors.primary }]} onPress={handleOpen}>
@@ -34,7 +34,7 @@ export function PreviewBottomSheet({ result, onClose }: PreviewBottomSheetProps)
         </TouchableOpacity>
         
         <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.colors.background }]}>
-          <Ionicons name={result.metadata.favorite ? "heart" : "heart-outline"} size={24} color={theme.colors.text} />
+          <Ionicons name={(result.metadata as any).favorite ? "heart" : "heart-outline"} size={24} color={theme.colors.text} />
         </TouchableOpacity>
         
         <TouchableOpacity style={[styles.iconBtn, { backgroundColor: theme.colors.background }]}>

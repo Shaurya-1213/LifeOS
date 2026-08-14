@@ -136,7 +136,7 @@ const mediaItemSchema = new Schema<IMediaItem>({
 
 applyBaseSchema(mediaItemSchema);
 
-mediaItemSchema.pre('save', async function(next) {
+mediaItemSchema.pre('save', function(next: any) {
   const doc = this as any;
   const parts = [
     doc.title,

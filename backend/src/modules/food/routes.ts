@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate } from '../../core/auth/auth';
+import { requireAuth } from '../../core/auth/auth';
 import { validateRequest } from '../../middleware/validate';
 import {
   cuisineSchema,
@@ -56,7 +56,7 @@ const experienceController = new FoodExperienceController(experienceService);
 const dashboardController = new FoodDashboardController(dashboardService);
 const analyticsController = new FoodAnalyticsController(analyticsService);
 
-router.use(authenticate);
+router.use(requireAuth);
 
 // Dashboard & Analytics
 router.get('/dashboard', dashboardController.getDashboardSummary);

@@ -1,4 +1,4 @@
-import { ITimelineProvider, TimelineCategory } from '../../../interfaces/timeline/Timeline';
+import { ITimelineProvider, TimelineCategory } from '../../interfaces/timeline/Timeline';
 
 export class TimelineProviderRegistry {
   private static instance: TimelineProviderRegistry;

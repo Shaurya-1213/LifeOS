@@ -1,0 +1,28 @@
+import { Router } from 'express';
+import { IntelligenceController } from './controllers/intelligence.controller';
+
+const router = Router();
+const controller = new IntelligenceController();
+
+router.get('/', controller.getIntelligence.bind(controller));
+router.get('/dashboard', controller.getDashboard.bind(controller));
+router.get('/insights', controller.getInsights.bind(controller));
+router.get('/trends', controller.getTrends.bind(controller));
+router.get('/patterns', controller.getPatterns.bind(controller));
+router.get('/anomalies', controller.getAnomalies.bind(controller));
+router.get('/recommendations', controller.getRecommendations.bind(controller));
+router.post('/refresh', controller.refreshIntelligence.bind(controller));
+router.patch('/:id/dismiss', controller.dismissInsight.bind(controller));
+
+import { EntityRegistry } from '../../shared/services/EntityRegistry';
+import { IntelligenceSearchProvider } from '../../shared/services/intelligence/IntelligenceSearchProvider';
+import { TimelineProviderRegistry } from '../../shared/services/timeline/TimelineProviderRegistry';
+import { IntelligenceTimelineProvider } from '../../shared/services/intelligence/IntelligenceTimelineProvider';
+import { GraphProviderRegistry } from '../../shared/services/graph/GraphProviderRegistry';
+import { IntelligenceGraphProvider } from '../../shared/services/intelligence/IntelligenceGraphProvider';
+
+EntityRegistry.getInstance().registerSearchProvider('Intelligence', new IntelligenceSearchProvider());
+TimelineProviderRegistry.getInstance().register(new IntelligenceTimelineProvider());
+GraphProviderRegistry.getInstance().register('Intelligence', new IntelligenceGraphProvider() as any);
+
+export default router;

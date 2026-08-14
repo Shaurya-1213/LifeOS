@@ -1,6 +1,6 @@
 import { IAITool, ToolResult } from '../../../interfaces/ai/AI';
-import { SyncLogModel } from '../../../modules/sync/models/SyncLog';
-import { SyncConflictModel } from '../../../modules/sync/models/SyncConflict';
+import { SyncLogModel } from '../../../../modules/sync/models/SyncLog';
+import { SyncConflictModel } from '../../../../modules/sync/models/SyncConflict';
 
 export class SyncTool implements IAITool {
   name = 'SyncTool';

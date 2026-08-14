@@ -47,7 +47,7 @@ const projectSchema = new Schema<IProject>({
 
 applyBaseSchema(projectSchema);
 
-projectSchema.pre('save', async function(next) {
+projectSchema.pre('save', function(next: any) {
   const doc = this as any;
   const parts = [
     doc.name,

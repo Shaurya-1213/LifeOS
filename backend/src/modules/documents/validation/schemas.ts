@@ -19,7 +19,7 @@ export const documentTagSchema = z.object({
 
 const ocrMetadataSchema = z.object({
   rawText: z.string(),
-  detectedFields: z.record(z.any()).optional(),
+  detectedFields: z.record(z.string(), z.any()).optional(),
   confidence: z.number().optional(),
   language: z.string().optional(),
   processedDate: z.string().or(z.date()).optional()

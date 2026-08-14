@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate } from '../../core/auth/auth';
+import { requireAuth } from '../../core/auth/auth';
 import { validateRequest } from '../../middleware/validate';
 import {
   companySchema,
@@ -72,7 +72,7 @@ const meetController = new MeetingController(meetService);
 const dashboardController = new BusinessDashboardController(dashboardService);
 const analyticsController = new BusinessAnalyticsController(analyticsService);
 
-router.use(authenticate);
+router.use(requireAuth);
 
 // Dashboard & Analytics
 router.get('/dashboard', dashboardController.getDashboardSummary);

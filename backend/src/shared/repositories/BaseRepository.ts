@@ -20,6 +20,14 @@ export class BaseRepository<T extends IBaseModel> {
     return this.model.find(filter);
   }
 
+  async findWithLimit(filter: any, limit: number): Promise<T[]> {
+    return this.model.find(filter).limit(limit);
+  }
+
+  async count(filter: any = {}): Promise<number> {
+    return this.model.countDocuments(filter);
+  }
+
   async updateById(id: string, update: UpdateQuery<T>): Promise<T | null> {
     return this.model.findByIdAndUpdate(id, update, { new: true });
   }

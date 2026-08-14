@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate } from '../../core/auth/auth';
+import { requireAuth } from '../../core/auth/auth';
 import { validateRequest } from '../../middleware/validate';
 import {
   placeSchema,
@@ -71,7 +71,7 @@ const visitedPlaceController = new VisitedPlaceController(visitedPlaceService);
 const itineraryController = new ItineraryController(itineraryService);
 const dashboardController = new TravelDashboardController(dashboardService);
 
-router.use(authenticate);
+router.use(requireAuth);
 
 // --- Dashboard ---
 router.get('/dashboard', dashboardController.getDashboardSummary);

@@ -55,7 +55,7 @@ const businessIdeaSchema = new Schema<IBusinessIdea>({
 
 applyBaseSchema(businessIdeaSchema);
 
-businessIdeaSchema.pre('save', async function(next) {
+businessIdeaSchema.pre('save', function(next: any) {
   const doc = this as any;
   const parts = [
     doc.title,

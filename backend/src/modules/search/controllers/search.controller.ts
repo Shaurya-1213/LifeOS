@@ -6,6 +6,7 @@ import { SavedSearchModel } from '../models/SavedSearch';
 import { SearchPreferencesModel } from '../models/SearchPreferences';
 import { SearchAnalyticsService } from '../../../shared/services/search/SearchAnalyticsService';
 import { EventBus } from '../../../shared/services/EventBus';
+import { SearchPersonalizationService } from '../../../shared/services/personalization/SearchPersonalizationService';
 
 export const globalSearch = async (req: Request, res: Response) => {
   try {
@@ -25,6 +26,7 @@ export const globalSearch = async (req: Request, res: Response) => {
     };
 
     const response = await searchService.execute(q, options);
+    response.topResults = await SearchPersonalizationService.applyPersonalization('workspace123', 'user123', response.topResults);
 
     res.status(200).json({
       success: true,

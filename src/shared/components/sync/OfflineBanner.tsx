@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { useSyncStore } from '../../modules/sync/state/SyncStore';
+import { useSyncStore } from '../../../modules/sync/state/SyncStore';
 import { Ionicons } from '@expo/vector-icons';
 
 export function OfflineBanner() {
@@ -11,7 +11,7 @@ export function OfflineBanner() {
   if (isOnline) return null;
 
   return (
-    <View style={[styles.banner, { backgroundColor: theme.colors.notification }]}>
+    <View style={[styles.banner, { backgroundColor: theme.colors.info }]}>
       <Ionicons name="cloud-offline" size={16} color="white" />
       <Text style={[styles.text, { color: 'white' }]}>You are offline. Changes will sync automatically when reconnected.</Text>
     </View>

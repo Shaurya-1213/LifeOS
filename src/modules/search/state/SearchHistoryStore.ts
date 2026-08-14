@@ -18,18 +18,18 @@ interface SearchHistoryState {
 
 export const useSearchHistoryStore = create<SearchHistoryState>()(
   persist(
-    (set) => ({
-      recentSearches: [],
-      addSearch: (query) => set((state) => {
+    (set: any) => ({
+      recentSearches: [] as string[],
+      addSearch: (query: string) => set((state: any) => {
         const trimmed = query.trim();
         if (!trimmed) return state;
-        const filtered = state.recentSearches.filter(q => q !== trimmed);
+        const filtered = state.recentSearches.filter((q: string) => q !== trimmed);
         return { recentSearches: [trimmed, ...filtered].slice(0, 10) }; // Keep top 10
       }),
-      removeSearch: (query) => set((state) => ({
-        recentSearches: state.recentSearches.filter(q => q !== query)
+      removeSearch: (query: string) => set((state: any) => ({
+        recentSearches: state.recentSearches.filter((q: string) => q !== query)
       })),
-      clearHistory: () => set({ recentSearches: [] }),
+      clearHistory: () => set({ recentSearches: [] as string[] }),
     }),
     {
       name: 'lifeos-search-history',

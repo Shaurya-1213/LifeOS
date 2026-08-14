@@ -1,4 +1,4 @@
-import { SyncOperation } from '../../../interfaces/sync/Sync';
+import { SyncOperation } from '../../interfaces/sync/Sync';
 
 export class SyncQueueManager {
   static enqueue(operations: SyncOperation[]): void {

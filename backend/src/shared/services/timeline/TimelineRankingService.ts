@@ -1,4 +1,4 @@
-import { ITimelineEventData } from '../../../interfaces/timeline/Timeline';
+import { ITimelineEventData } from '../../interfaces/timeline/Timeline';
 
 export class TimelineRankingService {
   static rank(events: ITimelineEventData[]): ITimelineEventData[] {

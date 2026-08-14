@@ -1,4 +1,4 @@
-import { IWorkflowProvider } from '../../../interfaces/workflow/Workflow';
+import { IWorkflowProvider } from '../../interfaces/workflow/Workflow';
 
 export class WorkflowProviderRegistry {
   private static instance: WorkflowProviderRegistry;

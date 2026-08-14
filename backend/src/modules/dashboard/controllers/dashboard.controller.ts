@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { DashboardAggregationService } from '../../../shared/services/dashboard/DashboardAggregationService';
+import { DashboardPersonalizationService } from '../../../shared/services/personalization/DashboardPersonalizationService';
 
 export const getDashboard = async (req: Request, res: Response) => {
   try {
@@ -9,6 +10,7 @@ export const getDashboard = async (req: Request, res: Response) => {
 
     const service = new DashboardAggregationService();
     const dashboardData = await service.execute(userId, forceRefresh);
+    dashboardData.widgets = await DashboardPersonalizationService.personalizeWidgets('workspace123', userId, dashboardData.widgets);
 
     res.status(200).json({
       success: true,

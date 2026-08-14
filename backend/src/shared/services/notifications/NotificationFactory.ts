@@ -29,13 +29,14 @@ export class NotificationFactory {
       );
 
       // If it was newly inserted, publish event
-      if (notification.lastErrorObject?.updatedExisting === false) {
+      const rawNotification = notification as any;
+      if (rawNotification.lastErrorObject?.updatedExisting === false) {
         EventBus.getInstance().publish('Notification:NotificationCreated', {
-          notificationId: notification.value?._id
+          notificationId: rawNotification.value?._id
         });
       }
 
-      return notification.value;
+      return rawNotification.value;
     } catch (error) {
       console.error('Failed to create notification from reminder', error);
       return null;

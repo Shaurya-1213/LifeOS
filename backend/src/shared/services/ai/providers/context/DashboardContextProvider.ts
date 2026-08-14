@@ -1,5 +1,5 @@
-import { IContextProvider } from '../../../interfaces/ai/AI';
-import { DashboardAggregationService } from '../../dashboard/DashboardAggregationService';
+import { IContextProvider, AIContext } from '../../../../interfaces/ai/AI';
+import { DashboardAggregationService } from '../../../dashboard/DashboardAggregationService';
 
 export class DashboardContextProvider implements IContextProvider {
   name = 'Dashboard';

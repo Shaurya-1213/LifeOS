@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate } from '../../core/auth/auth';
+import { requireAuth } from '../../core/auth/auth';
 import { validateRequest } from '../../middleware/validate';
 import {
   genreSchema,
@@ -56,7 +56,7 @@ const mediaController = new MediaItemController(mediaService);
 const dashboardController = new EntertainmentDashboardController(dashboardService);
 const analyticsController = new EntertainmentAnalyticsController(analyticsService);
 
-router.use(authenticate);
+router.use(requireAuth);
 
 // Dashboard & Analytics
 router.get('/dashboard', dashboardController.getDashboardSummary);

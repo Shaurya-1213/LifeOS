@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate } from '../../core/auth/auth';
+import { requireAuth } from '../../core/auth/auth';
 import { validateRequest } from '../../middleware/validate';
 import {
   personSchema,
@@ -78,7 +78,7 @@ const insuranceController = new InsuranceController(insuranceService);
 const healthDashboardController = new HealthDashboardController(healthDashboardService);
 
 // Middleware
-router.use(authenticate);
+router.use(requireAuth);
 
 // --- Health Dashboard ---
 router.get('/dashboard', healthDashboardController.getDashboardSummary);

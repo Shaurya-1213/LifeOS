@@ -1,7 +1,7 @@
 export class SearchGroupRegistry {
   private static groups: string[] = [
     'People', 'Finance', 'Travel', 'Vehicle', 'Documents',
-    'Business', 'Entertainment', 'Food', 'Memories', 'Tasks', 'Events'
+    'Business', 'Entertainment', 'Food', 'Memories', 'Tasks', 'Events', 'Intelligence'
   ];
 
   static getGroups(): string[] {
@@ -20,7 +20,9 @@ export class SearchGroupRegistry {
       'Business': 'Business',
       'MediaItem': 'Entertainment',
       'Food': 'Food',
-      'Memory': 'Memories'
+      'Memory': 'Memories',
+      'Insight': 'Intelligence',
+      'Recommendation': 'Intelligence'
     };
     return map[entityType] || 'Other';
   }

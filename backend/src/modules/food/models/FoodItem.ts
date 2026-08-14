@@ -120,7 +120,7 @@ const foodItemSchema = new Schema<IFoodItem>({
 
 applyBaseSchema(foodItemSchema);
 
-foodItemSchema.pre('save', async function(next) {
+foodItemSchema.pre('save', function(next: any) {
   const doc = this as any;
   const parts = [
     doc.name,

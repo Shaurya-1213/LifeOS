@@ -5,7 +5,7 @@ interface NotificationState {
   setFilter: (filter: 'Unread' | 'Read' | 'Today' | 'Upcoming' | 'Completed' | 'Dismissed') => void;
 }
 
-export const useNotificationStore = create<NotificationState>((set) => ({
+export const useNotificationStore = create<NotificationState>((set: any) => ({
   filter: 'Unread',
-  setFilter: (filter) => set({ filter }),
+  setFilter: (filter: any) => set({ filter }),
 }));

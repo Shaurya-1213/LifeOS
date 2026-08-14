@@ -1,5 +1,5 @@
 import { WorkflowProviderRegistry } from './WorkflowProviderRegistry';
-import { IWorkflowProvider, IWorkflowAction } from '../../../interfaces/workflow/Workflow';
+import { IWorkflowProvider, IWorkflowAction } from '../../interfaces/workflow/Workflow';
 
 export class ActionResolver {
   static resolveProvider(domain: string): IWorkflowProvider {

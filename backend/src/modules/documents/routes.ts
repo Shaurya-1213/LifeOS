@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate } from '../../core/auth/auth';
+import { requireAuth } from '../../core/auth/auth';
 import { validateRequest } from '../../middleware/validate';
 import {
   documentCategorySchema,
@@ -63,7 +63,7 @@ const versionController = new DocumentVersionController(versionService);
 const dashboardController = new DocumentDashboardController(dashboardService);
 const analyticsController = new DocumentAnalyticsController(analyticsService);
 
-router.use(authenticate);
+router.use(requireAuth);
 
 // Dashboard & Analytics
 router.get('/dashboard', dashboardController.getDashboardSummary);

@@ -1,4 +1,4 @@
-import { ISyncProvider, SyncOperation } from '../../../interfaces/sync/Sync';
+import { ISyncProvider, SyncOperation } from '../../interfaces/sync/Sync';
 
 export class ChangeDetector {
   static async getChangesSince(provider: ISyncProvider, lastSyncedAt: Date): Promise<SyncOperation[]> {

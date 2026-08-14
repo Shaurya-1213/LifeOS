@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { getEntity, getContext, getRelationships, rebuildGraph, getStatistics, getHealth } from './controllers/graph.controller';
-import { requireAuth } from '../../middlewares/requireAuth';
+import { requireAuth } from '../../core/auth/auth';
 
 const router = Router();
 

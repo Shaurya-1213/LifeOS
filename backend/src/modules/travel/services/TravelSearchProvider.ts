@@ -7,10 +7,10 @@ export class TravelSearchProvider implements ISearchProvider {
   async search(query: string, options?: any): Promise<SearchResult[]> {
     if (!query) return [];
     
-    const items = await this.tripRepo.model.find({
+    const items = await this.tripRepo.findWithLimit({
       searchText: { $regex: query, $options: 'i' },
       isDeleted: false
-    }).limit(20);
+    }, 20);
 
     return items.map(item => ({
       id: item._id.toString(),
@@ -39,6 +39,6 @@ export class TravelSearchProvider implements ISearchProvider {
   supports(entityType: string): boolean { return entityType === 'Travel' || entityType === 'Trip'; }
   
   async health(): Promise<boolean> { return true; }
-  async entityCount(): Promise<number> { return await this.tripRepo.model.countDocuments({ isDeleted: false }); }
+  async entityCount(): Promise<number> { return await this.tripRepo.count({ isDeleted: false }); }
   async lastIndexed(): Promise<Date> { return new Date(); }
 }

@@ -2,6 +2,7 @@ import React from 'react';
 import { ScrollView, View, Text, StyleSheet, RefreshControl, TouchableOpacity } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { useDashboard, useRefreshDashboard } from '../api/hooks';
+import { useIntelligenceDashboard, useIntelligenceRefresh } from '../../intelligence/api/hooks';
 import { DashboardWidget } from '../../../shared/components/dashboard/DashboardWidget';
 import { NotificationBadge } from '@/shared/components/notifications/NotificationBadge';
 import { OfflineBanner } from '@/shared/components/sync/OfflineBanner';
@@ -12,34 +13,18 @@ export function LifeOSCommandCenterScreen() {
   const { theme } = useAppTheme();
   const { data, isLoading, refetch } = useDashboard();
   const refreshMutation = useRefreshDashboard();
+  
+  const { data: intelData, isLoading: isIntelLoading } = useIntelligenceDashboard();
+  const refreshIntelMutation = useIntelligenceRefresh();
 
   const onRefresh = async () => {
-    await refreshMutation.mutateAsync();
+    await Promise.all([
+      refreshMutation.mutateAsync(),
+      refreshIntelMutation.mutateAsync()
+    ]);
   };
 
   return (
-    <ScrollView 
-      style={[styles.container, { backgroundColor: theme.colors.background }]}
-      refreshControl={
-        <RefreshControl refreshing={refreshMutation.isPending} onRefresh={onRefresh} tintColor={theme.colors.primary} />
-      }
-    >
-      <View style={styles.header}>
-        <View>
-          <Text style={[styles.greeting, { color: theme.colors.text }]}>Good morning, User</Text>
-          <Text style={[styles.date, { color: theme.colors.text + '80' }]}>{new Date().toDateString()}</Text>
-        </View>
-        <View style={{ position: 'relative' }}>
-          <Ionicons name="notifications-outline" size={28} color={theme.colors.text} />
-          <NotificationBadge />
-        </View>
-      </View>
-
-      <View style={styles.content}>
-        {/* Placeholder for Quick Actions */}
-        
-        <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Priority Overview</Text>
-        
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <ScrollView 
         refreshControl={
@@ -82,12 +67,38 @@ export function LifeOSCommandCenterScreen() {
             <Text style={{ color: 'green', fontSize: 12, fontWeight: 'bold' }}>Running</Text>
           </View>
           
+          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>For You</Text>
+          {isIntelLoading ? (
+            <Text style={{ color: theme.colors.text }}>Loading Intelligence...</Text>
+          ) : (
+            <View>
+              {intelData?.insights?.map((insight: any) => (
+                <View key={insight.id} style={[styles.automationWidget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+                  <Ionicons name="bulb-outline" size={20} color={theme.colors.primary} />
+                  <View style={{ marginLeft: 12, flex: 1 }}>
+                    <Text style={{ color: theme.colors.text, fontWeight: 'bold' }}>{insight.title}</Text>
+                    <Text style={{ color: theme.colors.text + '80', fontSize: 12 }}>{insight.description}</Text>
+                  </View>
+                </View>
+              ))}
+              {intelData?.recommendations?.map((rec: any) => (
+                <View key={rec.id} style={[styles.automationWidget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+                  <Ionicons name="star-outline" size={20} color={theme.colors.primary} />
+                  <View style={{ marginLeft: 12, flex: 1 }}>
+                    <Text style={{ color: theme.colors.text, fontWeight: 'bold' }}>{rec.title}</Text>
+                    <Text style={{ color: theme.colors.text + '80', fontSize: 12 }}>{rec.description}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+
           <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Priority Overview</Text>
           
           {isLoading && !data ? (
             <Text style={{ color: theme.colors.text }}>Loading Command Center...</Text>
           ) : (
-            data?.widgets.map(widget => (
+            data?.widgets.map((widget: any) => (
               <DashboardWidget key={widget.id} widget={widget}>
                 <Text style={{ color: theme.colors.text }}>{JSON.stringify(widget.data, null, 2)}</Text>
               </DashboardWidget>

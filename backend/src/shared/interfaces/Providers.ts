@@ -1,11 +1,5 @@
-export interface SearchResult {
-  id: string;
-  type: string;
-  title: string;
-  subtitle?: string;
-  score: number;
-  data?: any;
-}
+import { SearchResult } from './Search';
+export { SearchResult };
 
 export interface ISearchProvider {
   search(query: string, options?: any): Promise<SearchResult[]>;

@@ -1,5 +1,5 @@
-import { ITimelineEventData } from '../../../interfaces/timeline/Timeline';
-import { ContextEngine } from '../../graph/ContextEngine';
+import { ITimelineEventData } from '../../interfaces/timeline/Timeline';
+import { ContextEngine } from '../graph/ContextEngine';
 
 export class TimelineContextBuilder {
   static async enrich(userId: string, event: ITimelineEventData): Promise<ITimelineEventData> {
@@ -11,9 +11,9 @@ export class TimelineContextBuilder {
       ...event,
       metadata: {
         ...event.metadata,
-        graphContext: context
-      },
-      graphVersion: '1.0'
+        graphContext: context,
+        graphVersion: '1.0'
+      }
     };
   }
 }

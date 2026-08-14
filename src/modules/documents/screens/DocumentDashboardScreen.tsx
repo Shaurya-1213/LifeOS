@@ -27,7 +27,7 @@ export function DocumentDashboardScreen() {
           <Text style={[styles.statLabel, { color: theme.colors.text + '80' }]}>OCR Processed</Text>
         </View>
         <View style={[styles.statCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-          <Text style={[styles.statValue, { color: theme.colors.error || '#f44336' }]}>{dashboard.expired.length}</Text>
+          <Text style={[styles.statValue, { color: theme.colors.danger || '#f44336' }]}>{dashboard.expired.length}</Text>
           <Text style={[styles.statLabel, { color: theme.colors.text + '80' }]}>Expired</Text>
         </View>
         <View style={[styles.statCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>

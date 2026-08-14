@@ -1,4 +1,4 @@
-import { ITimelineEventData } from '../../../interfaces/timeline/Timeline';
+import { ITimelineEventData } from '../../interfaces/timeline/Timeline';
 
 export class TimelineNormalizer {
   static normalize(events: ITimelineEventData[]): ITimelineEventData[] {

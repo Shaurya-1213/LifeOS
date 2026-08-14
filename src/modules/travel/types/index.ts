@@ -1,4 +1,4 @@
-import { ITravelCompanion } from '../api/hooks'; // Will define types here or directly
+ // Will define types here or directly
 export enum PlaceType {
   Accommodation = 'Accommodation',
   Restaurant = 'Restaurant',

@@ -4,7 +4,7 @@ import { useCollectionContext } from './CollectionProvider';
 import { CollectionToolbar } from './CollectionToolbar';
 import { useAppTheme } from '@/theme/ThemeProvider';
 
-export function CollectionScreen({ renderItem, emptyText = 'No items found' }: { renderItem: ({ item }: { item: any }) => React.ReactNode, emptyText?: string }) {
+export function CollectionScreen({ renderItem, emptyText = 'No items found' }: { renderItem: ({ item }: { item: any }) => React.ReactElement | null, emptyText?: string }) {
   const { processedData, state } = useCollectionContext();
   const { theme } = useAppTheme();
 
@@ -16,7 +16,7 @@ export function CollectionScreen({ renderItem, emptyText = 'No items found' }: {
           <Text style={{ color: theme.colors.text }}>{emptyText}</Text>
         </View>
       ) : (
-        <FlatList
+        <FlatList<any>
           data={processedData}
           keyExtractor={(item, index) => item._id || String(index)}
           renderItem={renderItem}

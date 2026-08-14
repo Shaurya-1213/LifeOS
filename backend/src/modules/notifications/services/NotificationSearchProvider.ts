@@ -24,7 +24,7 @@ export class NotificationSearchProvider implements ISearchProvider {
         searchText: item.title + ' ' + (item.description || ''),
         keywords: [],
         favorite: false,
-        lastUpdated: item.updatedAt
+        lastUpdated: (item as any).updatedAt || new Date()
       }
     }));
   }

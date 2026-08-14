@@ -1,7 +1,7 @@
-import mongoose, { Document, Schema } from 'mongoose';
-import { IBaseEntity } from '../../../shared/interfaces/Base';
+import mongoose, { Schema } from 'mongoose';
+import { IBaseModel, applyBaseSchema } from '../../../shared/models/BaseModel';
 
-export interface ISavedSearch extends IBaseEntity, Document {
+export interface ISavedSearch extends IBaseModel {
   title: string;
   query: string;
   icon?: string;
@@ -30,4 +30,5 @@ const SavedSearchSchema = new Schema<ISavedSearch>(
   { timestamps: true }
 );
 
+applyBaseSchema(SavedSearchSchema);
 export const SavedSearchModel = mongoose.model<ISavedSearch>('SavedSearch', SavedSearchSchema);

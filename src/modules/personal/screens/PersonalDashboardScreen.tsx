@@ -62,7 +62,7 @@ export function PersonalDashboardScreen() {
       {dashboard.upcomingAppointments.length === 0 ? (
         <Text style={{ color: theme.colors.text + '80' }}>No upcoming appointments</Text>
       ) : (
-        dashboard.upcomingAppointments.map((apt, i) => (
+        dashboard.upcomingAppointments.map((apt: any, i: number) => (
           <View key={i} style={[styles.listItem, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
             <MaterialIcons name="event" size={24} color={theme.colors.primary} style={{ marginRight: 12 }} />
             <Text style={{ color: theme.colors.text }}>{new Date(apt.date).toLocaleDateString()}</Text>

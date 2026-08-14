@@ -7,10 +7,10 @@ export class VehicleSearchProvider implements ISearchProvider {
   async search(query: string, options?: any): Promise<SearchResult[]> {
     if (!query) return [];
     
-    const items = await this.vehicleRepo.model.find({
+    const items = await this.vehicleRepo.findWithLimit({
       searchText: { $regex: query, $options: 'i' },
       isDeleted: false
-    }).limit(20);
+    }, 20);
 
     return items.map(item => ({
       id: item._id.toString(),
@@ -20,9 +20,9 @@ export class VehicleSearchProvider implements ISearchProvider {
       metadata: {
         entityType: 'Vehicle',
         entityName: item.name,
-        displayTitle: `${item.manufacturer} ${item.model} (${item.year})`,
+        displayTitle: `${item.brand} ${item.vehicleModel} (${item.manufacturerYear || 'N/A'})`,
         navigation: { screen: 'VehicleDetails', params: { id: item._id } },
-        preview: { title: item.name, subtitle: item.manufacturer },
+        preview: { title: item.name, subtitle: item.brand },
         searchText: item.searchText || '',
         keywords: [],
         favorite: false,
@@ -39,6 +39,6 @@ export class VehicleSearchProvider implements ISearchProvider {
   supports(entityType: string): boolean { return entityType === 'Vehicle'; }
   
   async health(): Promise<boolean> { return true; }
-  async entityCount(): Promise<number> { return await this.vehicleRepo.model.countDocuments({ isDeleted: false }); }
+  async entityCount(): Promise<number> { return await this.vehicleRepo.count({ isDeleted: false }); }
   async lastIndexed(): Promise<Date> { return new Date(); }
 }

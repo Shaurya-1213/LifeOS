@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate } from '../../core/auth/auth';
+import { requireAuth } from '../../core/auth/auth';
 import { validateRequest } from '../../middleware/validate';
 import {
   memorySchema,
@@ -85,7 +85,7 @@ const quoteController = new QuoteController(quoteService);
 const reflectionController = new ReflectionController(reflectionService);
 const dashboardController = new MemoryDashboardController(dashboardService);
 
-router.use(authenticate);
+router.use(requireAuth);
 
 // --- Dashboard ---
 router.get('/dashboard', dashboardController.getDashboardSummary);

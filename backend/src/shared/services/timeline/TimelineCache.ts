@@ -1,5 +1,5 @@
 import { TimelineEventModel, ITimelineEvent } from '../../../modules/timeline/models/TimelineEvent';
-import { ITimelineEventData } from '../../../interfaces/timeline/Timeline';
+import { ITimelineEventData } from '../../interfaces/timeline/Timeline';
 
 export class TimelineCache {
   /**

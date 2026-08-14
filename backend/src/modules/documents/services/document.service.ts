@@ -169,8 +169,8 @@ export class DocumentDashboardService {
 
     const recent = [...docs].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 5);
     const favorites = docs.filter(d => d.favorite);
-    const expiring = []; // mock
-    const expired = []; // mock
+    const expiring: IDocument[] = []; // mock
+    const expired: IDocument[] = []; // mock
     
     // ocrStatus
     const ocrCompletedCount = docs.filter(d => d.aiMetadata?.ocrMetadata).length;

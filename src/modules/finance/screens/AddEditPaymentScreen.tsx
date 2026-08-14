@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView } from 'react-native';
 import { z } from 'zod';
 import { TransactionForm } from '../components/TransactionForm';
 import { useCreatePayment, useUpdatePayment } from '../hooks/useFinance';
-import { useTheme } from '../../../theme/ThemeProvider';
+import { useAppTheme } from '../../../theme/ThemeProvider';
 
 const paymentFormSchema = z.object({
   amount: z.number().positive(),
@@ -15,7 +15,7 @@ const paymentFormSchema = z.object({
 });
 
 export const AddEditPaymentScreen = ({ route, navigation }: any) => {
-  const { colors } = useTheme();
+  const { theme } = useAppTheme(); const colors = theme.colors;
   const payment = route?.params?.payment;
   
   const createMutation = useCreatePayment();

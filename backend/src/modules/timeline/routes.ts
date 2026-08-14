@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { getTimeline, getCollections } from './controllers/timeline.controller';
-import { requireAuth } from '../../middlewares/requireAuth';
+import { requireAuth } from '../../core/auth/auth';
 
 const router = Router();
 

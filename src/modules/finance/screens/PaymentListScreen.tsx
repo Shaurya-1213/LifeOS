@@ -2,10 +2,10 @@ import React from 'react';
 import { View, StyleSheet, ActivityIndicator } from 'react-native';
 import { usePayments } from '../hooks/useFinance';
 import { TransactionList, TransactionItemProps } from '../components/TransactionList';
-import { useTheme } from '../../../theme/ThemeProvider';
+import { useAppTheme } from '../../../theme/ThemeProvider';
 
 export const PaymentListScreen = ({ navigation }: any) => {
-  const { colors } = useTheme();
+  const { theme } = useAppTheme(); const colors = theme.colors;
   const { data, isLoading } = usePayments();
 
   if (isLoading) {
@@ -23,7 +23,7 @@ export const PaymentListScreen = ({ navigation }: any) => {
     amount: p.amount,
     date: p.date,
     type: 'payment',
-    onPress: (id) => navigation.navigate('PaymentDetails', { id })
+    onPress: (id: any) => navigation.navigate('PaymentDetails', { id })
   }));
 
   return (

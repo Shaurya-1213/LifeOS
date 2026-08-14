@@ -8,10 +8,10 @@ interface AssistantState {
   closeChat: () => void;
 }
 
-export const useAssistantStore = create<AssistantState>((set) => ({
+export const useAssistantStore = create<AssistantState>((set: any) => ({
   isChatOpen: false,
   activeConversationId: null,
-  toggleChat: () => set((state) => ({ isChatOpen: !state.isChatOpen })),
+  toggleChat: () => set((state: any) => ({ isChatOpen: !state.isChatOpen })),
   openChat: (conversationId) => set({ isChatOpen: true, activeConversationId: conversationId || null }),
   closeChat: () => set({ isChatOpen: false })
 }));

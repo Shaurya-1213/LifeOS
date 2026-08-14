@@ -90,6 +90,7 @@ export interface SearchOptions {
   favoritesOnly?: boolean;
   dateRange?: { start: Date; end: Date };
   includeArchived?: boolean;
+  entityTypes?: string[];
 }
 
 export interface GlobalSearchResponse {

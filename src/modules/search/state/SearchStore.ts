@@ -10,15 +10,15 @@ interface SearchState {
   clearFilters: () => void;
 }
 
-export const useSearchStore = create<SearchState>((set) => ({
+export const useSearchStore = create<SearchState>((set: any) => ({
   query: '',
   isSearchActive: false,
   filters: {},
   
   setQuery: (query) => set({ query }),
-  setSearchActive: (isSearchActive) => set({ isSearchActive }),
+  setSearchActive: (isSearchActive: boolean) => set({ isSearchActive }),
   
-  setFilter: (key, value) => set((state) => ({
+  setFilter: (key: string, value: any) => set((state: any) => ({
     filters: { ...state.filters, [key]: value }
   })),
   

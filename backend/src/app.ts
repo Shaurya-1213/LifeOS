@@ -10,9 +10,13 @@ import { logger } from './utils/logger';
 import apiRoutes from './routes';
 import { errorHandler, notFoundHandler } from './middleware/error';
 
+import { securityHeaders } from './middleware/securityHeaders';
+import { standardRateLimiter } from './middleware/rateLimiter';
+
 const app = express();
 
-app.use(helmet());
+app.use(securityHeaders);
+app.use(standardRateLimiter);
 app.use(cors(corsConfig));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
