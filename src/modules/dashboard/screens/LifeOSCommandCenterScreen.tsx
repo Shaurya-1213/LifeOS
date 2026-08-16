@@ -2,25 +2,27 @@ import React from 'react';
 import { ScrollView, View, Text, StyleSheet, RefreshControl, TouchableOpacity } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { useDashboard, useRefreshDashboard } from '../api/hooks';
-import { useIntelligenceDashboard, useIntelligenceRefresh } from '../../intelligence/api/hooks';
+import { useIntelligenceRefresh } from '../../intelligence/api/hooks';
 import { useTimeline } from '../../timeline/api/hooks';
 import { useWorkflowExecutions } from '../../workflows/api/hooks';
-import { DashboardWidget } from '../../../shared/components/dashboard/DashboardWidget';
 import { NotificationBadge } from '@/shared/components/notifications/NotificationBadge';
 import { OfflineBanner } from '@/shared/components/sync/OfflineBanner';
 import { SyncStatusCard } from '@/shared/components/sync/SyncStatusCard';
 import { Ionicons } from '@expo/vector-icons';
+import { TimelineWidget } from '../components/TimelineWidget';
+import { AutomationWidget } from '../components/AutomationWidget';
+import { IntelligenceWidget } from '../components/IntelligenceWidget';
+import { FinanceSummaryWidget } from '../components/FinanceSummaryWidget';
+import { NotificationWidget } from '../components/NotificationWidget';
+import { QuickActionsWidget } from '../components/QuickActionsWidget';
 
 export function LifeOSCommandCenterScreen() {
   const { theme } = useAppTheme();
   const { data, isLoading, refetch } = useDashboard();
   const refreshMutation = useRefreshDashboard();
-  
-  const { data: intelData, isLoading: isIntelLoading, refetch: refetchIntel } = useIntelligenceDashboard();
   const refreshIntelMutation = useIntelligenceRefresh();
-
-  const { data: timelineData, isLoading: isTimelineLoading, refetch: refetchTimeline } = useTimeline();
-  const { data: automationsData, isLoading: isAutomationsLoading, refetch: refetchAutomations } = useWorkflowExecutions();
+  const { refetch: refetchTimeline } = useTimeline();
+  const { refetch: refetchAutomations } = useWorkflowExecutions();
 
   const onRefresh = async () => {
     await Promise.all([
@@ -42,7 +44,7 @@ export function LifeOSCommandCenterScreen() {
         
         <View style={styles.header}>
           <View>
-            <Text style={[styles.greeting, { color: theme.colors.text }]}>Good morning, User</Text>
+            <Text style={[styles.greeting, { color: theme.colors.text }]}>Command Center</Text>
             <Text style={[styles.date, { color: theme.colors.text + '80' }]}>{new Date().toDateString()}</Text>
           </View>
           <View style={{ position: 'relative' }}>
@@ -52,81 +54,23 @@ export function LifeOSCommandCenterScreen() {
         </View>
 
         <View style={styles.content}>
+          <NotificationWidget />
           <SyncStatusCard />
-          {/* Quick Actions Placeholder */}
+          
+          <Text style={[styles.sectionTitle, { color: theme.colors.text, marginTop: 8 }]}>Quick Actions</Text>
+          <QuickActionsWidget />
           
           <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Today's Timeline</Text>
-          {isTimelineLoading ? (
-            <Text style={{ color: theme.colors.text }}>Loading Timeline...</Text>
-          ) : timelineData && timelineData.length > 0 ? (
-            timelineData.slice(0, 3).map((evt: any) => (
-              <View key={evt.id} style={[styles.timelineWidget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-                <View style={[styles.timelineStem, { backgroundColor: theme.colors.primary }]} />
-                <View style={{ marginLeft: 12, flex: 1 }}>
-                  <Text style={{ color: theme.colors.text, fontWeight: 'bold' }}>{evt.title}</Text>
-                  <Text style={{ color: theme.colors.text + '80', fontSize: 12 }}>{evt.type} • {new Date(evt.date).toLocaleString()}</Text>
-                </View>
-              </View>
-            ))
-          ) : (
-             <Text style={{ color: theme.colors.text + '80' }}>No timeline events today.</Text>
-          )}
-          
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Active Automations</Text>
-          {isAutomationsLoading ? (
-             <Text style={{ color: theme.colors.text }}>Loading Automations...</Text>
-          ) : automationsData && automationsData.length > 0 ? (
-            automationsData.slice(0, 3).map((execution: any) => (
-              <View key={execution.id || execution._id} style={[styles.automationWidget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-                <Ionicons name="git-merge-outline" size={20} color={theme.colors.primary} />
-                <View style={{ marginLeft: 12, flex: 1 }}>
-                  <Text style={{ color: theme.colors.text, fontWeight: 'bold' }}>{execution.workflowId}</Text>
-                  <Text style={{ color: theme.colors.text + '80', fontSize: 12 }}>Started • {new Date(execution.startTime).toLocaleString()}</Text>
-                </View>
-                <Text style={{ color: execution.status === 'Completed' ? 'green' : theme.colors.primary, fontSize: 12, fontWeight: 'bold' }}>{execution.status}</Text>
-              </View>
-            ))
-          ) : (
-            <Text style={{ color: theme.colors.text + '80' }}>No active automations.</Text>
-          )}
+          <TimelineWidget />
           
           <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>For You</Text>
-          {isIntelLoading ? (
-            <Text style={{ color: theme.colors.text }}>Loading Intelligence...</Text>
-          ) : (
-            <View>
-              {intelData?.insights?.map((insight: any) => (
-                <View key={insight.id} style={[styles.automationWidget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-                  <Ionicons name="bulb-outline" size={20} color={theme.colors.primary} />
-                  <View style={{ marginLeft: 12, flex: 1 }}>
-                    <Text style={{ color: theme.colors.text, fontWeight: 'bold' }}>{insight.title}</Text>
-                    <Text style={{ color: theme.colors.text + '80', fontSize: 12 }}>{insight.description}</Text>
-                  </View>
-                </View>
-              ))}
-              {intelData?.recommendations?.map((rec: any) => (
-                <View key={rec.id} style={[styles.automationWidget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-                  <Ionicons name="star-outline" size={20} color={theme.colors.primary} />
-                  <View style={{ marginLeft: 12, flex: 1 }}>
-                    <Text style={{ color: theme.colors.text, fontWeight: 'bold' }}>{rec.title}</Text>
-                    <Text style={{ color: theme.colors.text + '80', fontSize: 12 }}>{rec.description}</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          )}
-
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Priority Overview</Text>
+          <IntelligenceWidget />
           
-          {isLoading && !data ? (
-            <Text style={{ color: theme.colors.text }}>Loading Command Center...</Text>
-          ) : (
-            data?.widgets.map((widget: any) => (
-              <DashboardWidget key={widget.id} widget={widget}>
-                <Text style={{ color: theme.colors.text }}>{JSON.stringify(widget.data, null, 2)}</Text>
-              </DashboardWidget>
-            ))
-          )}
+          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Finance Summary</Text>
+          <FinanceSummaryWidget />
+
+          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Active Automations</Text>
+          <AutomationWidget />
         </View>
       </ScrollView>
 

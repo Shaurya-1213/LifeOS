@@ -10,12 +10,14 @@ import {
   IHealthDashboard
 } from '../types';
 
-const BASE_URL = 'http://localhost:5000/api/v1/personal';
+import { apiClient } from '../../../core/api/client';
 
-const client = axios.create({
-  baseURL: BASE_URL,
-  withCredentials: true,
-});
+const client = {
+  get: <T>(url: string) => apiClient.get<T>(`/personal${url}`),
+  post: <T>(url: string, data?: any, config?: any) => apiClient.post<T>(`/personal${url}`, data, config),
+  put: <T>(url: string, data?: any, config?: any) => apiClient.put<T>(`/personal${url}`, data, config),
+  delete: <T>(url: string) => apiClient.delete<T>(`/personal${url}`),
+};
 
 export const personalApi = {
   // Dashboard

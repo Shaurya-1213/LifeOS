@@ -1,16 +1,8 @@
+import { apiClient } from '../../../core/api/client';
+
 const api = {
-  get: async <T>(url: string): Promise<{ data: T }> => {
-    const response = await fetch(`http://localhost:5000/api/v1${url}`);
-    if (!response.ok) throw new Error('Network response was not ok');
-    const data = await response.json();
-    return { data: data.data };
-  },
-  patch: async <T>(url: string): Promise<{ data: T }> => {
-    const response = await fetch(`http://localhost:5000/api/v1${url}`, { method: 'PATCH' });
-    if (!response.ok) throw new Error('Network response was not ok');
-    const data = await response.json();
-    return { data: data.data };
-  }
+  get: <T>(url: string) => apiClient.get<T>(url),
+  patch: <T>(url: string) => apiClient.patch<T>(url)
 };
 
 export const NotificationEndpoints = {

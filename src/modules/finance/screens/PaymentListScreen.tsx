@@ -16,7 +16,7 @@ export const PaymentListScreen = ({ navigation }: any) => {
     );
   }
 
-  const transactions: TransactionItemProps[] = (data || []).map(p => ({
+  const transactions: TransactionItemProps[] = (data || []).map((p: any) => ({
     id: p._id,
     title: p.reason,
     subtitle: p.category,

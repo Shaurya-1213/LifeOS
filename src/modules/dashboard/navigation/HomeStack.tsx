@@ -1,14 +1,26 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { HomeStackParamList } from '@/shared/types/navigation';
-import { HomeScreen } from '@/modules/dashboard/screens/HomeScreen';
+import { LifeOSCommandCenterScreen } from '@/modules/dashboard/screens/LifeOSCommandCenterScreen';
+import { FinanceDashboardScreen } from '@/modules/finance/screens/FinanceDashboardScreen';
+import { PaymentListScreen } from '@/modules/finance/screens/PaymentListScreen';
+import { MoneyLentListScreen } from '@/modules/finance/screens/MoneyLentListScreen';
+import { MoneyBorrowedListScreen } from '@/modules/finance/screens/MoneyBorrowedListScreen';
+import { AddEditPaymentScreen } from '@/modules/finance/screens/AddEditPaymentScreen';
+import { FinanceAnalyticsScreen } from '@/modules/finance/screens/FinanceAnalyticsScreen';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
 export function HomeStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="HomeScreen" component={HomeScreen} />
+      <Stack.Screen name="HomeScreen" component={LifeOSCommandCenterScreen} />
+      <Stack.Screen name="FinanceDashboard" component={FinanceDashboardScreen} />
+      <Stack.Screen name="PaymentList" component={PaymentListScreen} />
+      <Stack.Screen name="MoneyLentList" component={MoneyLentListScreen} />
+      <Stack.Screen name="MoneyBorrowedList" component={MoneyBorrowedListScreen} />
+      <Stack.Screen name="AddEditPayment" component={AddEditPaymentScreen} />
+      <Stack.Screen name="FinanceAnalytics" component={FinanceAnalyticsScreen} />
     </Stack.Navigator>
   );
 }

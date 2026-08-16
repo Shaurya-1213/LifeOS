@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { apiClient } from '../../../core/api/client';
 import { 
   IPayment, 
   IMoneyLent, 
@@ -7,13 +7,13 @@ import {
   IFinanceAnalytics 
 } from '../types';
 
-// Temporarily assume base URL is /api/v1/finance, this should ideally be in a shared axios instance
-const BASE_URL = 'http://localhost:5000/api/v1/finance';
-
-const client = axios.create({
-  baseURL: BASE_URL,
-  withCredentials: true,
-});
+// The endpoints will now use the shared apiClient which handles authentication
+const client = {
+  get: <T>(url: string) => apiClient.get<T>(`/finance${url}`),
+  post: <T>(url: string, data?: any, config?: any) => apiClient.post<T>(`/finance${url}`, data, config),
+  put: <T>(url: string, data?: any, config?: any) => apiClient.put<T>(`/finance${url}`, data, config),
+  delete: <T>(url: string) => apiClient.delete<T>(`/finance${url}`),
+};
 
 export const financeApi = {
   // Analytics

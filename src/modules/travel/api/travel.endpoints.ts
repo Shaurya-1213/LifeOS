@@ -3,12 +3,14 @@ import {
   IPlace, ITrip, IBucketPlace, IVisitedPlace, IItinerary, ITravelDashboard 
 } from '../types';
 
-const BASE_URL = 'http://localhost:5000/api/v1/travel';
+import { apiClient } from '../../../core/api/client';
 
-const client = axios.create({
-  baseURL: BASE_URL,
-  withCredentials: true,
-});
+const client = {
+  get: <T>(url: string) => apiClient.get<T>(`/travel${url}`),
+  post: <T>(url: string, data?: any, config?: any) => apiClient.post<T>(`/travel${url}`, data, config),
+  put: <T>(url: string, data?: any, config?: any) => apiClient.put<T>(`/travel${url}`, data, config),
+  delete: <T>(url: string) => apiClient.delete<T>(`/travel${url}`),
+};
 
 export const travelApi = {
   getDashboard: async () => {
@@ -29,9 +31,21 @@ export const travelApi = {
     const response = await client.get<{ data: ITrip[] }>('/trip');
     return response.data.data;
   },
+  getTripById: async (id: string) => {
+    const response = await client.get<{ data: ITrip }>(`/trip/${id}`);
+    return response.data.data;
+  },
   createTrip: async (data: Partial<ITrip>) => {
     const response = await client.post<{ data: ITrip }>('/trip', data);
     return response.data.data;
+  },
+  updateTrip: async (id: string, data: Partial<ITrip>) => {
+    const response = await client.put<{ data: ITrip }>(`/trip/${id}`, data);
+    return response.data.data;
+  },
+  deleteTrip: async (id: string) => {
+    const response = await client.delete(`/trip/${id}`);
+    return response.data;
   },
 
   getBucketPlaces: async () => {

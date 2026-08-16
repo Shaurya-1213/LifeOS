@@ -6,6 +6,15 @@ export type AuthNavigationParamList = {
 
 export type HomeStackParamList = {
   HomeScreen: undefined;
+  FinanceDashboard: undefined;
+  PaymentList: undefined;
+  PaymentDetails: { id: string };
+  AddEditPayment: { payment?: any };
+  MoneyLentList: undefined;
+  MoneyLentDetails: { id: string };
+  MoneyBorrowedList: undefined;
+  MoneyBorrowedDetails: { id: string };
+  FinanceAnalytics: undefined;
 };
 
 export type PlannerStackParamList = {

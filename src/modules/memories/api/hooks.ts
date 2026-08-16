@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { memoriesApi } from './memories.endpoints';
+import { IMemory } from '../types';
 
 export const memoryKeys = {
   all: ['memories'] as const,
@@ -14,6 +15,28 @@ export const memoryKeys = {
 
 export const useMemoryDashboard = () => useQuery({ queryKey: memoryKeys.dashboard(), queryFn: memoriesApi.getDashboard });
 export const useMemories = () => useQuery({ queryKey: memoryKeys.memory(), queryFn: memoriesApi.getMemories });
+export const useMemory = (id: string) => useQuery({ queryKey: [...memoryKeys.memory(), id], queryFn: () => memoriesApi.getMemoryById(id), enabled: !!id });
+export const useCreateMemory = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: memoriesApi.createMemory,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: memoryKeys.memory() })
+  });
+};
+export const useUpdateMemory = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<IMemory> }) => memoriesApi.updateMemory(id, data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: memoryKeys.memory() })
+  });
+};
+export const useDeleteMemory = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: memoriesApi.deleteMemory,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: memoryKeys.memory() })
+  });
+};
 export const useAlbums = () => useQuery({ queryKey: memoryKeys.album(), queryFn: memoriesApi.getAlbums });
 export const useJournals = () => useQuery({ queryKey: memoryKeys.journal(), queryFn: memoriesApi.getJournals });
 export const useAchievements = () => useQuery({ queryKey: memoryKeys.achievement(), queryFn: memoriesApi.getAchievements });

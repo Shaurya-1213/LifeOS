@@ -16,7 +16,7 @@ export const MoneyLentListScreen = ({ navigation }: any) => {
     );
   }
 
-  const transactions: TransactionItemProps[] = (data || []).map(p => ({
+  const transactions: TransactionItemProps[] = (data || []).map((p: any) => ({
     id: p._id,
     title: p.person,
     subtitle: p.status === 'pending' ? 'Pending' : 'Completed',

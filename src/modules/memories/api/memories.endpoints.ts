@@ -3,12 +3,14 @@ import {
   IMemory, IAlbum, IJournal, IAchievement, IQuote, IReflection, IMemoryDashboard
 } from '../types';
 
-const BASE_URL = 'http://localhost:5000/api/v1/memories';
+import { apiClient } from '../../../core/api/client';
 
-const client = axios.create({
-  baseURL: BASE_URL,
-  withCredentials: true,
-});
+const client = {
+  get: <T>(url: string) => apiClient.get<T>(`/memories${url}`),
+  post: <T>(url: string, data?: any, config?: any) => apiClient.post<T>(`/memories${url}`, data, config),
+  put: <T>(url: string, data?: any, config?: any) => apiClient.put<T>(`/memories${url}`, data, config),
+  delete: <T>(url: string) => apiClient.delete<T>(`/memories${url}`),
+};
 
 export const memoriesApi = {
   getDashboard: async () => {
@@ -19,6 +21,10 @@ export const memoriesApi = {
   // Memory
   getMemories: async () => {
     const response = await client.get<{ data: IMemory[] }>('/memory');
+    return response.data.data;
+  },
+  getMemoryById: async (id: string) => {
+    const response = await client.get<{ data: IMemory }>(`/memory/${id}`);
     return response.data.data;
   },
   createMemory: async (data: Partial<IMemory>) => {
