@@ -94,17 +94,21 @@ export type EntertainmentStackParamList = {
   EntertainmentDashboard: undefined;
   MediaLibrary: undefined;
   MediaDetails: { id: string };
+  AddEditMedia: { id?: string };
   Favorites: undefined;
   ContinueWatching: undefined;
+  ContinueReading: undefined;
+  ContinueListening: undefined;
   Statistics: undefined;
-  Search: undefined;
 };
 
 export type FoodStackParamList = {
   FoodDashboard: undefined;
   FoodLibrary: undefined;
   FoodDetails: { id: string };
+  AddEditFood: { id?: string };
   ExperienceDetails: { id: string };
+  AddEditExperience: { id?: string };
   Wishlist: undefined;
   Favorites: undefined;
   FoodMap: undefined;

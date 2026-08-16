@@ -1,6 +1,13 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { FoodDashboardScreen } from '../screens/FoodDashboardScreen';
+import { FoodLibraryScreen } from '../screens/FoodLibraryScreen';
+import { FoodDetailsScreen } from '../screens/FoodDetailsScreen';
+import { FoodFormScreen } from '../screens/FoodFormScreen';
+import { ExperienceDetailsScreen } from '../screens/ExperienceDetailsScreen';
+import { WishlistScreen } from '../screens/WishlistScreen';
+import { FavoritesScreen } from '../screens/FavoritesScreen';
+import { FoodStatisticsScreen } from '../screens/FoodStatisticsScreen';
 import { PlaceholderScreen } from '../screens/PlaceholderScreen';
 import { FoodStackParamList } from '@/shared/types/navigation';
 
@@ -10,13 +17,15 @@ export function FoodStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="FoodDashboard" component={FoodDashboardScreen} />
-      <Stack.Screen name="FoodLibrary" component={PlaceholderScreen} />
-      <Stack.Screen name="FoodDetails" component={PlaceholderScreen} />
-      <Stack.Screen name="ExperienceDetails" component={PlaceholderScreen} />
-      <Stack.Screen name="Wishlist" component={PlaceholderScreen} />
-      <Stack.Screen name="Favorites" component={PlaceholderScreen} />
+      <Stack.Screen name="FoodLibrary" component={FoodLibraryScreen} />
+      <Stack.Screen name="FoodDetails" component={FoodDetailsScreen} />
+      <Stack.Screen name="AddEditFood" component={FoodFormScreen} />
+      <Stack.Screen name="ExperienceDetails" component={ExperienceDetailsScreen} />
+      <Stack.Screen name="AddEditExperience" component={PlaceholderScreen as any} />
+      <Stack.Screen name="Wishlist" component={WishlistScreen} />
+      <Stack.Screen name="Favorites" component={FavoritesScreen} />
       <Stack.Screen name="FoodMap" component={PlaceholderScreen} />
-      <Stack.Screen name="Statistics" component={PlaceholderScreen} />
+      <Stack.Screen name="Statistics" component={FoodStatisticsScreen} />
     </Stack.Navigator>
   );
 }
