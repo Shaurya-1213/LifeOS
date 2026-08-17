@@ -46,7 +46,14 @@ export interface SearchGroup {
   results: SearchResult[];
 }
 
-export interface NavigationMetadata { screen: string; params?: any; stack?: string; deepLink?: string; }
+export interface NavigationMetadata {
+  screen?: string;
+  params?: any;
+  stack?: string;
+  deepLink?: string;
+  entityType?: string;
+  entityId?: string;
+}
 
 export interface GlobalSearchResponse { results: any[]; }
 

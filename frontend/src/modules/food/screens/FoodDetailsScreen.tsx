@@ -3,6 +3,7 @@ import { View, Alert, Text, StyleSheet } from 'react-native';
 import { EntityDetail, EntityHeader, EntityField } from '@/shared/components/entity';
 import { useFoodItem, useDeleteFoodItem } from '../api/hooks';
 import { RootLayout } from '@/shared/components/RootLayout';
+import { EntityContextPanel } from '@/shared/components/context/EntityContextPanel';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { Ionicons } from '@expo/vector-icons';
@@ -127,6 +128,8 @@ export function FoodDetailsScreen() {
                 )}
               </View>
             )}
+
+            <EntityContextPanel entityId={food._id} entityType="Food" />
           </View>
         )}
       </EntityDetail>

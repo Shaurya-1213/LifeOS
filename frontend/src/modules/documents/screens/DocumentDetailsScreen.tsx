@@ -3,6 +3,7 @@ import { View, Alert, Text, StyleSheet } from 'react-native';
 import { EntityDetail, EntityHeader, EntityField } from '@/shared/components/entity';
 import { useDocument, useDeleteDocument } from '../api/hooks';
 import { RootLayout } from '@/shared/components/RootLayout';
+import { EntityContextPanel } from '@/shared/components/context/EntityContextPanel';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 
@@ -88,6 +89,8 @@ export function DocumentDetailsScreen() {
                 )}
               </View>
             )}
+
+            <EntityContextPanel entityId={doc._id} entityType="Document" />
           </View>
         )}
       </EntityDetail>

@@ -11,41 +11,71 @@ export function AutomationWidget() {
   const navigation = useNavigation<any>();
 
   if (isLoading) {
-    return <Text style={{ color: theme.colors.text }}>Loading Automations...</Text>;
+    return (
+      <View style={[styles.loadingBox, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+        <Text style={{ color: theme.colors.text + '80' }}>Loading Automations...</Text>
+      </View>
+    );
   }
 
   if (error) {
-    return <Text style={{ color: theme.colors.danger }}>Failed to load automations.</Text>;
+    return null;
   }
 
-  if (!data || data.length === 0) {
+  const executions = Array.isArray(data) ? data : [];
+
+  if (executions.length === 0) {
     return (
-      <View style={[styles.emptyContainer, { backgroundColor: theme.colors.card }]}>
-        <Text style={{ color: theme.colors.text + '80' }}>No active or recent automations.</Text>
-      </View>
+      <TouchableOpacity 
+        style={[styles.emptyContainer, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
+        onPress={() => navigation.navigate('Automations')}
+      >
+        <Ionicons name="git-merge-outline" size={20} color={theme.colors.primary} />
+        <Text style={{ color: theme.colors.text + '80', marginLeft: 10, fontSize: 13 }}>No active automations. Tap to create one.</Text>
+      </TouchableOpacity>
     );
   }
 
   return (
     <View>
-      {data.slice(0, 3).map((execution: any) => (
-        <TouchableOpacity 
-          key={execution.id || execution._id} 
-          style={[styles.widget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
-        >
-          <Ionicons name="git-merge-outline" size={20} color={theme.colors.primary} />
-          <View style={{ marginLeft: 12, flex: 1 }}>
-            <Text style={{ color: theme.colors.text, fontWeight: 'bold' }}>{execution.workflowId}</Text>
-            <Text style={{ color: theme.colors.text + '80', fontSize: 12 }}>Started • {new Date(execution.startTime).toLocaleString()}</Text>
-          </View>
-          <Text style={{ color: execution.status === 'Completed' ? 'green' : (execution.status === 'Failed' ? theme.colors.danger : theme.colors.primary), fontSize: 12, fontWeight: 'bold' }}>{execution.status}</Text>
-        </TouchableOpacity>
-      ))}
+      {executions.slice(0, 2).map((execution: any) => {
+        const isSuccess = execution.status === 'Completed' || execution.status === 'Success';
+        const isFailed = execution.status === 'Failed' || execution.status === 'Error';
+        const statusColor = isSuccess ? '#10B981' : (isFailed ? theme.colors.danger : theme.colors.primary);
+
+        return (
+          <TouchableOpacity 
+            key={execution.id || execution._id} 
+            style={[styles.widget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
+            onPress={() => navigation.navigate('Automations')}
+          >
+            <View style={[styles.iconContainer, { backgroundColor: theme.colors.primary + '20' }]}>
+              <Ionicons name="git-merge-outline" size={20} color={theme.colors.primary} />
+            </View>
+            <View style={{ marginLeft: 12, flex: 1 }}>
+              <Text style={{ color: theme.colors.text, fontWeight: '600' }} numberOfLines={1}>
+                {execution.workflowName || execution.workflowId || 'Workflow Execution'}
+              </Text>
+              <Text style={{ color: theme.colors.text + '80', fontSize: 11, marginTop: 2 }}>
+                {execution.trigger || 'Event Trigger'} • {new Date(execution.startTime || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </Text>
+            </View>
+            <View style={[styles.statusBadge, { backgroundColor: statusColor + '20' }]}>
+              <Text style={{ color: statusColor, fontSize: 11, fontWeight: '700' }}>
+                {execution.status || 'Pending'}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        );
+      })}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  widget: { flexDirection: 'row', alignItems: 'center', padding: 16, borderRadius: 12, borderWidth: 1, marginBottom: 16 },
-  emptyContainer: { padding: 16, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }
+  widget: { flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: 14, borderWidth: 1, marginBottom: 12 },
+  loadingBox: { padding: 14, borderRadius: 14, borderWidth: 1, marginBottom: 12, alignItems: 'center' },
+  iconContainer: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  emptyContainer: { flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: 14, borderWidth: 1, marginBottom: 12 },
+  statusBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, marginLeft: 8 }
 });

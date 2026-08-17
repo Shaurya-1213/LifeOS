@@ -11,34 +11,34 @@ export function FinanceSummaryWidget() {
   const navigation = useNavigation<any>();
 
   if (isLoading) {
-    return <Text style={{ color: theme.colors.text }}>Loading Finance...</Text>;
-  }
-
-  if (error) {
-    return <Text style={{ color: theme.colors.danger }}>Failed to load finance summary.</Text>;
-  }
-
-  const summary = data?.summary;
-  if (!summary) {
     return (
-      <View style={[styles.emptyContainer, { backgroundColor: theme.colors.card }]}>
-        <Text style={{ color: theme.colors.text + '80' }}>No finance data available.</Text>
+      <View style={[styles.loadingBox, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+        <Text style={{ color: theme.colors.text + '80' }}>Loading Finance summary...</Text>
       </View>
     );
   }
 
+  if (error) {
+    return null;
+  }
+
+  const summary = data?.summary;
+
   return (
     <TouchableOpacity 
       style={[styles.widget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
-      onPress={() => navigation.navigate('FinanceDashboard')}
+      onPress={() => navigation.navigate('Finance', { screen: 'FinanceDashboard' })}
     >
-      <View style={styles.iconContainer}>
+      <View style={[styles.iconContainer, { backgroundColor: theme.colors.primary + '20' }]}>
         <Ionicons name="wallet-outline" size={24} color={theme.colors.primary} />
       </View>
       <View style={{ marginLeft: 16, flex: 1 }}>
-        <Text style={{ color: theme.colors.text + '80', fontSize: 14 }}>Total Expenses</Text>
-        <Text style={{ color: theme.colors.text, fontSize: 24, fontWeight: 'bold' }}>
-          ${summary.totalExpenses?.toLocaleString() || '0'}
+        <Text style={{ color: theme.colors.text + '80', fontSize: 13 }}>Monthly Expenses</Text>
+        <Text style={{ color: theme.colors.text, fontSize: 22, fontWeight: 'bold' }}>
+          ${(summary?.totalExpenses || 0).toLocaleString()}
+        </Text>
+        <Text style={{ color: theme.colors.text + '60', fontSize: 11, marginTop: 2 }}>
+          Track daily payments, loans, and categorized spending
         </Text>
       </View>
       <Ionicons name="chevron-forward" size={20} color={theme.colors.text + '80'} />
@@ -47,7 +47,7 @@ export function FinanceSummaryWidget() {
 }
 
 const styles = StyleSheet.create({
-  widget: { flexDirection: 'row', alignItems: 'center', padding: 16, borderRadius: 12, borderWidth: 1, marginBottom: 16 },
-  iconContainer: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(0,0,0,0.05)', alignItems: 'center', justifyContent: 'center' },
-  emptyContainer: { padding: 16, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }
+  widget: { flexDirection: 'row', alignItems: 'center', padding: 16, borderRadius: 14, borderWidth: 1, marginBottom: 16 },
+  loadingBox: { padding: 16, borderRadius: 14, borderWidth: 1, marginBottom: 16, alignItems: 'center' },
+  iconContainer: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }
 });

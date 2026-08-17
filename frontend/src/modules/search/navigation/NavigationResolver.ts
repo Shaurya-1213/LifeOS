@@ -6,8 +6,6 @@ export class NavigationResolver {
     if (!metadata) return;
 
     if (metadata.deepLink) {
-      // In a real app, handle deep link url
-      console.log('Resolving deep link:', metadata.deepLink);
       return;
     }
 
@@ -21,6 +19,68 @@ export class NavigationResolver {
 
     if (metadata.screen) {
       navigation.navigate(metadata.screen, metadata.params);
+      return;
+    }
+
+    // Auto-resolve by entityType & entityId
+    if (metadata.entityType && metadata.entityId) {
+      const type = metadata.entityType.toLowerCase();
+      const id = metadata.entityId;
+
+      switch (type) {
+        case 'trip':
+          navigation.navigate('Travel', { screen: 'TripDetails', params: { id } });
+          break;
+        case 'place':
+          navigation.navigate('Travel', { screen: 'PlaceDetails', params: { id } });
+          break;
+        case 'travel':
+          navigation.navigate('Travel');
+          break;
+        case 'vehicle':
+          navigation.navigate('Vehicle', { screen: 'VehicleDetails', params: { id } });
+          break;
+        case 'person':
+          navigation.navigate('Personal', { screen: 'PersonDetails', params: { id } });
+          break;
+        case 'personal':
+          navigation.navigate('Personal');
+          break;
+        case 'memory':
+          navigation.navigate('Memories', { screen: 'MemoryDetails', params: { id } });
+          break;
+        case 'album':
+          navigation.navigate('Memories', { screen: 'AlbumDetails', params: { id } });
+          break;
+        case 'achievement':
+          navigation.navigate('Memories', { screen: 'AchievementDetails', params: { id } });
+          break;
+        case 'memories':
+          navigation.navigate('Memories');
+          break;
+        case 'food':
+        case 'fooditem':
+          navigation.navigate('Food', { screen: 'FoodDetails', params: { id } });
+          break;
+        case 'entertainment':
+        case 'media':
+          navigation.navigate('Entertainment', { screen: 'MediaDetails', params: { id } });
+          break;
+        case 'document':
+        case 'documents':
+          navigation.navigate('Documents', { screen: 'DocumentDetails', params: { id } });
+          break;
+        case 'business':
+        case 'project':
+          navigation.navigate('Business', { screen: 'ProjectDetails', params: { id } });
+          break;
+        case 'finance':
+        case 'payment':
+          navigation.navigate('Finance');
+          break;
+        default:
+          break;
+      }
     }
   }
 }

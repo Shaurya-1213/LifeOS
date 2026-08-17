@@ -13,15 +13,19 @@ import { AuthProvider } from '@/core/auth/AuthProvider';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { navigationLightTheme, navigationDarkTheme } from '@/theme';
 
+import { AppErrorBoundary } from '@/shared/components/AppErrorBoundary';
+
 function AppNavigation() {
   const { colorScheme } = useAppTheme();
   
   return (
-    <NavigationContainer theme={colorScheme === 'dark' ? navigationDarkTheme : navigationLightTheme}>
-      <AuthProvider>
-        <RootNavigator />
-      </AuthProvider>
-    </NavigationContainer>
+    <AppErrorBoundary>
+      <NavigationContainer theme={colorScheme === 'dark' ? navigationDarkTheme : navigationLightTheme}>
+        <AuthProvider>
+          <RootNavigator />
+        </AuthProvider>
+      </NavigationContainer>
+    </AppErrorBoundary>
   );
 }
 

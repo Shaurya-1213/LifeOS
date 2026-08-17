@@ -3,6 +3,7 @@ import { View, Alert, Text, StyleSheet } from 'react-native';
 import { EntityDetail, EntityHeader, EntityField } from '@/shared/components/entity';
 import { useMediaItem, useDeleteMediaItem } from '../api/hooks';
 import { RootLayout } from '@/shared/components/RootLayout';
+import { EntityContextPanel } from '@/shared/components/context/EntityContextPanel';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 
@@ -126,6 +127,8 @@ export function MediaDetailsScreen() {
                 )}
               </View>
             )}
+
+            <EntityContextPanel entityId={media._id} entityType="Entertainment" />
           </View>
         )}
       </EntityDetail>
