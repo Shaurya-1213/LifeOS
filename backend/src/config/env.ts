@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import dotenv from 'dotenv';
+import path from 'path';
 
+// Load .env from process.cwd() or from backend directory
 dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
@@ -12,6 +15,10 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(1, 'JWT Refresh Secret is required'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
   CLOUDINARY_URL: z.string().optional(),
+  AI_PROVIDER: z.string().default('development'),
+  AI_API_KEY: z.string().optional(),
+  AI_MODEL: z.string().default('gpt-4o-mini'),
+  AI_BASE_URL: z.string().default('https://api.openai.com/v1'),
 });
 
 const _env = envSchema.safeParse(process.env);

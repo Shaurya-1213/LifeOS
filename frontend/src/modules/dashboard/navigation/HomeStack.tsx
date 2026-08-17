@@ -8,6 +8,7 @@ import { MoneyLentListScreen } from '@/modules/finance/screens/MoneyLentListScre
 import { MoneyBorrowedListScreen } from '@/modules/finance/screens/MoneyBorrowedListScreen';
 import { AddEditPaymentScreen } from '@/modules/finance/screens/AddEditPaymentScreen';
 import { FinanceAnalyticsScreen } from '@/modules/finance/screens/FinanceAnalyticsScreen';
+import { ConversationScreen } from '@/modules/assistant/screens/ConversationScreen';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
@@ -21,6 +22,7 @@ export function HomeStack() {
       <Stack.Screen name="MoneyBorrowedList" component={MoneyBorrowedListScreen} />
       <Stack.Screen name="AddEditPayment" component={AddEditPaymentScreen} />
       <Stack.Screen name="FinanceAnalytics" component={FinanceAnalyticsScreen} />
+      <Stack.Screen name="AssistantScreen" component={ConversationScreen} />
     </Stack.Navigator>
   );
 }

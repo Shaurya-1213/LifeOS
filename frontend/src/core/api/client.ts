@@ -1,8 +1,55 @@
 import axios from 'axios';
-import { MMKV } from 'react-native-mmkv';
+import { Platform } from 'react-native';
 
-// @ts-ignore
-export const storage = new MMKV();
+interface IStorageAdapter {
+  getString: (key: string) => string | undefined;
+  set: (key: string, value: string) => void;
+  delete: (key: string) => void;
+}
+
+class MemoryOrLocalStorage implements IStorageAdapter {
+  private memory: Record<string, string> = {};
+
+  getString(key: string): string | undefined {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const val = window.localStorage.getItem(key);
+      return val !== null ? val : undefined;
+    }
+    return this.memory[key];
+  }
+
+  set(key: string, value: string): void {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(key, value);
+    } else {
+      this.memory[key] = value;
+    }
+  }
+
+  delete(key: string): void {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(key);
+    } else {
+      delete this.memory[key];
+    }
+  }
+}
+
+const createStorage = (): IStorageAdapter => {
+  if (Platform.OS !== 'web') {
+    try {
+      const { MMKV } = require('react-native-mmkv');
+      if (typeof MMKV === 'function') {
+        return new MMKV();
+      }
+    } catch {
+      // Fallback if MMKV fails to initialize
+    }
+  }
+  return new MemoryOrLocalStorage();
+};
+
+export const storage = createStorage();
 const TOKEN_KEY = 'lifeos_access_token';
 
 export const apiClient = axios.create({

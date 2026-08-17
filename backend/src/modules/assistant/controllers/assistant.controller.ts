@@ -2,46 +2,126 @@ import { Request, Response } from 'express';
 import { AIOrchestrator } from '../../../shared/services/ai/AIOrchestrator';
 import { ConversationModel } from '../models/Conversation';
 import { MessageModel } from '../models/Message';
+import { ContextSnapshotModel } from '../models/ContextSnapshot';
+import { sendResponse } from '../../../utils/response';
 
 export const chat = async (req: Request, res: Response) => {
   try {
     const { prompt, conversationId } = req.body;
-    const userId = 'user123'; // Normally from auth
+    const userId = (req as any).user?.id || 'user123';
+    const workspaceId = (req as any).user?.workspaceId || (req.headers['x-workspace-id'] as string);
+
+    if (!prompt || typeof prompt !== 'string') {
+      return sendResponse({
+        res,
+        status: 400,
+        success: false,
+        message: 'Prompt is required and must be a string.'
+      });
+    }
 
     // 1. Ensure conversation exists
     let convId = conversationId;
     if (!convId) {
-      const conv = await ConversationModel.create({ userId, activeModel: 'development' });
+      const conv = await ConversationModel.create({
+        userId,
+        title: prompt.slice(0, 30) || 'New Conversation',
+        activeModel: 'default'
+      });
       convId = conv._id;
     }
 
     // 2. Save User Message
-    await MessageModel.create({ conversationId: convId, role: 'user', content: prompt });
+    await MessageModel.create({
+      conversationId: convId,
+      role: 'user',
+      content: prompt
+    });
 
     // 3. Orchestrate AI Response
-    const aiResponse = await AIOrchestrator.processRequest(userId, prompt);
+    const aiResponse = await AIOrchestrator.processRequest(userId, prompt, { workspaceId });
 
     // 4. Save Assistant Message
-    const assistantMsg = await MessageModel.create({ 
-      conversationId: convId, 
-      role: 'assistant', 
-      content: aiResponse.text 
+    const assistantMsg = await MessageModel.create({
+      conversationId: convId,
+      role: 'assistant',
+      content: aiResponse.text
     });
 
     // 5. Save Context Snapshot (Transparent Memory)
-    // Stub: the ContextSnapshot Model handles this logic internally usually.
+    try {
+      await ContextSnapshotModel.create({
+        messageId: assistantMsg._id,
+        payload: {
+          contextSources: aiResponse.contextSources,
+          reasoningSummary: aiResponse.reasoningSummary,
+          suggestedFollowUps: aiResponse.suggestedFollowUps
+        },
+        toolsExecuted: aiResponse.toolsUsed,
+        providerUsed: aiResponse.providerUsed,
+        promptVersion: '1.0.0',
+        graphVersion: '1.0.0'
+      });
+    } catch (snapshotErr) {
+      console.warn('[AssistantController] Context snapshot save skipped:', snapshotErr);
+    }
 
-    res.status(200).json({ success: true, data: { response: aiResponse, conversationId: convId } });
+    // Update conversation last active timestamp
+    await ConversationModel.updateOne({ _id: convId }, { lastActiveAt: new Date() });
+
+    return sendResponse({
+      res,
+      message: 'AI response generated successfully',
+      data: {
+        response: aiResponse,
+        conversationId: convId
+      }
+    });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[AssistantController] Chat error:', error);
+    return sendResponse({
+      res,
+      status: 500,
+      success: false,
+      message: error.message || 'Internal server error while processing assistant request.'
+    });
   }
 };
 
 export const getConversations = async (req: Request, res: Response) => {
   try {
-    const conversations = await ConversationModel.find({ userId: 'user123' }).sort({ lastActiveAt: -1 });
-    res.status(200).json({ success: true, data: conversations });
+    const userId = (req as any).user?.id || 'user123';
+    const conversations = await ConversationModel.find({ userId }).sort({ lastActiveAt: -1 }).limit(20);
+
+    return sendResponse({
+      res,
+      data: conversations
+    });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    return sendResponse({
+      res,
+      status: 500,
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+export const getMessages = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const messages = await MessageModel.find({ conversationId: id }).sort({ timestamp: 1 });
+
+    return sendResponse({
+      res,
+      data: messages
+    });
+  } catch (error: any) {
+    return sendResponse({
+      res,
+      status: 500,
+      success: false,
+      message: error.message
+    });
   }
 };

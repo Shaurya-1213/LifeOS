@@ -15,9 +15,13 @@ import { IntelligenceWidget } from '../components/IntelligenceWidget';
 import { FinanceSummaryWidget } from '../components/FinanceSummaryWidget';
 import { NotificationWidget } from '../components/NotificationWidget';
 import { QuickActionsWidget } from '../components/QuickActionsWidget';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { HomeStackParamList } from '@/shared/types/navigation';
 
 export function LifeOSCommandCenterScreen() {
   const { theme } = useAppTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
   const { data, isLoading, refetch } = useDashboard();
   const refreshMutation = useRefreshDashboard();
   const refreshIntelMutation = useIntelligenceRefresh();
@@ -76,7 +80,7 @@ export function LifeOSCommandCenterScreen() {
 
       <TouchableOpacity 
         style={[styles.fab, { backgroundColor: theme.colors.primary }]}
-        onPress={() => console.log('Open Assistant Modal')}
+        onPress={() => navigation.navigate('AssistantScreen')}
       >
         <Ionicons name="sparkles" size={24} color="white" />
         <Text style={{ color: 'white', fontWeight: 'bold', marginLeft: 8 }}>Ask LifeOS</Text>

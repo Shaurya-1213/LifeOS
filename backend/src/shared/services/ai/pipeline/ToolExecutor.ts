@@ -1,24 +1,27 @@
 import { IAITool, ToolResult } from '../../../interfaces/ai/AI';
+import { PlannedToolExecution } from './ToolPlanner';
 import { PromisePool } from '../../../utils/PromisePool';
 
 export class ToolExecutor {
-  static async executeMany(tools: IAITool[], argsMap: Record<string, any>): Promise<ToolResult[]> {
+  static async executePlanned(
+    planned: PlannedToolExecution[],
+    context?: { userId?: string; workspaceId?: string }
+  ): Promise<ToolResult[]> {
     const settled = await PromisePool.mapSettled(
-      tools,
-      async (tool) => {
-        const args = argsMap[tool.name] || {};
-        return await tool.execute(args);
+      planned,
+      async (item) => {
+        return await item.tool.execute(item.args, context);
       },
       { concurrency: 5 }
     );
 
     const results = settled.map((result, index) => {
-      const tool = tools[index];
+      const item = planned[index];
       if (result.status === 'fulfilled') {
         return result.value;
       } else {
         return {
-          toolName: tool.name,
+          toolName: item.tool.name,
           status: 'error',
           executionTime: 0,
           confidence: 0,
@@ -29,5 +32,14 @@ export class ToolExecutor {
     });
 
     return results;
+  }
+
+  // Backwards-compatible executeMany method
+  static async executeMany(tools: IAITool[], argsMap: Record<string, any>, context?: any): Promise<ToolResult[]> {
+    const planned: PlannedToolExecution[] = tools.map(t => ({
+      tool: t,
+      args: argsMap[t.name] || {}
+    }));
+    return this.executePlanned(planned, context);
   }
 }

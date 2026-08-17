@@ -4,12 +4,25 @@ import { RoleAssignmentModel } from './modules/security/models/RoleAssignment';
 import { RoleType } from './shared/constants/SecurityEnums';
 import { DashboardWidgetRegistry } from './shared/services/dashboard/DashboardWidgetRegistry';
 import { SecurityDashboardProvider } from './modules/security/providers/SecurityDashboardProvider';
-// AI ToolRegistry isn't visible via grep yet, so assuming standard path or mock it
-// Import if exists, else we can skip or wait till we find it. For now, we will add an interface mock if it doesn't exist
-import { SecurityTool } from './shared/services/ai/tools/SecurityTool';
 
-// Assuming ToolRegistry exists at this path based on other registries
-// Let's dynamically import to prevent crash if not found
+// AI Registries & Tools
+import { ToolRegistry } from './shared/services/ai/registries/ToolRegistry';
+import { ContextProviderRegistry } from './shared/services/ai/registries/ContextProviderRegistry';
+import { LLMProviderRegistry } from './shared/services/ai/registries/LLMProviderRegistry';
+import { SearchTool } from './shared/services/ai/tools/SearchTool';
+import { TimelineTool } from './shared/services/ai/tools/TimelineTool';
+import { InsightsTool } from './shared/services/ai/tools/InsightsTool';
+import { TrendsTool } from './shared/services/ai/tools/TrendsTool';
+import { RecommendationsTool } from './shared/services/ai/tools/RecommendationsTool';
+import { PersonalizationTool } from './shared/services/ai/tools/PersonalizationTool';
+import { SecurityTool } from './shared/services/ai/tools/SecurityTool';
+import { SyncTool } from './shared/services/ai/tools/SyncTool';
+import { AutomationTool } from './shared/services/ai/tools/AutomationTool';
+
+// Context Providers
+import { DashboardContextProvider } from './shared/services/ai/providers/context/DashboardContextProvider';
+import { GraphContextProvider } from './shared/services/ai/providers/context/GraphContextProvider';
+
 export async function bootstrap() {
   try {
     console.log('Starting bootstrap process...');
@@ -49,63 +62,65 @@ export async function bootstrap() {
     const dashboardRegistry = DashboardWidgetRegistry.getInstance();
     dashboardRegistry.register('security-dashboard', new SecurityDashboardProvider());
 
-    // 5. Register AI Tool
-    try {
-      const { ToolRegistry } = require('./shared/services/ai/tools/ToolRegistry');
-      const { SecurityTool } = require('./shared/services/ai/tools/SecurityTool');
-      const { InsightsTool } = require('./shared/services/ai/tools/InsightsTool');
-      const { TrendsTool } = require('./shared/services/ai/tools/TrendsTool');
-      const { RecommendationsTool } = require('./shared/services/ai/tools/RecommendationsTool');
+    // 5. Register AI Tools in ToolRegistry
+    const toolRegistry = ToolRegistry.getInstance();
+    toolRegistry.register(new SearchTool());
+    toolRegistry.register(new TimelineTool());
+    toolRegistry.register(new InsightsTool());
+    toolRegistry.register(new TrendsTool());
+    toolRegistry.register(new RecommendationsTool());
+    toolRegistry.register(new PersonalizationTool());
+    toolRegistry.register(new SecurityTool());
+    toolRegistry.register(new SyncTool());
+    toolRegistry.register(new AutomationTool());
+    console.log('All 9 AI Tools registered successfully');
 
-      const toolRegistry = ToolRegistry.getInstance();
-      toolRegistry.registerTool(new SecurityTool());
-      toolRegistry.registerTool(new InsightsTool());
-      toolRegistry.registerTool(new TrendsTool());
-      toolRegistry.registerTool(new RecommendationsTool());
-      try {
-        const { PersonalizationTool } = require('./shared/services/ai/tools/PersonalizationTool');
-        toolRegistry.registerTool(new PersonalizationTool());
-        console.log('PersonalizationTool registered successfully');
-      } catch(e) {
-        console.log('Error registering PersonalizationTool', e);
-      }
+    // 6. Register Context Providers
+    const contextRegistry = ContextProviderRegistry.getInstance();
+    contextRegistry.register(new DashboardContextProvider());
+    contextRegistry.register(new GraphContextProvider());
+    console.log('AI Context Providers registered successfully');
 
-      console.log('SecurityTool registered successfully');
-    } catch (e) {
-      console.log('ToolRegistry not found, skipping SecurityTool registration.');
-    }
+    // 7. Initialize LLM Provider Registry
+    LLMProviderRegistry.getInstance();
+    console.log('LLM Provider Registry initialized');
 
-    
-    // 6. Register Intelligence Providers
+    // 8. Register Intelligence Providers if available
     try {
       const { IntelligenceProviderRegistry } = require('./shared/services/intelligence/IntelligenceProviderRegistry');
-      const { FinanceInsightProvider } = require('./modules/finance/providers/FinanceInsightProvider');
-      const { ProductivityInsightProvider } = require('./modules/productivity/providers/ProductivityInsightProvider');
-      const { PersonalInsightProvider } = require('./modules/personal/providers/PersonalInsightProvider');
-      const { MemoryInsightProvider } = require('./modules/memories/providers/MemoryInsightProvider');
-      const { TravelInsightProvider } = require('./modules/travel/providers/TravelInsightProvider');
-      const { VehicleInsightProvider } = require('./modules/vehicle/providers/VehicleInsightProvider');
-      const { DocumentsInsightProvider } = require('./modules/documents/providers/DocumentsInsightProvider');
-      const { BusinessInsightProvider } = require('./modules/business/providers/BusinessInsightProvider');
-      const { EntertainmentInsightProvider } = require('./modules/entertainment/providers/EntertainmentInsightProvider');
-      const { FoodInsightProvider } = require('./modules/food/providers/FoodInsightProvider');
-      const { NotificationInsightProvider } = require('./modules/notifications/providers/NotificationInsightProvider');
-
       const registry = IntelligenceProviderRegistry.getInstance();
-      registry.register(new FinanceInsightProvider());
-      registry.register(new ProductivityInsightProvider());
-      registry.register(new PersonalInsightProvider());
-      registry.register(new MemoryInsightProvider());
-      registry.register(new TravelInsightProvider());
-      registry.register(new VehicleInsightProvider());
-      registry.register(new DocumentsInsightProvider());
-      registry.register(new BusinessInsightProvider());
-      registry.register(new EntertainmentInsightProvider());
-      registry.register(new FoodInsightProvider());
-      registry.register(new NotificationInsightProvider());
+      
+      const providerModules = [
+        './modules/finance/providers/FinanceInsightProvider',
+        './modules/productivity/providers/ProductivityInsightProvider',
+        './modules/personal/providers/PersonalInsightProvider',
+        './modules/memories/providers/MemoryInsightProvider',
+        './modules/travel/providers/TravelInsightProvider',
+        './modules/vehicle/providers/VehicleInsightProvider',
+        './modules/documents/providers/DocumentsInsightProvider',
+        './modules/business/providers/BusinessInsightProvider',
+        './modules/entertainment/providers/EntertainmentInsightProvider',
+        './modules/food/providers/FoodInsightProvider',
+        './modules/notifications/providers/NotificationInsightProvider'
+      ];
+
+      for (const modPath of providerModules) {
+        try {
+          const mod = require(modPath);
+          const ProviderClass = Object.values(mod)[0] as any;
+          if (ProviderClass) {
+            const instance = new ProviderClass();
+            if (instance.domain) {
+              registry.registerInsightProvider(instance);
+            }
+          }
+        } catch {
+          // Skip unbuilt provider stubs
+        }
+      }
       console.log('Intelligence Providers registered successfully');
     } catch (e) {
-      console.log('Intelligence Providers not found or error registering:', e);
+      console.log('Intelligence Providers error registering:', e);
     }
 
     console.log('Bootstrap completed successfully.');

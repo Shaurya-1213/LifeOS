@@ -15,6 +15,7 @@ export type HomeStackParamList = {
   MoneyBorrowedList: undefined;
   MoneyBorrowedDetails: { id: string };
   FinanceAnalytics: undefined;
+  AssistantScreen: undefined;
 };
 
 export type PlannerStackParamList = {

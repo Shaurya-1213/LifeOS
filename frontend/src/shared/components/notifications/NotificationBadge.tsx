@@ -7,7 +7,9 @@ export function NotificationBadge() {
   const { theme } = useAppTheme();
   const { data } = useNotifications();
 
-  const unreadCount = data ? data.filter(n => n.status === 'Pending').length : 0;
+  const unreadCount = Array.isArray(data)
+    ? data.filter(n => n?.status === 'Pending').length
+    : 0;
 
   if (unreadCount === 0) return null;
 

@@ -1,41 +1,24 @@
-const api = {
-  get: async <T>(url: string): Promise<{ data: T }> => {
-    const response = await fetch(`http://localhost:5000/api/v1${url}`);
-    if (!response.ok) throw new Error('Network response was not ok');
-    const data = await response.json();
-    return { data: data.data };
-  },
-  post: async <T>(url: string, body: any): Promise<{ data: T }> => {
-    const response = await fetch(`http://localhost:5000/api/v1${url}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    if (!response.ok) throw new Error('Network response was not ok');
-    const data = await response.json();
-    return { data: data.data };
-  }
-};
+import { apiClient } from '../../../core/api/client';
 
 export const SyncEndpoints = {
   getStatus: async (): Promise<any> => {
-    const response = await api.get<any>('/sync/status');
-    return response.data;
+    const response = await apiClient.get<any>('/sync/status');
+    return response.data?.data || response.data;
   },
   pullChanges: async (deviceId: string): Promise<any> => {
-    const response = await api.post<any>('/sync/pull', { deviceId });
-    return response.data;
+    const response = await apiClient.post<any>('/sync/pull', { deviceId });
+    return response.data?.data || response.data;
   },
   pushChanges: async (deviceId: string, operations: any[]): Promise<any> => {
-    const response = await api.post<any>('/sync/push', { deviceId, operations });
-    return response.data;
+    const response = await apiClient.post<any>('/sync/push', { deviceId, operations });
+    return response.data?.data || response.data;
   },
   getConflicts: async (): Promise<any[]> => {
-    const response = await api.get<any[]>('/sync/conflicts');
-    return response.data;
+    const response = await apiClient.get<any>('/sync/conflicts');
+    return Array.isArray(response.data?.data) ? response.data.data : (Array.isArray(response.data) ? response.data : []);
   },
   resolveConflict: async (conflictId: string, resolutionPayload: any): Promise<any> => {
-    const response = await api.post<any>(`/sync/resolve/${conflictId}`, resolutionPayload);
-    return response.data;
+    const response = await apiClient.post<any>(`/sync/resolve/${conflictId}`, resolutionPayload);
+    return response.data?.data || response.data;
   }
 };

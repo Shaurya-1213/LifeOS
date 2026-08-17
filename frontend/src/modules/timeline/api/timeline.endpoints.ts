@@ -1,20 +1,14 @@
-const api = {
-  get: async <T>(url: string): Promise<{ data: T }> => {
-    const response = await fetch(`http://localhost:5000/api/v1${url}`);
-    if (!response.ok) throw new Error('Network response was not ok');
-    const data = await response.json();
-    return { data: data.data };
-  }
-};
+import { apiClient } from '../../../core/api/client';
 
 export const TimelineEndpoints = {
   getTimeline: async (filter?: any): Promise<any> => {
-    const query = new URLSearchParams(filter).toString();
-    const response = await api.get<any>(`/timeline?${query}`);
-    return response.data;
+    const query = filter ? new URLSearchParams(filter).toString() : '';
+    const url = query ? `/timeline?${query}` : '/timeline';
+    const response = await apiClient.get<any>(url);
+    return response.data?.data || response.data;
   },
   getCollections: async (): Promise<any[]> => {
-    const response = await api.get<any[]>('/timeline/collections');
-    return response.data;
+    const response = await apiClient.get<any>('/timeline/collections');
+    return Array.isArray(response.data?.data) ? response.data.data : (Array.isArray(response.data) ? response.data : []);
   }
 };

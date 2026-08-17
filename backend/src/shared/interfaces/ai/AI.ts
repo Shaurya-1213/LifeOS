@@ -10,7 +10,7 @@ export interface IAITool {
   description: string;
   parametersSchema: any;
   permissions: 'read' | 'write' | 'none';
-  execute(args: any): Promise<ToolResult>;
+  execute(args: any, context?: any): Promise<ToolResult>;
 }
 
 export interface IContextProvider {
