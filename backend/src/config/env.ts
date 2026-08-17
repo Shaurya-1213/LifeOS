@@ -19,6 +19,7 @@ const envSchema = z.object({
   AI_API_KEY: z.string().optional(),
   AI_MODEL: z.string().default('gpt-4o-mini'),
   AI_BASE_URL: z.string().default('https://api.openai.com/v1'),
+  CORS_ORIGIN: z.string().optional(),
 });
 
 const _env = envSchema.safeParse(process.env);

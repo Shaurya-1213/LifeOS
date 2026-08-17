@@ -8,7 +8,10 @@ export async function runCoreJourneyTests(token: string): Promise<TestResult[]> 
   const f1Start = Date.now();
   try {
     const dashRes = await request('/dashboard', { token });
-    assert(dashRes.status === 200, `Dashboard returned ${dashRes.status}`);
+    if (dashRes.status !== 200) {
+      console.log('Dashboard error body:', JSON.stringify(dashRes.data));
+    }
+    assert(dashRes.status === 200, `Dashboard returned ${dashRes.status}: ${JSON.stringify(dashRes.data)}`);
 
     const tlRes = await request('/timeline', { token });
     assert(tlRes.status === 200, `Timeline returned ${tlRes.status}`);
@@ -32,13 +35,12 @@ export async function runCoreJourneyTests(token: string): Promise<TestResult[]> 
   const f3Start = Date.now();
   try {
     // Create Travel Bucket Place
-    const createRes = await request('/travel/bucket-places', {
+    const createRes = await request('/travel/bucket', {
       method: 'POST',
       token,
       body: {
-        place: 'Kyoto, Japan',
-        country: 'Japan',
-        priority: 'High',
+        place: '65f000000000000000000001',
+        priority: 5,
         reason: 'Cherry Blossom Season',
         plannedYear: 2027
       }
@@ -46,7 +48,7 @@ export async function runCoreJourneyTests(token: string): Promise<TestResult[]> 
     assert(createRes.status === 201 || createRes.status === 200, `Create bucket place returned ${createRes.status}`);
 
     // Verify retrieval
-    const listRes = await request('/travel/bucket-places', { token });
+    const listRes = await request('/travel/bucket', { token });
     assert(listRes.status === 200, `List bucket places returned ${listRes.status}`);
 
     results.push({ suite, name: 'Flow 3: Quick Action creates domain entity and updates listing', passed: true, durationMs: Date.now() - f3Start });

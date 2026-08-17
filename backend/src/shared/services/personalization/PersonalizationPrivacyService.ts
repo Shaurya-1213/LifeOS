@@ -8,7 +8,12 @@ export class PersonalizationPrivacyService {
   
   public static async getSanitizedContext(workspaceId: string, userId?: string): Promise<PersonalizationContext> {
     const query = userId ? { workspaceId, userId } : { workspaceId, userId: { $exists: false } };
-    const profile = await PersonalizationProfileModel.findOne(query).lean();
+    let profile: any = null;
+    try {
+      profile = await PersonalizationProfileModel.findOne(query).lean();
+    } catch {
+      profile = null;
+    }
 
     if (!profile) {
       return {
@@ -25,7 +30,7 @@ export class PersonalizationPrivacyService {
     // Sanitize: Explicitly construct the context object, stripping any accidental sensitive mongo fields
     return {
       preferences: profile.preferences || {},
-      domainAffinities: profile.domainAffinities.map((da: any) => ({
+      domainAffinities: (profile.domainAffinities || []).map((da: any) => ({
         domain: da.domain,
         score: da.score,
         lastUpdated: da.lastUpdated

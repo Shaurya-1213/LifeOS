@@ -9,6 +9,10 @@ import { MoneyBorrowedListScreen } from '@/modules/finance/screens/MoneyBorrowed
 import { AddEditPaymentScreen } from '@/modules/finance/screens/AddEditPaymentScreen';
 import { FinanceAnalyticsScreen } from '@/modules/finance/screens/FinanceAnalyticsScreen';
 import { ConversationScreen } from '@/modules/assistant/screens/ConversationScreen';
+import { NotificationCenterScreen } from '@/modules/notifications/screens/NotificationCenterScreen';
+import { WorkspaceCreateScreen } from '@/modules/workspaces/screens/WorkspaceCreateScreen';
+import { WorkspaceMembersScreen } from '@/modules/workspaces/screens/WorkspaceMembersScreen';
+import { WorkspaceSettingsScreen } from '@/modules/workspaces/screens/WorkspaceSettingsScreen';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
@@ -23,6 +27,10 @@ export function HomeStack() {
       <Stack.Screen name="AddEditPayment" component={AddEditPaymentScreen} />
       <Stack.Screen name="FinanceAnalytics" component={FinanceAnalyticsScreen} />
       <Stack.Screen name="AssistantScreen" component={ConversationScreen} />
+      <Stack.Screen name="NotificationCenter" component={NotificationCenterScreen} />
+      <Stack.Screen name="WorkspaceCreateScreen" component={WorkspaceCreateScreen} />
+      <Stack.Screen name="WorkspaceMembersScreen" component={WorkspaceMembersScreen} />
+      <Stack.Screen name="WorkspaceSettingsScreen" component={WorkspaceSettingsScreen} />
     </Stack.Navigator>
   );
 }

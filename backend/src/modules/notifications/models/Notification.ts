@@ -3,6 +3,7 @@ import { NotificationType, ReminderStatus, NotificationAction } from '../../../s
 
 export interface INotification extends Document {
   userId: string;
+  workspaceId?: string;
   providerName: string;
   entityType: string;
   entityId: string;
@@ -24,6 +25,7 @@ export interface INotification extends Document {
 const NotificationSchema = new Schema<INotification>(
   {
     userId: { type: String, required: true, index: true },
+    workspaceId: { type: String, index: true },
     providerName: { type: String, required: true },
     entityType: { type: String, required: true },
     entityId: { type: String, required: true },

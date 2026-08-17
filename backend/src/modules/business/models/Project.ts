@@ -1,23 +1,22 @@
 import mongoose, { Schema } from 'mongoose';
 import { IBaseModel, applyBaseSchema } from '../../../shared/models/BaseModel';
-import { ProjectStatus, ProjectPriority } from '../../../shared/constants/BusinessEnums';
-import { IBusinessAIMetadata, businessAIMetadataSchema } from './Company';
+import { ProjectStatus } from '../../../shared/constants/BusinessEnums';
+import { businessAIMetadataSchema, IBusinessAIMetadata } from './Company';
 
 export interface IProject extends IBaseModel {
   workspaceId?: string;
-  company: mongoose.Types.ObjectId; // ref Company
   name: string;
   description?: string;
+  companyId?: mongoose.Types.ObjectId;
   status: ProjectStatus;
-  priority: ProjectPriority;
   startDate?: Date;
   targetDate?: Date;
   completedDate?: Date;
   budget?: number;
   actualCost?: number;
-  teamMembers?: mongoose.Types.ObjectId[]; // ref Person
-  documents?: mongoose.Types.ObjectId[]; // ref Document
-  attachments?: mongoose.Types.ObjectId[]; // ref Attachment
+  teamMembers?: mongoose.Types.ObjectId[];
+  documents?: mongoose.Types.ObjectId[];
+  attachments?: mongoose.Types.ObjectId[];
   notes?: string;
   favorite: boolean;
   aiMetadata?: IBusinessAIMetadata;
@@ -26,11 +25,10 @@ export interface IProject extends IBaseModel {
 
 const projectSchema = new Schema<IProject>({
   workspaceId: { type: String, required: false },
-  company: { type: Schema.Types.ObjectId, ref: 'Company', required: true },
   name: { type: String, required: true },
   description: { type: String, required: false },
+  companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: false },
   status: { type: String, enum: Object.values(ProjectStatus), default: ProjectStatus.Planning },
-  priority: { type: String, enum: Object.values(ProjectPriority), default: ProjectPriority.Medium },
   startDate: { type: Date, required: false },
   targetDate: { type: Date, required: false },
   completedDate: { type: Date, required: false },
@@ -47,7 +45,7 @@ const projectSchema = new Schema<IProject>({
 
 applyBaseSchema(projectSchema);
 
-projectSchema.pre('save', function(next: any) {
+projectSchema.pre('save', function(next?: any) {
   const doc = this as any;
   const parts = [
     doc.name,
@@ -57,7 +55,7 @@ projectSchema.pre('save', function(next: any) {
   ].filter(Boolean);
   
   doc.searchText = parts.join(' ').toLowerCase();
-  next();
+  if (typeof next === 'function') next();
 });
 
 projectSchema.index({ workspaceId: 1 });

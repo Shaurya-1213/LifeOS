@@ -14,18 +14,14 @@ export async function runSyncAndResilienceTests(token: string): Promise<TestResu
     results.push({ suite, name: 'Sync Engine: Reports operational sync status and queue health', passed: false, error: err.message, durationMs: Date.now() - s1Start });
   }
 
-  // Test 2: Sync Engine Trigger
+  // Test 2: Sync Engine Conflicts Query
   const s2Start = Date.now();
   try {
-    const triggerRes = await request('/sync/trigger', {
-      method: 'POST',
-      token,
-      body: { domain: 'all' }
-    });
-    assert(triggerRes.status === 200 || triggerRes.status === 202, `Sync trigger returned ${triggerRes.status}`);
-    results.push({ suite, name: 'Sync Engine: Triggers background synchronization batch', passed: true, durationMs: Date.now() - s2Start });
+    const conflictsRes = await request('/sync/conflicts', { token });
+    assert(conflictsRes.status === 200, `Sync conflicts returned ${conflictsRes.status}`);
+    results.push({ suite, name: 'Sync Engine: Retrieves and reports unresolved synchronization conflicts', passed: true, durationMs: Date.now() - s2Start });
   } catch (err: any) {
-    results.push({ suite, name: 'Sync Engine: Triggers background synchronization batch', passed: false, error: err.message, durationMs: Date.now() - s2Start });
+    results.push({ suite, name: 'Sync Engine: Retrieves and reports unresolved synchronization conflicts', passed: false, error: err.message, durationMs: Date.now() - s2Start });
   }
 
   // Test 3: AI Resilience on Empty/Whitespace Prompt
@@ -42,14 +38,46 @@ export async function runSyncAndResilienceTests(token: string): Promise<TestResu
     results.push({ suite, name: 'AI Resilience: Rejects empty prompt with graceful validation error', passed: false, error: err.message, durationMs: Date.now() - s3Start });
   }
 
-  // Test 4: Intelligence Engine Dismiss & Refetch
-  const s4Start = Date.now();
+  // Test 5: Sync Push Batch Operations
+  const s5Start = Date.now();
   try {
-    const intelRes = await request('/intelligence/insights', { token });
-    assert(intelRes.status === 200, `Intelligence insights returned ${intelRes.status}`);
-    results.push({ suite, name: 'Intelligence Engine: Fetches domain insights and recommendations', passed: true, durationMs: Date.now() - s4Start });
+    const pushRes = await request('/sync/push', {
+      method: 'POST',
+      token,
+      body: {
+        deviceId: 'test_device_e2e',
+        operations: [{
+          operationId: `op_test_${Date.now()}`,
+          entityType: 'travel_trip',
+          entityId: 'trip_test_123',
+          operationType: 'Create',
+          payload: { title: 'Test Trip', destination: 'Tokyo' },
+          timestamp: new Date(),
+          entityVersion: 1,
+          changeId: `ch_${Date.now()}`,
+          updatedBy: 'admin@lifeos.com',
+          syncVersion: '1.0'
+        }]
+      }
+    });
+    assert(pushRes.status === 200, `Sync push returned ${pushRes.status}`);
+    results.push({ suite, name: 'Sync Engine: Processes pushed batch operations with conflict evaluation', passed: true, durationMs: Date.now() - s5Start });
   } catch (err: any) {
-    results.push({ suite, name: 'Intelligence Engine: Fetches domain insights and recommendations', passed: false, error: err.message, durationMs: Date.now() - s4Start });
+    results.push({ suite, name: 'Sync Engine: Processes pushed batch operations with conflict evaluation', passed: false, error: err.message, durationMs: Date.now() - s5Start });
+  }
+
+  // Test 6: Sync Pull Changes
+  const s6Start = Date.now();
+  try {
+    const pullRes = await request('/sync/pull', {
+      method: 'POST',
+      token,
+      body: { deviceId: 'test_device_e2e' }
+    });
+    assert(pullRes.status === 200, `Sync pull returned ${pullRes.status}`);
+    results.push({ suite, name: 'Sync Engine: Pulls delta changes according to device checkpoint', passed: true, durationMs: Date.now() - s6Start });
+  } catch (err: any) {
+    results.push({ suite, name: 'Sync Engine: Pulls delta changes according to device checkpoint', passed: false, error: err.message, durationMs: Date.now() - s6Start });
   }
 
   return results;

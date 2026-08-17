@@ -16,6 +16,10 @@ export type HomeStackParamList = {
   MoneyBorrowedDetails: { id: string };
   FinanceAnalytics: undefined;
   AssistantScreen: undefined;
+  NotificationCenter: undefined;
+  WorkspaceCreateScreen: undefined;
+  WorkspaceMembersScreen: undefined;
+  WorkspaceSettingsScreen: undefined;
 };
 
 export type PlannerStackParamList = {
@@ -140,6 +144,10 @@ export type PersonalStackParamList = {
 
 export type SettingsStackParamList = {
   SettingsScreen: undefined;
+  PersonalizationDashboard: undefined;
+  WorkspaceCreateScreen: undefined;
+  WorkspaceMembersScreen: undefined;
+  WorkspaceSettingsScreen: undefined;
 };
 
 export type MainTabParamList = {

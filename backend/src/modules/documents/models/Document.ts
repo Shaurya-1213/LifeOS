@@ -77,7 +77,7 @@ const documentSchema = new Schema<IDocument>({
 
 applyBaseSchema(documentSchema);
 
-documentSchema.pre('save', function(next: any) {
+documentSchema.pre('save', function(next?: any) {
   const doc = this as any;
   const parts = [
     doc.title,
@@ -87,7 +87,7 @@ documentSchema.pre('save', function(next: any) {
   ].filter(Boolean);
   
   doc.searchText = parts.join(' ').toLowerCase();
-  next();
+  if (typeof next === 'function') next();
 });
 
 export const DocumentModel = mongoose.model<IDocument>('Document', documentSchema);

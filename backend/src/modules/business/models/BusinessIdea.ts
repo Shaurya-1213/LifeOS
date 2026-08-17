@@ -1,17 +1,14 @@
 import mongoose, { Schema } from 'mongoose';
 import { IBaseModel, applyBaseSchema } from '../../../shared/models/BaseModel';
-import { IdeaStage, ProjectPriority } from '../../../shared/constants/BusinessEnums';
-import { IBusinessAIMetadata, businessAIMetadataSchema } from './Company';
+import { IdeaStage } from '../../../shared/constants/BusinessEnums';
+import { businessAIMetadataSchema, IBusinessAIMetadata } from './Company';
 
 export interface IBusinessIdea extends IBaseModel {
   workspaceId?: string;
   title: string;
-  description: string;
+  description?: string;
   category?: string;
-  stage: IdeaStage;
-  priority: ProjectPriority;
-  relatedProject?: mongoose.Types.ObjectId; // ref Project
-  estimatedRevenue?: number;
+  status: IdeaStage;
   estimatedTimeline?: string;
   problemStatement?: string;
   solution?: string;
@@ -19,8 +16,8 @@ export interface IBusinessIdea extends IBaseModel {
   marketSize?: string;
   competitors?: string[];
   USP?: string;
-  attachments?: mongoose.Types.ObjectId[]; // ref Attachment
-  documents?: mongoose.Types.ObjectId[]; // ref Document
+  attachments?: mongoose.Types.ObjectId[];
+  documents?: mongoose.Types.ObjectId[];
   estimatedBudget?: number;
   notes?: string;
   favorite: boolean;
@@ -31,12 +28,9 @@ export interface IBusinessIdea extends IBaseModel {
 const businessIdeaSchema = new Schema<IBusinessIdea>({
   workspaceId: { type: String, required: false },
   title: { type: String, required: true },
-  description: { type: String, required: true },
+  description: { type: String, required: false },
   category: { type: String, required: false },
-  stage: { type: String, enum: Object.values(IdeaStage), default: IdeaStage.Concept },
-  priority: { type: String, enum: Object.values(ProjectPriority), default: ProjectPriority.Medium },
-  relatedProject: { type: Schema.Types.ObjectId, ref: 'Project', required: false },
-  estimatedRevenue: { type: Number, required: false },
+  status: { type: String, enum: Object.values(IdeaStage), default: IdeaStage.Concept },
   estimatedTimeline: { type: String, required: false },
   problemStatement: { type: String, required: false },
   solution: { type: String, required: false },
@@ -55,7 +49,7 @@ const businessIdeaSchema = new Schema<IBusinessIdea>({
 
 applyBaseSchema(businessIdeaSchema);
 
-businessIdeaSchema.pre('save', function(next: any) {
+businessIdeaSchema.pre('save', function(next?: any) {
   const doc = this as any;
   const parts = [
     doc.title,
@@ -69,9 +63,10 @@ businessIdeaSchema.pre('save', function(next: any) {
   ].filter(Boolean);
   
   doc.searchText = parts.join(' ').toLowerCase();
-  next();
+  if (typeof next === 'function') next();
 });
 
 businessIdeaSchema.index({ workspaceId: 1 });
+businessIdeaSchema.index({ status: 1 });
 
 export const BusinessIdea = mongoose.model<IBusinessIdea>('BusinessIdea', businessIdeaSchema);

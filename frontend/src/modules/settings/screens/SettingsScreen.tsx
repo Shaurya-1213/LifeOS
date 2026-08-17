@@ -54,6 +54,23 @@ export function SettingsScreen() {
         <Text style={[styles.title, { color: theme.colors.text }]}>Settings</Text>
       </View>
 
+      {/* Workspace Section */}
+      <Text style={[styles.sectionTitle, { color: theme.colors.text + '80' }]}>WORKSPACES</Text>
+      <View style={[styles.section, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+        <SettingsRow 
+          icon="briefcase-outline" 
+          label="Workspace Settings" 
+          subtitle="Manage active workspace details & members"
+          onPress={() => navigation.navigate('WorkspaceSettingsScreen')} 
+        />
+        <SettingsRow 
+          icon="add-circle-outline" 
+          label="Create Workspace" 
+          subtitle="Add a new shared or project workspace"
+          onPress={() => navigation.navigate('WorkspaceCreateScreen')} 
+        />
+      </View>
+
       {/* Account Section */}
       <Text style={[styles.sectionTitle, { color: theme.colors.text + '80' }]}>ACCOUNT</Text>
       <View style={[styles.section, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>

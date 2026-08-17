@@ -5,17 +5,25 @@ import { DashboardPersonalizationService } from '../../../shared/services/person
 export const getDashboard = async (req: Request, res: Response) => {
   try {
     const forceRefresh = req.query.forceRefresh === 'true';
-    // const userId = req.user.id; // Normally from auth
-    const userId = 'user123'; 
+    const userId = (req as any).user?.id || 'mock_user_id_12345';
+    const workspaceId =
+      (req as any).securityContext?.workspaceId ||
+      (req as any).user?.workspaceId ||
+      (req.headers['x-workspace-id'] as string) ||
+      'default';
 
     const service = new DashboardAggregationService();
     const dashboardData = await service.execute(userId, forceRefresh);
-    dashboardData.widgets = await DashboardPersonalizationService.personalizeWidgets('workspace123', userId, dashboardData.widgets);
+    dashboardData.widgets = await DashboardPersonalizationService.personalizeWidgets(
+      workspaceId,
+      userId,
+      dashboardData.widgets
+    );
 
     res.status(200).json({
       success: true,
       message: 'Dashboard fetched successfully',
-      data: dashboardData
+      data: dashboardData,
     });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });

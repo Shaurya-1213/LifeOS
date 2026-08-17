@@ -15,11 +15,22 @@ import { navigationLightTheme, navigationDarkTheme } from '@/theme';
 
 import { AppErrorBoundary } from '@/shared/components/AppErrorBoundary';
 
+import { SyncStatusManager } from '@/modules/sync/state/SyncStatusManager';
+
+import { FeedbackToast } from '@/shared/components/feedback/FeedbackToast';
+import { useFeedbackPreferenceStore } from '@/core/feedback/FeedbackPreferenceStore';
+
 function AppNavigation() {
   const { colorScheme } = useAppTheme();
   
+  React.useEffect(() => {
+    SyncStatusManager.initialize(queryClient);
+    useFeedbackPreferenceStore.getState().initialize();
+  }, []);
+
   return (
     <AppErrorBoundary>
+      <FeedbackToast />
       <NavigationContainer theme={colorScheme === 'dark' ? navigationDarkTheme : navigationLightTheme}>
         <AuthProvider>
           <RootNavigator />

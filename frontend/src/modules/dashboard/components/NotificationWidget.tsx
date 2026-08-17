@@ -10,15 +10,18 @@ export function NotificationWidget() {
   const navigation = useNavigation<any>();
   const { data, isLoading } = useNotifications();
 
-  if (isLoading) {
+  if (isLoading || !Array.isArray(data)) {
     return null;
   }
 
-  const unreadCount = data?.filter((n: any) => !n.read)?.length || 0;
+  const unreadItems = data.filter((n: any) => n.status === 'Pending' || (!n.read && n.status !== 'Read'));
+  const unreadCount = unreadItems.length;
 
   if (unreadCount === 0) {
     return null;
   }
+
+  const topItem = unreadItems[0];
 
   return (
     <TouchableOpacity
@@ -26,12 +29,12 @@ export function NotificationWidget() {
       onPress={() => navigation.navigate('Notifications')}
     >
       <Ionicons name="notifications" size={24} color={theme.colors.primary} />
-      <View style={{ marginLeft: 16, flex: 1 }}>
-        <Text style={{ color: theme.colors.text, fontWeight: 'bold' }}>
-          You have {unreadCount} unread notification{unreadCount !== 1 ? 's' : ''}
+      <View style={{ marginLeft: 14, flex: 1 }}>
+        <Text style={{ color: theme.colors.text, fontWeight: 'bold', fontSize: 14 }}>
+          {unreadCount} unread notification{unreadCount !== 1 ? 's' : ''}
         </Text>
-        <Text style={{ color: theme.colors.text + '80', fontSize: 12, marginTop: 2 }}>
-          Tap to view all alerts and reminders
+        <Text style={{ color: theme.colors.text + '90', fontSize: 12, marginTop: 2 }} numberOfLines={1}>
+          {topItem?.title || 'Tap to view all alerts and reminders'}
         </Text>
       </View>
       <Ionicons name="chevron-forward" size={18} color={theme.colors.text + '80'} />
@@ -40,5 +43,12 @@ export function NotificationWidget() {
 }
 
 const styles = StyleSheet.create({
-  widget: { flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: 12, borderWidth: 1, marginBottom: 12 }
+  widget: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    marginBottom: 14,
+  },
 });

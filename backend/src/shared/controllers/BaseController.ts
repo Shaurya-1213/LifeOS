@@ -9,7 +9,7 @@ export class BaseController<T extends IBaseModel> {
 
   create = async (req: AuthRequest, res: Response) => {
     try {
-      const data = { ...req.body, createdBy: req.user?.id, updatedBy: req.user?.id };
+      const data = { ...req.body, userId: req.user?.id, createdBy: req.user?.id, updatedBy: req.user?.id };
       const doc = await this.service.create(data);
       return sendResponse({ res, status: 201, message: 'Created successfully', data: doc });
     } catch (error: any) {

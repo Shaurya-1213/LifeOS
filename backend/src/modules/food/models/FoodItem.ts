@@ -3,7 +3,7 @@ import { IBaseModel, applyBaseSchema } from '../../../shared/models/BaseModel';
 import { FoodCategory, PriceRange, FoodStatus } from '../../../shared/constants/FoodEnums';
 
 export interface IReview {
-  rating: number; // e.g. 1-10
+  rating: number;
   review?: string;
   favoriteDish?: string;
   wouldRecommend?: boolean;
@@ -21,7 +21,7 @@ export interface IFoodAIMetadata {
   preferredSpiceLevel?: string;
   favoriteFlavorProfile?: string;
   recommendations?: string[];
-  similarFoods?: mongoose.Types.ObjectId[]; // ref FoodItem
+  similarFoods?: mongoose.Types.ObjectId[];
   summary?: string;
   keywords?: string[];
 }
@@ -38,12 +38,12 @@ const foodAIMetadataSchema = new Schema<IFoodAIMetadata>({
 
 export interface IVisitHistory {
   visitDate: Date;
-  people?: mongoose.Types.ObjectId[]; // ref Person
-  photos?: mongoose.Types.ObjectId[]; // ref Attachment
+  people?: mongoose.Types.ObjectId[];
+  photos?: mongoose.Types.ObjectId[];
   rating?: number;
   notes?: string;
-  expenses?: mongoose.Types.ObjectId[]; // ref Transaction (Finance)
-  memories?: mongoose.Types.ObjectId[]; // ref Memory
+  expenses?: mongoose.Types.ObjectId[];
+  memories?: mongoose.Types.ObjectId[];
 }
 
 const visitHistorySchema = new Schema<IVisitHistory>({
@@ -72,14 +72,14 @@ export interface IFoodItem extends IBaseModel {
   workspaceId?: string;
   name: string;
   category: FoodCategory;
-  cuisine?: mongoose.Types.ObjectId; // ref Cuisine
+  cuisine?: mongoose.Types.ObjectId;
   status: FoodStatus;
   priceRange?: PriceRange;
   favorite: boolean;
   rating?: number;
   review?: IReview;
-  photos?: mongoose.Types.ObjectId[]; // ref Attachment
-  place?: mongoose.Types.ObjectId; // ref Place
+  photos?: mongoose.Types.ObjectId[];
+  place?: mongoose.Types.ObjectId;
   visitHistory?: IVisitHistory[];
   favoriteDishes?: IFavoriteDish[];
   vegetarian: boolean;
@@ -120,7 +120,7 @@ const foodItemSchema = new Schema<IFoodItem>({
 
 applyBaseSchema(foodItemSchema);
 
-foodItemSchema.pre('save', function(next: any) {
+foodItemSchema.pre('save', function(next?: any) {
   const doc = this as any;
   const parts = [
     doc.name,
@@ -133,7 +133,7 @@ foodItemSchema.pre('save', function(next: any) {
   ].filter(Boolean);
   
   doc.searchText = parts.join(' ').toLowerCase();
-  next();
+  if (typeof next === 'function') next();
 });
 
 reviewSchema.index({ workspaceId: 1 });

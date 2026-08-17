@@ -4,7 +4,7 @@ import { env } from './env';
 export const corsConfig: CorsOptions = {
   origin:
     env.NODE_ENV === 'production'
-      ? ['https://lifeos.example.com']
+      ? (env.CORS_ORIGIN ? env.CORS_ORIGIN.split(',').map(s => s.trim()) : ['https://lifeos.example.com'])
       : (origin, callback) => {
           // Allow all origins in development while supporting credentials
           callback(null, true);

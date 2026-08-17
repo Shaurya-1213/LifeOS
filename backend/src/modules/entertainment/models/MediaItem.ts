@@ -31,7 +31,7 @@ const progressSchema = new Schema<IProgress>({
 }, { _id: false });
 
 export interface IReview {
-  rating: number; // e.g. 1-10
+  rating: number;
   review?: string;
   favoriteMoment?: string;
   wouldRecommend?: boolean;
@@ -51,7 +51,7 @@ export interface IEntertainmentAIMetadata {
   keywords?: string[];
   recommendationScore?: number;
   mood?: string;
-  relatedMedia?: mongoose.Types.ObjectId[]; // ref MediaItem
+  relatedMedia?: mongoose.Types.ObjectId[];
   moodTags?: string[];
   themes?: string[];
   similarTitles?: string[];
@@ -74,22 +74,22 @@ export interface IMediaItem extends IBaseModel {
   workspaceId?: string;
   title: string;
   mediaType: MediaType;
-  genre?: mongoose.Types.ObjectId[]; // ref Genre
+  genre?: mongoose.Types.ObjectId[];
   status: MediaStatus;
   language?: string;
   releaseYear?: number;
-  rating?: number; // global/public rating
+  rating?: number;
   personalReview?: IReview;
   favorite: boolean;
   coverImage?: string;
-  attachments?: mongoose.Types.ObjectId[]; // ref Attachment
+  attachments?: mongoose.Types.ObjectId[];
   notes?: string;
   startedDate?: Date;
   completedDate?: Date;
   lastAccessed?: Date;
   rewatchCount: number;
-  platform?: mongoose.Types.ObjectId[]; // ref Platform
-  duration?: number; // total duration in minutes/hours
+  platform?: mongoose.Types.ObjectId[];
+  duration?: number;
   creator?: ICreator[];
   studio?: string;
   episodes?: number;
@@ -97,7 +97,7 @@ export interface IMediaItem extends IBaseModel {
   progress?: IProgress;
   completed: boolean;
   tags?: string[];
-  collectionId?: mongoose.Types.ObjectId; // Prep for future Collections
+  collectionId?: mongoose.Types.ObjectId;
   aiMetadata?: IEntertainmentAIMetadata;
   searchText?: string;
 }
@@ -136,7 +136,7 @@ const mediaItemSchema = new Schema<IMediaItem>({
 
 applyBaseSchema(mediaItemSchema);
 
-mediaItemSchema.pre('save', function(next: any) {
+mediaItemSchema.pre('save', function(next?: any) {
   const doc = this as any;
   const parts = [
     doc.title,
@@ -148,7 +148,7 @@ mediaItemSchema.pre('save', function(next: any) {
   ].filter(Boolean);
   
   doc.searchText = parts.join(' ').toLowerCase();
-  next();
+  if (typeof next === 'function') next();
 });
 
 creatorSchema.index({ workspaceId: 1 });

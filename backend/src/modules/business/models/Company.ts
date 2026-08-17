@@ -46,12 +46,12 @@ export interface ICompany extends IBaseModel {
   email?: string;
   phone?: string;
   logo?: string;
-  address?: mongoose.Types.ObjectId; // ref Place
+  address?: mongoose.Types.ObjectId;
   foundedDate?: Date;
   status: CompanyStatus;
   favorite: boolean;
   notes?: string;
-  attachments?: mongoose.Types.ObjectId[]; // ref Attachment
+  attachments?: mongoose.Types.ObjectId[];
   aiMetadata?: IBusinessAIMetadata;
   searchText?: string;
 }
@@ -78,7 +78,7 @@ const companySchema = new Schema<ICompany>({
 
 applyBaseSchema(companySchema);
 
-companySchema.pre('save', function(next: any) {
+companySchema.pre('save', function(next?: any) {
   const doc = this as any;
   const parts = [
     doc.name,
@@ -90,7 +90,7 @@ companySchema.pre('save', function(next: any) {
   ].filter(Boolean);
   
   doc.searchText = parts.join(' ').toLowerCase();
-  next();
+  if (typeof next === 'function') next();
 });
 
 businessAIMetadataSchema.index({ workspaceId: 1 });

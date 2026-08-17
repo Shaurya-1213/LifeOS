@@ -53,14 +53,20 @@ export const storage = createStorage();
 const TOKEN_KEY = 'lifeos_access_token';
 
 export const apiClient = axios.create({
-  baseURL: 'http://localhost:5000/api/v1',
+  baseURL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000/api/v1',
   withCredentials: true,
 });
+
+const WORKSPACE_KEY = 'lifeos_active_workspace_id';
 
 apiClient.interceptors.request.use((config) => {
   const token = storage.getString(TOKEN_KEY);
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
+  }
+  const workspaceId = storage.getString(WORKSPACE_KEY);
+  if (workspaceId && config.headers) {
+    config.headers['x-workspace-id'] = workspaceId;
   }
   return config;
 });

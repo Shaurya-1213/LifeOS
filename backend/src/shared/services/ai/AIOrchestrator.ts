@@ -20,8 +20,8 @@ export class AIOrchestrator {
     const intentDomains = IntentAnalyzer.analyze(prompt);
 
     // 2. Context Building (From Search, Graph, Timeline, Dashboard, etc)
-    const context = await ContextBuilder.build(userId, intentDomains);
-    EventBus.getInstance().publish('AI:ContextBuilt', { userId, domains: intentDomains });
+    const context = await ContextBuilder.build(userId, intentDomains, options?.workspaceId);
+    EventBus.getInstance().publish('AI:ContextBuilt', { userId, domains: intentDomains, workspaceId: options?.workspaceId });
 
     // 3. Tool Planning
     const plannedTools = ToolPlanner.plan(prompt, intentDomains);

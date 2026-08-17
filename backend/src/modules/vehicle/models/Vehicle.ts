@@ -40,7 +40,7 @@ export interface IVehicle extends IBaseModel {
 const vehicleSchema = new Schema<IVehicle>({
   name: { type: String, required: true },
   brand: { type: String, required: true },
-  vehicleModel: { type: String, required: true },
+  vehicleModel: { type: String, required: false },
   variant: { type: String, required: false },
   registrationNumber: { type: String, required: true },
   engineNumber: { type: String, required: false },
@@ -74,7 +74,7 @@ const vehicleSchema = new Schema<IVehicle>({
 
 applyBaseSchema(vehicleSchema);
 
-vehicleSchema.pre('save', function(next: any) {
+vehicleSchema.pre('save', function(next?: any) {
   const vehicle = this as any;
   const parts = [
     vehicle.name,
@@ -87,7 +87,7 @@ vehicleSchema.pre('save', function(next: any) {
   ].filter(Boolean);
   
   vehicle.searchText = parts.join(' ').toLowerCase();
-  next();
+  if (typeof next === 'function') next();
 });
 
 export const Vehicle = mongoose.model<IVehicle>('Vehicle', vehicleSchema);

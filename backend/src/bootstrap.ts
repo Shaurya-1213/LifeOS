@@ -18,6 +18,7 @@ import { PersonalizationTool } from './shared/services/ai/tools/PersonalizationT
 import { SecurityTool } from './shared/services/ai/tools/SecurityTool';
 import { SyncTool } from './shared/services/ai/tools/SyncTool';
 import { AutomationTool } from './shared/services/ai/tools/AutomationTool';
+import { NotificationTool } from './shared/services/ai/tools/NotificationTool';
 
 // Context Providers
 import { DashboardContextProvider } from './shared/services/ai/providers/context/DashboardContextProvider';
@@ -73,7 +74,8 @@ export async function bootstrap() {
     toolRegistry.register(new SecurityTool());
     toolRegistry.register(new SyncTool());
     toolRegistry.register(new AutomationTool());
-    console.log('All 9 AI Tools registered successfully');
+    toolRegistry.register(new NotificationTool());
+    console.log('All 10 AI Tools registered successfully');
 
     // 6. Register Context Providers
     const contextRegistry = ContextProviderRegistry.getInstance();
@@ -122,6 +124,11 @@ export async function bootstrap() {
     } catch (e) {
       console.log('Intelligence Providers error registering:', e);
     }
+
+    // 9. Initialize Notification EventBus Listeners
+    const { NotificationFactory } = require('./shared/services/notifications/NotificationFactory');
+    NotificationFactory.initializeEventBusListeners();
+    console.log('Notification EventBus Listeners initialized');
 
     console.log('Bootstrap completed successfully.');
   } catch (error) {

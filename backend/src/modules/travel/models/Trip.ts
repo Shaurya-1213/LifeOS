@@ -52,7 +52,7 @@ const tripSchema = new Schema<ITrip>({
   estimatedBudget: { type: Number, required: false },
   actualExpense: { type: Number, required: false },
   currency: { type: String, default: 'USD' },
-  expenses: [{ type: Schema.Types.ObjectId, ref: 'Finance' }], // Adjust ref based on actual Finance collection
+  expenses: [{ type: Schema.Types.ObjectId, ref: 'Finance' }],
   memories: [{ type: Schema.Types.ObjectId, ref: 'Memory' }],
   attachments: [{ type: String }],
   coverImage: { type: String, required: false },
@@ -70,7 +70,7 @@ const tripSchema = new Schema<ITrip>({
 
 applyBaseSchema(tripSchema);
 
-tripSchema.pre('save', function(next: any) {
+tripSchema.pre('save', function(next?: any) {
   const trip = this as any;
   const parts = [
     trip.title,
@@ -79,7 +79,7 @@ tripSchema.pre('save', function(next: any) {
   ].filter(Boolean);
   
   trip.searchText = parts.join(' ').toLowerCase();
-  next();
+  if (typeof next === 'function') next();
 });
 
 travelCompanionSchema.index({ status: 1 });

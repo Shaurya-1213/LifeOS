@@ -11,8 +11,8 @@ const DomainAffinitySchema = new Schema({
 }, { _id: false });
 
 const PersonalizationProfileSchema = new Schema({
-  userId: { type: Schema.Types.ObjectId, ref: 'User' },
-  workspaceId: { type: Schema.Types.ObjectId, ref: 'Workspace', required: true },
+  userId: { type: Schema.Types.Mixed },
+  workspaceId: { type: Schema.Types.Mixed, required: true },
   preferences: { type: Schema.Types.Mixed, default: {} },
   domainAffinities: [DomainAffinitySchema],
   dashboardPreferences: { type: Schema.Types.Mixed, default: {} },

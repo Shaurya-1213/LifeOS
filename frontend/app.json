@@ -3,13 +3,16 @@
     "name": "LifeOS",
     "slug": "LifeOS",
     "version": "1.0.0",
+    "scheme": "lifeos",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lifeos.app"
     },
     "android": {
+      "package": "com.lifeos.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",

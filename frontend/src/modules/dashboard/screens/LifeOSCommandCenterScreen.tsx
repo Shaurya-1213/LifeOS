@@ -10,6 +10,8 @@ import { getPersonalizedWidgetOrder, WidgetIdentifier } from '@/shared/utils/Das
 import { NotificationBadge } from '@/shared/components/notifications/NotificationBadge';
 import { OfflineBanner } from '@/shared/components/sync/OfflineBanner';
 import { SyncStatusCard } from '@/shared/components/sync/SyncStatusCard';
+import { WorkspaceSwitcher } from '@/shared/components/workspace/WorkspaceSwitcher';
+import { useActiveWorkspaceStore } from '@/core/workspace/ActiveWorkspaceStore';
 import { Ionicons } from '@expo/vector-icons';
 import { TimelineWidget } from '../components/TimelineWidget';
 import { AutomationWidget } from '../components/AutomationWidget';
@@ -27,12 +29,19 @@ import { HomeStackParamList } from '@/shared/types/navigation';
 export function LifeOSCommandCenterScreen() {
   const { theme } = useAppTheme();
   const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
+  const { activeWorkspaceId, availableWorkspaces } = useActiveWorkspaceStore();
   const { data, isLoading, refetch } = useDashboard();
   const { data: affinities } = useDomainAffinities();
   const refreshMutation = useRefreshDashboard();
   const refreshIntelMutation = useIntelligenceRefresh();
   const { refetch: refetchTimeline } = useTimeline();
   const { refetch: refetchAutomations } = useWorkflowExecutions();
+
+  const currentWorkspace = availableWorkspaces.find(w => w.id === activeWorkspaceId) || {
+    id: 'default',
+    name: 'Personal Workspace',
+    type: 'Personal'
+  };
 
   const onRefresh = async () => {
     await Promise.all([
@@ -110,14 +119,23 @@ export function LifeOSCommandCenterScreen() {
         <OfflineBanner />
         
         <View style={styles.header}>
-          <View>
-            <Text style={[styles.greeting, { color: theme.colors.text }]}>Command Center</Text>
+          <View style={{ flex: 1 }}>
+            <View style={styles.topRow}>
+              <Text style={[styles.greeting, { color: theme.colors.text }]}>Command Center</Text>
+              <WorkspaceSwitcher />
+            </View>
+            <Text style={[styles.workspaceSubtext, { color: theme.colors.primary }]}>
+              {currentWorkspace.name} · {currentWorkspace.type || 'Workspace'}
+            </Text>
             <Text style={[styles.date, { color: theme.colors.text + '80' }]}>{new Date().toDateString()}</Text>
           </View>
-          <View style={{ position: 'relative' }}>
+          <TouchableOpacity 
+            style={{ position: 'relative', marginLeft: 12 }}
+            onPress={() => (navigation as any).navigate('NotificationCenter')}
+          >
             <Ionicons name="notifications-outline" size={28} color={theme.colors.text} />
             <NotificationBadge />
-          </View>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.content}>
@@ -138,9 +156,11 @@ export function LifeOSCommandCenterScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { padding: 24, paddingTop: 60, paddingBottom: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  greeting: { fontSize: 28, fontWeight: 'bold' },
-  date: { fontSize: 16, marginTop: 4 },
+  header: { padding: 24, paddingTop: 60, paddingBottom: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  greeting: { fontSize: 24, fontWeight: 'bold' },
+  workspaceSubtext: { fontSize: 13, fontWeight: '600', marginBottom: 2 },
+  date: { fontSize: 14, marginTop: 2 },
   content: { padding: 16, paddingBottom: 80 },
   sectionTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 12, marginTop: 16 },
   fab: { position: 'absolute', bottom: 24, right: 24, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 30, elevation: 4 }

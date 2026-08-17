@@ -35,7 +35,7 @@ const memorySchema = new Schema<IMemory>({
 applyBaseSchema(memorySchema);
 
 // Pre-save hook to generate searchText for indexing
-memorySchema.pre('save', function(next: any) {
+memorySchema.pre('save', function(next?: any) {
   const memory = this as any;
   const parts = [
     memory.title,
@@ -46,7 +46,7 @@ memorySchema.pre('save', function(next: any) {
   ].filter(Boolean);
   
   memory.searchText = parts.join(' ').toLowerCase();
-  next();
+  if (typeof next === 'function') next();
 });
 
 export const Memory = mongoose.model<IMemory>('Memory', memorySchema);

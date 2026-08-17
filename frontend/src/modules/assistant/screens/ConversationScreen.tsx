@@ -28,10 +28,10 @@ interface MessageItem {
 
 const STARTER_PROMPTS = [
   'What should I focus on today?',
-  'What are my recent trips?',
-  'What did I spend money on?',
-  'Show me my intelligence insights',
-  'What is my sync status?'
+  'What did I do recently?',
+  'Find my documents',
+  'What are my upcoming trips?',
+  'Show my important notifications'
 ];
 
 export function ConversationScreen() {

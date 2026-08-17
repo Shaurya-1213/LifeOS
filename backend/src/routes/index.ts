@@ -23,6 +23,7 @@ import intelligenceRoutes from '../modules/intelligence/routes';
 import personalizationRoutes from '../modules/personalization/routes';
 import { mockLogin, getMe } from '../core/auth/auth.controller';
 import { requireAuth } from '../core/auth/auth';
+import { getWorkspaces, createWorkspace, updateWorkspace, getWorkspaceMembers } from '../modules/workspaces/workspace.controller';
 import { validateRequest } from '../middleware/validate';
 import { z } from 'zod';
 
@@ -60,5 +61,9 @@ router.use('/intelligence', intelligenceRoutes);
 router.use('/personalization', personalizationRoutes);
 router.post('/auth/login', validateRequest(loginSchema), mockLogin);
 router.get('/auth/me', requireAuth, getMe);
+router.get('/workspaces', requireAuth, getWorkspaces);
+router.post('/workspaces', requireAuth, createWorkspace);
+router.get('/workspaces/:id/members', requireAuth, getWorkspaceMembers);
+router.patch('/workspaces/:id', requireAuth, updateWorkspace);
 
 export default router;

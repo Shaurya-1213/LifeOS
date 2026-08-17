@@ -3,18 +3,18 @@ import { AIContext } from '../../../interfaces/ai/AI';
 import { PromisePool } from '../../../utils/PromisePool';
 
 export class ContextBuilder {
-  static async build(userId: string, intentDomains: string[]): Promise<AIContext> {
+  static async build(userId: string, intentDomains: string[], workspaceId?: string): Promise<AIContext> {
     const registry = ContextProviderRegistry.getInstance();
     const providers = registry.getAllProviders();
     
-    // Stub implementation: concurrently gather context
+    // Concurrently gather context with workspace boundary
     const contextMap: any = {};
     const results = await PromisePool.mapSettled(
       providers,
       async (provider) => {
         return {
           name: provider.name,
-          data: await provider.getContext(userId)
+          data: await provider.getContext(userId, workspaceId)
         };
       },
       { concurrency: 5 }
