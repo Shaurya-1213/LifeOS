@@ -5,6 +5,7 @@ import { FoodLibraryScreen } from '../screens/FoodLibraryScreen';
 import { FoodDetailsScreen } from '../screens/FoodDetailsScreen';
 import { FoodFormScreen } from '../screens/FoodFormScreen';
 import { ExperienceDetailsScreen } from '../screens/ExperienceDetailsScreen';
+import { ExperienceFormScreen } from '../screens/ExperienceFormScreen';
 import { WishlistScreen } from '../screens/WishlistScreen';
 import { FavoritesScreen } from '../screens/FavoritesScreen';
 import { FoodStatisticsScreen } from '../screens/FoodStatisticsScreen';
@@ -21,7 +22,7 @@ export function FoodStack() {
       <Stack.Screen name="FoodDetails" component={FoodDetailsScreen} />
       <Stack.Screen name="AddEditFood" component={FoodFormScreen} />
       <Stack.Screen name="ExperienceDetails" component={ExperienceDetailsScreen} />
-      <Stack.Screen name="AddEditExperience" component={PlaceholderScreen as any} />
+      <Stack.Screen name="AddEditExperience" component={ExperienceFormScreen} />
       <Stack.Screen name="Wishlist" component={WishlistScreen} />
       <Stack.Screen name="Favorites" component={FavoritesScreen} />
       <Stack.Screen name="FoodMap" component={PlaceholderScreen} />

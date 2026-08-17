@@ -2,10 +2,16 @@ import React from 'react';
 import { View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { VehicleDashboardScreen } from '../screens/VehicleDashboardScreen';
-import { PlaceholderScreen } from '../screens/PlaceholderScreen';
 import { VehicleListScreen } from '../screens/VehicleListScreen';
 import { VehicleDetailsScreen } from '../screens/VehicleDetailsScreen';
 import { VehicleFormScreen } from '../screens/VehicleFormScreen';
+import { ServiceHistoryScreen } from '../screens/ServiceHistoryScreen';
+import { FuelHistoryScreen } from '../screens/FuelHistoryScreen';
+import { RepairHistoryScreen } from '../screens/RepairHistoryScreen';
+import { PollutionCertificatesScreen } from '../screens/PollutionCertificatesScreen';
+import { VehicleDocumentsScreen } from '../screens/VehicleDocumentsScreen';
+import { ChallansScreen } from '../screens/ChallansScreen';
+import { VehicleAnalyticsScreen } from '../screens/VehicleAnalyticsScreen';
 import { VehicleStackParamList } from '@/shared/types/navigation';
 
 const Stack = createNativeStackNavigator<VehicleStackParamList>();
@@ -18,13 +24,13 @@ export function VehicleStack() {
         <Stack.Screen name="VehicleList" component={VehicleListScreen} />
         <Stack.Screen name="VehicleDetails" component={VehicleDetailsScreen} />
         <Stack.Screen name="AddEditVehicle" component={VehicleFormScreen} />
-        <Stack.Screen name="ServiceHistory" component={PlaceholderScreen} />
-        <Stack.Screen name="FuelHistory" component={PlaceholderScreen} />
-        <Stack.Screen name="RepairHistory" component={PlaceholderScreen} />
-        <Stack.Screen name="PollutionCertificates" component={PlaceholderScreen} />
-        <Stack.Screen name="VehicleDocuments" component={PlaceholderScreen} />
-        <Stack.Screen name="Challans" component={PlaceholderScreen} />
-        <Stack.Screen name="VehicleAnalytics" component={PlaceholderScreen} />
+        <Stack.Screen name="ServiceHistory" component={ServiceHistoryScreen} />
+        <Stack.Screen name="FuelHistory" component={FuelHistoryScreen} />
+        <Stack.Screen name="RepairHistory" component={RepairHistoryScreen} />
+        <Stack.Screen name="PollutionCertificates" component={PollutionCertificatesScreen} />
+        <Stack.Screen name="VehicleDocuments" component={VehicleDocumentsScreen} />
+        <Stack.Screen name="Challans" component={ChallansScreen} />
+        <Stack.Screen name="VehicleAnalytics" component={VehicleAnalyticsScreen} />
       </Stack.Navigator>
     </View>
   );

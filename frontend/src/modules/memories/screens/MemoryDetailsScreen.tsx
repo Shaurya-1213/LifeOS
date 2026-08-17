@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { View, Alert } from 'react-native';
+import React from 'react';
+import { View, StyleSheet, Alert } from 'react-native';
 import { EntityDetail, EntityHeader, EntityField } from '@/shared/components/entity';
 import { useMemory, useDeleteMemory } from '../api/hooks';
 import { RootLayout } from '@/shared/components/RootLayout';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { EntityContextPanel } from '@/shared/components/context/EntityContextPanel';
 
 export function MemoryDetailsScreen() {
   const route = useRoute<any>();
@@ -27,10 +28,10 @@ export function MemoryDetailsScreen() {
   };
 
   return (
-    <RootLayout scrollable={false}>
+    <RootLayout scrollable>
       <EntityDetail isLoading={isLoading} error={error} onRetry={refetch}>
         {memory && (
-          <View>
+          <View style={styles.container}>
             <EntityHeader 
               title={memory.title} 
               subtitle={new Date(memory.date).toLocaleDateString()} 
@@ -44,9 +45,15 @@ export function MemoryDetailsScreen() {
             <EntityField label="Weather" value={memory.weather || ''} readonly />
             <EntityField label="Tags" value={(memory.tags || []).join(', ')} readonly />
             <EntityField label="Visibility" value={memory.visibility || ''} readonly />
+
+            <EntityContextPanel entityId={memory._id} entityType="Memory" domain="Memories" />
           </View>
         )}
       </EntityDetail>
     </RootLayout>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { gap: 12, paddingBottom: 24 }
+});

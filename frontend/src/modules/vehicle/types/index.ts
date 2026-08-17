@@ -33,6 +33,67 @@ export interface IVehicle {
   notes?: string;
 }
 
+export interface IServiceRecord {
+  _id: string;
+  vehicle: string;
+  serviceDate: string;
+  serviceCenter?: string;
+  odometer: number;
+  serviceType: ServiceCategory;
+  description?: string;
+  laborCost?: number;
+  partsCost?: number;
+  totalCost: number;
+  notes?: string;
+}
+
+export interface IFuelLog {
+  _id: string;
+  vehicle: string;
+  date: string;
+  fuelType: FuelType;
+  quantity: number;
+  pricePerLiter: number;
+  totalCost: number;
+  odometer: number;
+  fullTank: boolean;
+  notes?: string;
+}
+
+export interface IRepairRecord {
+  _id: string;
+  vehicle: string;
+  repairDate: string;
+  issueDescription: string;
+  resolutionDescription?: string;
+  repairCost: number;
+  odometer?: number;
+  notes?: string;
+}
+
+export interface IPollutionCertificate {
+  _id: string;
+  vehicle: string;
+  certificateNumber: string;
+  issueDate: string;
+  expiryDate: string;
+  cost?: number;
+  testingCenter?: string;
+  validityStatus?: string;
+}
+
+export interface IChallan {
+  _id: string;
+  vehicle: string;
+  challanNumber: string;
+  violationDate: string;
+  violationType: string;
+  fineAmount: number;
+  paymentStatus: 'Pending' | 'Paid' | 'Disputed';
+  location?: string;
+  paidDate?: string;
+}
+
 export interface IVehicleDashboard {
   vehicles: IVehicle[];
   upcomingServices: any[];

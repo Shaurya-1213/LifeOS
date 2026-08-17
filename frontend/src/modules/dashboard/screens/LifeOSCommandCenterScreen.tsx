@@ -5,6 +5,8 @@ import { useDashboard, useRefreshDashboard } from '../api/hooks';
 import { useIntelligenceRefresh } from '../../intelligence/api/hooks';
 import { useTimeline } from '../../timeline/api/hooks';
 import { useWorkflowExecutions } from '../../workflows/api/hooks';
+import { useDomainAffinities } from '../../personalization/api/hooks';
+import { getPersonalizedWidgetOrder, WidgetIdentifier } from '@/shared/utils/DashboardPersonalizationOrder';
 import { NotificationBadge } from '@/shared/components/notifications/NotificationBadge';
 import { OfflineBanner } from '@/shared/components/sync/OfflineBanner';
 import { SyncStatusCard } from '@/shared/components/sync/SyncStatusCard';
@@ -15,6 +17,9 @@ import { IntelligenceWidget } from '../components/IntelligenceWidget';
 import { FinanceSummaryWidget } from '../components/FinanceSummaryWidget';
 import { NotificationWidget } from '../components/NotificationWidget';
 import { QuickActionsWidget } from '../components/QuickActionsWidget';
+import { TravelSummaryWidget } from '../components/TravelSummaryWidget';
+import { VehicleAttentionWidget } from '../components/VehicleAttentionWidget';
+import { PersonalHealthWidget } from '../components/PersonalHealthWidget';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { HomeStackParamList } from '@/shared/types/navigation';
@@ -23,6 +28,7 @@ export function LifeOSCommandCenterScreen() {
   const { theme } = useAppTheme();
   const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
   const { data, isLoading, refetch } = useDashboard();
+  const { data: affinities } = useDomainAffinities();
   const refreshMutation = useRefreshDashboard();
   const refreshIntelMutation = useIntelligenceRefresh();
   const { refetch: refetchTimeline } = useTimeline();
@@ -35,6 +41,63 @@ export function LifeOSCommandCenterScreen() {
       refetchTimeline(),
       refetchAutomations()
     ]);
+  };
+
+  const widgetOrder = React.useMemo(() => {
+    const rawAff = Array.isArray(affinities) ? (affinities as any) : ((affinities as any)?.data || []);
+    return getPersonalizedWidgetOrder(rawAff);
+  }, [affinities]);
+
+  const renderWidget = (id: WidgetIdentifier) => {
+    switch (id) {
+      case 'notifications':
+        return <NotificationWidget key="notifications" />;
+      case 'sync':
+        return <SyncStatusCard key="sync" />;
+      case 'quickActions':
+        return (
+          <React.Fragment key="quickActions">
+            <Text style={[styles.sectionTitle, { color: theme.colors.text, marginTop: 8 }]}>Quick Actions</Text>
+            <QuickActionsWidget />
+          </React.Fragment>
+        );
+      case 'timeline':
+        return (
+          <React.Fragment key="timeline">
+            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Today's Timeline</Text>
+            <TimelineWidget />
+          </React.Fragment>
+        );
+      case 'intelligence':
+        return (
+          <React.Fragment key="intelligence">
+            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>For You</Text>
+            <IntelligenceWidget />
+          </React.Fragment>
+        );
+      case 'finance':
+        return (
+          <React.Fragment key="finance">
+            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Finance Summary</Text>
+            <FinanceSummaryWidget />
+          </React.Fragment>
+        );
+      case 'automations':
+        return (
+          <React.Fragment key="automations">
+            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Active Automations</Text>
+            <AutomationWidget />
+          </React.Fragment>
+        );
+      case 'travel':
+        return <TravelSummaryWidget key="travel" />;
+      case 'vehicle':
+        return <VehicleAttentionWidget key="vehicle" />;
+      case 'personal':
+        return <PersonalHealthWidget key="personal" />;
+      default:
+        return null;
+    }
   };
 
   return (
@@ -58,23 +121,7 @@ export function LifeOSCommandCenterScreen() {
         </View>
 
         <View style={styles.content}>
-          <NotificationWidget />
-          <SyncStatusCard />
-          
-          <Text style={[styles.sectionTitle, { color: theme.colors.text, marginTop: 8 }]}>Quick Actions</Text>
-          <QuickActionsWidget />
-          
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Today's Timeline</Text>
-          <TimelineWidget />
-          
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>For You</Text>
-          <IntelligenceWidget />
-          
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Finance Summary</Text>
-          <FinanceSummaryWidget />
-
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Active Automations</Text>
-          <AutomationWidget />
+          {widgetOrder.map(id => renderWidget(id))}
         </View>
       </ScrollView>
 
@@ -94,10 +141,7 @@ const styles = StyleSheet.create({
   header: { padding: 24, paddingTop: 60, paddingBottom: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   greeting: { fontSize: 28, fontWeight: 'bold' },
   date: { fontSize: 16, marginTop: 4 },
-  content: { padding: 16 },
+  content: { padding: 16, paddingBottom: 80 },
   sectionTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 12, marginTop: 16 },
-  timelineWidget: { flexDirection: 'row', alignItems: 'center', padding: 16, borderRadius: 12, borderWidth: 1, marginBottom: 16 },
-  timelineStem: { width: 8, height: 8, borderRadius: 4 },
-  automationWidget: { flexDirection: 'row', alignItems: 'center', padding: 16, borderRadius: 12, borderWidth: 1, marginBottom: 16 },
   fab: { position: 'absolute', bottom: 24, right: 24, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 30, elevation: 4 }
 });

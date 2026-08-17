@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { View, Alert } from 'react-native';
+import React from 'react';
+import { View, StyleSheet, Alert } from 'react-native';
 import { EntityDetail, EntityHeader, EntityField } from '@/shared/components/entity';
 import { usePersonDetails, useDeletePerson } from '../api/hooks';
 import { RootLayout } from '@/shared/components/RootLayout';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { EntityContextPanel } from '@/shared/components/context/EntityContextPanel';
 
 export function PersonDetailsScreen() {
   const route = useRoute<any>();
@@ -27,10 +28,10 @@ export function PersonDetailsScreen() {
   };
 
   return (
-    <RootLayout scrollable={false}>
+    <RootLayout scrollable>
       <EntityDetail isLoading={isLoading} error={error} onRetry={refetch}>
         {person && (
-          <View>
+          <View style={styles.container}>
             <EntityHeader 
               title={`${person.firstName} ${person.lastName}`} 
               subtitle={person.relationship} 
@@ -44,9 +45,15 @@ export function PersonDetailsScreen() {
             <EntityField label="Blood Group" value={person.bloodGroup || ''} readonly />
             <EntityField label="Email" value={person.email || ''} readonly />
             <EntityField label="Notes" value={person.notes || ''} readonly />
+
+            <EntityContextPanel entityId={person._id} entityType="Person" domain="Personal" />
           </View>
         )}
       </EntityDetail>
     </RootLayout>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { gap: 12, paddingBottom: 24 }
+});

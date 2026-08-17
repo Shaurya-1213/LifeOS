@@ -2,10 +2,15 @@ import React from 'react';
 import { View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { TravelDashboardScreen } from '../screens/TravelDashboardScreen';
-import { PlaceholderScreen } from '../screens/PlaceholderScreen';
 import { TripListScreen } from '../screens/TripListScreen';
 import { TripDetailsScreen } from '../screens/TripDetailsScreen';
 import { TripFormScreen } from '../screens/TripFormScreen';
+import { TravelBucketListScreen } from '../screens/TravelBucketListScreen';
+import { VisitedPlacesScreen } from '../screens/VisitedPlacesScreen';
+import { PlaceDetailsScreen } from '../screens/PlaceDetailsScreen';
+import { PlaceSearchScreen } from '../screens/PlaceSearchScreen';
+import { ItineraryPlannerScreen } from '../screens/ItineraryPlannerScreen';
+import { TravelStatisticsScreen } from '../screens/TravelStatisticsScreen';
 import { TravelStackParamList } from '@/shared/types/navigation';
 
 const Stack = createNativeStackNavigator<TravelStackParamList>();
@@ -18,12 +23,12 @@ export function TravelStack() {
         <Stack.Screen name="TripList" component={TripListScreen} />
         <Stack.Screen name="TripDetails" component={TripDetailsScreen} />
         <Stack.Screen name="AddEditTrip" component={TripFormScreen} />
-        <Stack.Screen name="BucketList" component={PlaceholderScreen} />
-        <Stack.Screen name="VisitedPlaces" component={PlaceholderScreen} />
-        <Stack.Screen name="PlaceDetails" component={PlaceholderScreen} />
-        <Stack.Screen name="PlaceSearch" component={PlaceholderScreen} />
-        <Stack.Screen name="ItineraryPlanner" component={PlaceholderScreen} />
-        <Stack.Screen name="TravelStatistics" component={PlaceholderScreen} />
+        <Stack.Screen name="BucketList" component={TravelBucketListScreen} />
+        <Stack.Screen name="VisitedPlaces" component={VisitedPlacesScreen} />
+        <Stack.Screen name="PlaceDetails" component={PlaceDetailsScreen} />
+        <Stack.Screen name="PlaceSearch" component={PlaceSearchScreen} />
+        <Stack.Screen name="ItineraryPlanner" component={ItineraryPlannerScreen} />
+        <Stack.Screen name="TravelStatistics" component={TravelStatisticsScreen} />
       </Stack.Navigator>
     </View>
   );
