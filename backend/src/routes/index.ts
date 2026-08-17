@@ -21,7 +21,8 @@ import syncRoutes from '../modules/sync/routes';
 import securityRoutes from '../modules/security/routes';
 import intelligenceRoutes from '../modules/intelligence/routes';
 import personalizationRoutes from '../modules/personalization/routes';
-import { mockLogin } from '../core/auth/auth.controller';
+import { mockLogin, getMe } from '../core/auth/auth.controller';
+import { requireAuth } from '../core/auth/auth';
 import { validateRequest } from '../middleware/validate';
 import { z } from 'zod';
 
@@ -58,5 +59,6 @@ router.use('/security', securityRoutes);
 router.use('/intelligence', intelligenceRoutes);
 router.use('/personalization', personalizationRoutes);
 router.post('/auth/login', validateRequest(loginSchema), mockLogin);
+router.get('/auth/me', requireAuth, getMe);
 
 export default router;

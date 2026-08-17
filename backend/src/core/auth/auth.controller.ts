@@ -11,7 +11,15 @@ export const mockLogin = (req: Request, res: Response) => {
     return sendResponse({
       res,
       message: 'Login successful',
-      data: tokens,
+      data: {
+        ...tokens,
+        token: tokens.accessToken,
+        user: {
+          id: 'mock_user_id_12345',
+          email: 'admin@lifeos.com',
+          name: 'Admin User'
+        }
+      },
     });
   }
 
@@ -20,5 +28,18 @@ export const mockLogin = (req: Request, res: Response) => {
     status: 401,
     success: false,
     message: 'Invalid credentials',
+  });
+};
+
+export const getMe = (req: any, res: Response) => {
+  return sendResponse({
+    res,
+    message: 'User profile retrieved',
+    data: {
+      id: req.user?.id || 'mock_user_id_12345',
+      email: 'admin@lifeos.com',
+      name: 'Admin User',
+      role: 'admin'
+    }
   });
 };
