@@ -30,6 +30,26 @@ export const WorkflowEndpoints = {
     const response = await apiClient.get<any>(`/workflows/executions/${id}`);
     return response.data?.data || response.data;
   },
+  getExecutionMetrics: async (): Promise<any> => {
+    const response = await apiClient.get<any>('/workflows/executions/metrics');
+    return response.data?.data || response.data;
+  },
+  getFailedExecutions: async (): Promise<any[]> => {
+    const response = await apiClient.get<any>('/workflows/executions/failed');
+    return Array.isArray(response.data?.data) ? response.data.data : (Array.isArray(response.data) ? response.data : []);
+  },
+  getWaitingExecutions: async (): Promise<any[]> => {
+    const response = await apiClient.get<any>('/workflows/executions/waiting');
+    return Array.isArray(response.data?.data) ? response.data.data : (Array.isArray(response.data) ? response.data : []);
+  },
+  getDeadLetterExecutions: async (): Promise<any[]> => {
+    const response = await apiClient.get<any>('/workflows/executions/dead-letter');
+    return Array.isArray(response.data?.data) ? response.data.data : (Array.isArray(response.data) ? response.data : []);
+  },
+  recoverExecution: async (id: string): Promise<any> => {
+    const response = await apiClient.post<any>(`/workflows/executions/${id}/recover`);
+    return response.data?.data || response.data;
+  },
   approveExecution: async (id: string): Promise<any> => {
     const response = await apiClient.post<any>(`/workflows/executions/${id}/approve`);
     return response.data?.data || response.data;

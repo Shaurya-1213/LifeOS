@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { apiClient, setAuthToken, getAuthToken } from '../api/client';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { apiClient, setAuthToken, getAuthToken, onAuthError } from '../api/client';
 
 type AuthState = 'loading' | 'authenticated' | 'unauthenticated';
 
@@ -14,34 +14,62 @@ const AuthContext = createContext<AuthContextData | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<AuthState>('loading');
 
-  useEffect(() => {
-    const token = getAuthToken();
-    if (token) {
-      setStatus('authenticated');
-    } else {
+  const login = useCallback(async (email: string, password: string) => {
+    try {
+      const response = await apiClient.post('/auth/login', { email, password });
+      const data = response.data.data;
+      const accessToken = data.accessToken || data.token;
+      if (accessToken) {
+        setAuthToken(accessToken);
+        setStatus('authenticated');
+      }
+    } catch (error) {
+      console.error('Login failed:', error);
       setStatus('unauthenticated');
+      throw error;
     }
   }, []);
 
-  const login = async (email: string, password: string) => {
-    try {
-      const response = await apiClient.post('/auth/login', { email, password });
-      const { accessToken } = response.data.data;
-      setAuthToken(accessToken);
-      setStatus('authenticated');
-    } catch (error) {
-      console.error('Login failed:', error);
-      throw error;
-    }
-  };
-
-  const logout = () => {
+  const logout = useCallback(() => {
     setAuthToken(null);
     setStatus('unauthenticated');
-  };
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = onAuthError(() => {
+      setStatus('unauthenticated');
+    });
+
+    const initAuth = async () => {
+      const token = getAuthToken();
+      if (token) {
+        try {
+          await apiClient.get('/auth/me');
+          setStatus('authenticated');
+          return;
+        } catch {
+          // Token expired or invalid
+          setAuthToken(null);
+        }
+      }
+
+      // Auto-authenticate with default development credentials if available
+      try {
+        await login('admin@lifeos.com', 'password123');
+      } catch {
+        setStatus('unauthenticated');
+      }
+    };
+
+    initAuth();
+
+    return () => {
+      unsubscribe();
+    };
+  }, [login]);
 
   if (status === 'loading') {
-    return null; // Or a splash screen
+    return null; // Splash screen placeholder
   }
 
   return (

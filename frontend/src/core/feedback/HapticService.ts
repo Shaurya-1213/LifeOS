@@ -9,8 +9,12 @@ export class HapticService {
     }
 
     try {
-      if (Platform.OS === 'web' && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        navigator.vibrate(pattern);
+      if (Platform.OS === 'web' && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        try {
+          navigator.vibrate(pattern);
+        } catch {
+          // Gracefully ignore browser vibration intervention before first user tap
+        }
       } else {
         // Dynamic hook for native expo-haptics when present
         try {
@@ -57,9 +61,5 @@ export class HapticService {
 
   static conflict() {
     this.trigger([50, 50, 50], true);
-  }
-
-  static importantAlert() {
-    this.trigger([70, 40, 70, 40, 70], true);
   }
 }

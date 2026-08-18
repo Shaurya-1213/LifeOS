@@ -4,7 +4,10 @@ import { IWorkflowProvider, IWorkflowAction } from '../../interfaces/workflow/Wo
 export class ActionResolver {
   static resolveProvider(domain: string): IWorkflowProvider {
     const registry = WorkflowProviderRegistry.getInstance();
-    const provider = registry.getProvider(domain);
+    let provider = registry.getProvider(domain);
+    if (!provider && (domain === 'EntityMutation' || domain === 'DomainMutation')) {
+      provider = registry.getProvider('DomainMutation') || registry.getProvider('EntityMutation');
+    }
     if (!provider) throw new Error(`WorkflowProvider for domain '${domain}' not found.`);
     return provider;
   }

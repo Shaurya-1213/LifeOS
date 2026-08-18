@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { requireAuthorization } from '../../core/auth/auth';
+import { requireAuthorization, requireAuth } from '../../core/auth/auth';
 import { securityRateLimiter } from '../../middleware/rateLimiter';
 import { getHealth, getPolicies, updatePolicies } from './controllers/security.controller';
 import { getSessions, revokeSession, revokeAllSessions } from './controllers/session.controller';
-import { getAuditLogs } from './controllers/audit.controller';
+import { getAuditLogs, getSecurityAuditEvents, recordSecurityAuditEvent } from './controllers/audit.controller';
 import { getMyPermissions, getMyRoles, getAllSystemPermissions } from './controllers/permission.controller';
 import { getApiKeys, createApiKey, revokeApiKey } from './controllers/apiKey.controller';
 
@@ -22,6 +22,8 @@ router.post('/sessions/revoke-all', requireAuthorization('SECURITY', 'MANAGE'), 
 
 // Audit
 router.get('/audit', requireAuthorization('SECURITY', 'READ'), getAuditLogs);
+router.get('/audit-events', requireAuth, getSecurityAuditEvents);
+router.post('/audit-events', requireAuth, recordSecurityAuditEvent);
 
 // Permissions & Roles
 router.get('/permissions', requireAuthorization('SECURITY', 'READ'), getMyPermissions);

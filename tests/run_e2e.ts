@@ -25,11 +25,27 @@ import { runAutomationSecurityTests } from './e2e/automation_security.e2e';
 import { runAutomationAiTests } from './e2e/automation_ai.e2e';
 import { runAutomationOfflineTests } from './e2e/automation_offline.e2e';
 
+// Sprint 43 Resilience & Recovery Suites
+import { runEventReliabilityTests } from './e2e/event_reliability.e2e';
+import { runAutomationRecoveryTests } from './e2e/automation_recovery.e2e';
+import { runAutomationSyncTests } from './e2e/automation_sync.e2e';
+import { runIntelligenceAutomationTests } from './e2e/intelligence_automation.e2e';
+import { runAutomationLoopTests } from './e2e/automation_loop.e2e';
+import { runObservabilityTests } from './e2e/observability.e2e';
+
+// Sprint 44 Production Readiness & Observability Suites
+import { runProductionHealthTests } from './e2e/production_health.e2e';
+import { runObservabilityTracingTests } from './e2e/observability_tracing.e2e';
+import { runSyncConflictsTests } from './e2e/sync_conflicts.e2e';
+import { runSecurityAuditTests } from './e2e/security_audit.e2e';
+import { runProductionSecurityTests } from './e2e/production_security.e2e';
+import { runOperationalControlsTests } from './e2e/operational_controls.e2e';
+
 import { request, TestResult } from './utils';
 
 async function main() {
   console.log('===============================================================');
-  console.log(' LifeOS Sprint 42 — Advanced Automation, Triggers & Orchestration');
+  console.log(' LifeOS Sprint 44 — Production Readiness & Disaster Recovery   ');
   console.log('===============================================================\n');
 
   const allResults: TestResult[] = [];
@@ -61,30 +77,30 @@ async function main() {
 
     // Suite 4: Sync & AI Resilience
     console.log('▶ Running Sync & AI Resilience E2E Tests...');
-    const syncResults = await runSyncAndResilienceTests(token);
-    allResults.push(...syncResults);
+    const syncResilienceResults = await runSyncAndResilienceTests(token);
+    allResults.push(...syncResilienceResults);
 
-    // Suite 5: Multi-Workspace Security & Isolation
+    // Suite 5: Multi-Workspace Security
     console.log('▶ Running Multi-Workspace Security E2E Tests...');
-    const workspaceResults = await runWorkspaceSecurityTests(token);
-    allResults.push(...workspaceResults);
+    const wsResults = await runWorkspaceSecurityTests(token);
+    allResults.push(...wsResults);
 
     // Suite 6: Workspace Product Scenarios
     console.log('▶ Running Workspace Product Scenarios E2E Tests...');
-    const prodResults = await runWorkspaceProductTests(token);
-    allResults.push(...prodResults);
+    const wsProductResults = await runWorkspaceProductTests(token);
+    allResults.push(...wsProductResults);
 
     // Suite 7: Data Integrity & Security Isolation
     console.log('▶ Running Data Integrity & Security Isolation E2E Tests...');
-    const integrityResults = await runDataIntegrityTests(token);
-    allResults.push(...integrityResults);
+    const dataIntegrityResults = await runDataIntegrityTests(token);
+    allResults.push(...dataIntegrityResults);
 
-    // Suite 8: Workspace Switching & Context
+    // Suite 8: Workspace Switching & Context Lifecycle
     console.log('▶ Running Workspace Switching & Multi-Context LifeCycle E2E Tests...');
-    const switchResults = await runWorkspaceSwitchingTests(token);
-    allResults.push(...switchResults);
+    const wsSwitchResults = await runWorkspaceSwitchingTests(token);
+    allResults.push(...wsSwitchResults);
 
-    // Suite 9: Forms & Validation
+    // Suite 9: Forms Validation & Delete Safety
     console.log('▶ Running Forms Validation & Delete Safety E2E Tests...');
     const formsResults = await runFormsAndValidationTests(token);
     allResults.push(...formsResults);
@@ -99,70 +115,130 @@ async function main() {
     const favoritesResults = await runFavoritesTests(token);
     allResults.push(...favoritesResults);
 
-    // Suite 12: Recently Viewed
+    // Suite 12: Recently Viewed & Interaction History
     console.log('▶ Running Recently Viewed & Interaction History E2E Tests...');
     const rvResults = await runRecentlyViewedTests(token);
     allResults.push(...rvResults);
 
     // Suite 13: Data Lifecycle & Soft-Delete
     console.log('▶ Running Data Lifecycle & Soft-Delete E2E Tests...');
-    const lifecycleResults = await runLifecycleTests(token);
-    allResults.push(...lifecycleResults);
+    const lifeResults = await runLifecycleTests(token);
+    allResults.push(...lifeResults);
 
-    // Suite 14: Command Center 3.0 & AI Activity Context
+    // Suite 14: Command Center 3.0 & Activity Context
     console.log('▶ Running Command Center 3.0 & AI Activity Context E2E Tests...');
-    const ccAiResults = await runCommandCenterAndAiTests(token);
-    allResults.push(...ccAiResults);
+    const ccResults = await runCommandCenterAndAiTests(token);
+    allResults.push(...ccResults);
 
     // Suite 15: Intelligence & Personalization 2.0
     console.log('▶ Running Intelligence & Personalization 2.0 E2E Tests...');
-    const intel2Results = await runIntelligence2Tests(token);
-    allResults.push(...intel2Results);
+    const intelResults = await runIntelligence2Tests(token);
+    allResults.push(...intelResults);
 
     // Suite 16: Personalization Engine 2.0
     console.log('▶ Running Personalization Engine 2.0 E2E Tests...');
-    const per2Results = await runPersonalization2Tests(token);
-    allResults.push(...per2Results);
+    const persResults = await runPersonalization2Tests(token);
+    allResults.push(...persResults);
 
     // Suite 17: AI Assistant Context 2.0
     console.log('▶ Running AI Assistant Context 2.0 E2E Tests...');
-    const aiCtx2Results = await runAiContext2Tests(token);
-    allResults.push(...aiCtx2Results);
+    const aiCtxResults = await runAiContext2Tests(token);
+    allResults.push(...aiCtxResults);
 
     // Suite 18: Command Center 3.1 & Daily Brief
     console.log('▶ Running Command Center 3.1 & Daily Brief E2E Tests...');
     const cc2Results = await runCommandCenter2Tests(token);
     allResults.push(...cc2Results);
 
-    // Suite 19: Automation Triggers & Events (Sprint 42)
+    // Suite 19: Automation Triggers & Event Engine
     console.log('▶ Running Automation Triggers & Event Engine E2E Tests...');
     const trigResults = await runAutomationTriggersTests(token);
     allResults.push(...trigResults);
 
-    // Suite 20: Automation Condition Engine (Sprint 42)
+    // Suite 20: Automation Condition Engine
     console.log('▶ Running Automation Condition Engine E2E Tests...');
     const condResults = await runAutomationConditionsTests(token);
     allResults.push(...condResults);
 
-    // Suite 21: Automation Execution & Multi-Step (Sprint 42)
+    // Suite 21: Automation Execution & Multi-Step Engine
     console.log('▶ Running Automation Execution & Multi-Step Engine E2E Tests...');
     const execResults = await runAutomationExecutionTests(token);
     allResults.push(...execResults);
 
-    // Suite 22: Automation Security & Confirmation Gates (Sprint 42)
+    // Suite 22: Automation Security & Confirmation Gates
     console.log('▶ Running Automation Security & Confirmation Gates E2E Tests...');
     const secResults = await runAutomationSecurityTests(token);
     allResults.push(...secResults);
 
-    // Suite 23: Automation AI Assistant Planning (Sprint 42)
+    // Suite 23: Automation AI Assistant Planning
     console.log('▶ Running Automation AI Assistant Planning E2E Tests...');
     const aiAutoResults = await runAutomationAiTests(token);
     allResults.push(...aiAutoResults);
 
-    // Suite 24: Automation Offline & Resilience (Sprint 42)
+    // Suite 24: Automation Offline & Resilience
     console.log('▶ Running Automation Offline & Resilience E2E Tests...');
     const offAutoResults = await runAutomationOfflineTests(token);
     allResults.push(...offAutoResults);
+
+    // Suite 25: Event Reliability & Deduplication (Sprint 43)
+    console.log('▶ Running Event Reliability & Deduplication E2E Tests (Sprint 43)...');
+    const evtResults = await runEventReliabilityTests(token);
+    allResults.push(...evtResults);
+
+    // Suite 26: Automation Recovery & Dead-Letter (Sprint 43)
+    console.log('▶ Running Automation Recovery & Dead-Letter E2E Tests (Sprint 43)...');
+    const recResults = await runAutomationRecoveryTests(token);
+    allResults.push(...recResults);
+
+    // Suite 27: Automation Sync & Offline Resilience (Sprint 43)
+    console.log('▶ Running Automation Sync & Offline Resilience E2E Tests (Sprint 43)...');
+    const syncAutoResults = await runAutomationSyncTests(token);
+    allResults.push(...syncAutoResults);
+
+    // Suite 28: Intelligence & Automation Integration (Sprint 43)
+    console.log('▶ Running Intelligence & Automation Integration E2E Tests (Sprint 43)...');
+    const intAutoResults = await runIntelligenceAutomationTests(token);
+    allResults.push(...intAutoResults);
+
+    // Suite 29: Automation Loop & Cascade Protection (Sprint 43)
+    console.log('▶ Running Automation Loop & Cascade Protection E2E Tests (Sprint 43)...');
+    const loopResults = await runAutomationLoopTests(token);
+    allResults.push(...loopResults);
+
+    // Suite 30: Automation Observability & Metrics (Sprint 43)
+    console.log('▶ Running Automation Observability & Metrics E2E Tests (Sprint 43)...');
+    const obsResults = await runObservabilityTests(token);
+    allResults.push(...obsResults);
+
+    // Suite 31: Production Health & Readiness (Sprint 44)
+    console.log('▶ Running Production Health & Readiness E2E Tests (Sprint 44)...');
+    const healthResults = await runProductionHealthTests(token);
+    allResults.push(...healthResults);
+
+    // Suite 32: Distributed Tracing & Structured Logging (Sprint 44)
+    console.log('▶ Running Distributed Tracing & Structured Logging E2E Tests (Sprint 44)...');
+    const traceResults = await runObservabilityTracingTests(token);
+    allResults.push(...traceResults);
+
+    // Suite 33: Sync Conflict Management (Sprint 44)
+    console.log('▶ Running Sync Conflict Management & Resolution E2E Tests (Sprint 44)...');
+    const conflictResults = await runSyncConflictsTests(token);
+    allResults.push(...conflictResults);
+
+    // Suite 34: Security Audit Trail 2.0 (Sprint 44)
+    console.log('▶ Running Security Audit Trail 2.0 E2E Tests (Sprint 44)...');
+    const secAuditResults = await runSecurityAuditTests(token);
+    allResults.push(...secAuditResults);
+
+    // Suite 35: Production Security & Backups (Sprint 44)
+    console.log('▶ Running Production Security & Disaster Recovery E2E Tests (Sprint 44)...');
+    const prodSecResults = await runProductionSecurityTests(token);
+    allResults.push(...prodSecResults);
+
+    // Suite 36: Automation Operational Controls (Sprint 44)
+    console.log('▶ Running Automation Operational Controls & Lifecycle E2E Tests (Sprint 44)...');
+    const opCtrlResults = await runOperationalControlsTests(token);
+    allResults.push(...opCtrlResults);
   }
 
   // Summary
@@ -187,7 +263,7 @@ async function main() {
   console.log('---------------------------------------------------------------');
 
   if (failedCount === 0) {
-    console.log('\n🎉 All LifeOS Sprint 42 E2E & Full Regression tests passed successfully!\n');
+    console.log('\n🎉 All LifeOS Sprint 44 Production Readiness & Full Regression tests passed successfully!\n');
     process.exit(0);
   } else {
     console.error(`\n💥 ${failedCount} test(s) failed.\n`);

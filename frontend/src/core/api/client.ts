@@ -59,6 +59,14 @@ export const apiClient = axios.create({
 
 const WORKSPACE_KEY = 'lifeos_active_workspace_id';
 
+type AuthErrorListener = () => void;
+const authErrorListeners = new Set<AuthErrorListener>();
+
+export const onAuthError = (listener: AuthErrorListener) => {
+  authErrorListeners.add(listener);
+  return () => authErrorListeners.delete(listener);
+};
+
 apiClient.interceptors.request.use((config) => {
   const token = storage.getString(TOKEN_KEY);
   if (token && config.headers) {
@@ -70,6 +78,24 @@ apiClient.interceptors.request.use((config) => {
   }
   return config;
 });
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401) {
+      // Do not clear token if the 401 came from an explicit login attempt with wrong password
+      if (!error.config?.url?.includes('/auth/login')) {
+        setAuthToken(null);
+        authErrorListeners.forEach((listener) => {
+          try {
+            listener();
+          } catch {}
+        });
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 export const setAuthToken = (token: string | null) => {
   if (token) {

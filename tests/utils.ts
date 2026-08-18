@@ -52,5 +52,10 @@ export async function request(
     data = null;
   }
 
-  return { status, data, ok: response.ok };
+  const resHeaders: Record<string, string> = {};
+  response.headers.forEach((val, key) => {
+    resHeaders[key.toLowerCase()] = val;
+  });
+
+  return { status, data, ok: response.ok, headers: resHeaders };
 }

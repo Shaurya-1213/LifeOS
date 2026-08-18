@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { useWorkflowExecution, useApproveExecution, useRejectExecution, useRetryExecution } from '../api/hooks';
+import { useWorkflowExecution, useApproveExecution, useRejectExecution, useRetryExecution, useRecoverExecution } from '../api/hooks';
 import { Ionicons } from '@expo/vector-icons';
 import { HapticService } from '@/core/feedback/HapticService';
 import { useToastStore } from '@/shared/components/feedback/FeedbackToast';
@@ -14,6 +14,7 @@ export function WorkflowExecutionDetailsScreen({ route, navigation }: { route: a
   const approveMutation = useApproveExecution();
   const rejectMutation = useRejectExecution();
   const retryMutation = useRetryExecution();
+  const recoverMutation = useRecoverExecution();
 
   if (isLoading) {
     return (
@@ -36,7 +37,9 @@ export function WorkflowExecutionDetailsScreen({ route, navigation }: { route: a
   }
 
   const isWaitingConfirmation = execution.status === 'WAITING_CONFIRMATION';
+  const isWaitingNetwork = execution.status === 'WAITING_FOR_NETWORK';
   const isFailed = execution.status === 'FAILED';
+  const isDeadLetter = execution.status === 'DEAD_LETTER';
   const isCompleted = execution.status === 'COMPLETED';
 
   const getStatusColor = (status: string) => {
@@ -46,6 +49,10 @@ export function WorkflowExecutionDetailsScreen({ route, navigation }: { route: a
         return '#10B981';
       case 'WAITING_CONFIRMATION':
         return '#F59E0B';
+      case 'WAITING_FOR_NETWORK':
+        return '#3B82F6';
+      case 'DEAD_LETTER':
+        return '#8B5CF6';
       case 'FAILED':
       case 'Error':
         return theme.colors.danger;
@@ -75,9 +82,9 @@ export function WorkflowExecutionDetailsScreen({ route, navigation }: { route: a
   const handleReject = async () => {
     try {
       HapticService.selection();
-      await rejectMutation.mutateAsync({ id: execution.executionId || execution._id, reason: 'Rejected by user' });
+      await rejectMutation.mutateAsync({ id: execution.executionId || execution._id });
       HapticService.success();
-      useToastStore.getState().showToast('Execution cancelled', 'info');
+      useToastStore.getState().showToast('Execution rejected', 'info');
       refetch();
     } catch (e: any) {
       HapticService.error();
@@ -90,7 +97,7 @@ export function WorkflowExecutionDetailsScreen({ route, navigation }: { route: a
       HapticService.selection();
       await retryMutation.mutateAsync(execution.executionId || execution._id);
       HapticService.success();
-      useToastStore.getState().showToast('Retrying workflow execution', 'success');
+      useToastStore.getState().showToast('Execution retry initiated', 'success');
       refetch();
     } catch (e: any) {
       HapticService.error();
@@ -98,30 +105,64 @@ export function WorkflowExecutionDetailsScreen({ route, navigation }: { route: a
     }
   };
 
+  const handleRecover = async () => {
+    try {
+      HapticService.selection();
+      await recoverMutation.mutateAsync(execution.executionId || execution._id);
+      HapticService.success();
+      useToastStore.getState().showToast('Dead-letter execution recovered and resumed', 'success');
+      refetch();
+    } catch (e: any) {
+      HapticService.error();
+      useToastStore.getState().showToast(e?.message || 'Recovery failed', 'error');
+    }
+  };
+
+  const statusColor = getStatusColor(execution.status);
+
   return (
     <ScrollView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      {/* Header */}
+      {/* Header Card */}
       <View style={[styles.headerCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
         <View style={styles.rowBetween}>
-          <Text style={[styles.title, { color: theme.colors.text }]}>
-            {execution.workflowName || 'Workflow Execution'}
-          </Text>
-          <View style={[styles.badge, { backgroundColor: getStatusColor(execution.status) + '20' }]}>
-            <Text style={[styles.badgeText, { color: getStatusColor(execution.status) }]}>
-              {execution.status}
+          <TouchableOpacity style={styles.backBtnRow} onPress={() => navigation.goBack()}>
+            <Ionicons name="arrow-back" size={20} color={theme.colors.primary} />
+            <Text style={[styles.backText, { color: theme.colors.primary }]}>Back</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => refetch()} style={styles.refreshBtn}>
+            <Ionicons name={isRefetching ? "sync" : "refresh-outline"} size={20} color={theme.colors.text + '80'} />
+          </TouchableOpacity>
+        </View>
+
+        <Text style={[styles.title, { color: theme.colors.text }]}>
+          {execution.workflowName || 'Workflow Execution'}
+        </Text>
+        <Text style={[styles.subtitle, { color: theme.colors.text + '80' }]}>
+          ID: {execution.executionId}
+        </Text>
+
+        <View style={styles.badgeRow}>
+          <View style={[styles.statusBadge, { backgroundColor: statusColor + '20' }]}>
+            <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+            <Text style={[styles.statusBadgeText, { color: statusColor }]}>{execution.status}</Text>
+          </View>
+          <View style={[styles.typeBadge, { backgroundColor: theme.colors.background }]}>
+            <Text style={[styles.typeBadgeText, { color: theme.colors.text + '90' }]}>
+              {execution.triggerType}
             </Text>
           </View>
         </View>
 
+        {/* Metadata Grid */}
         <View style={styles.metaGrid}>
           <View style={styles.metaItem}>
-            <Text style={[styles.metaLabel, { color: theme.colors.text + '80' }]}>Trigger</Text>
-            <Text style={[styles.metaVal, { color: theme.colors.text }]}>{execution.triggerType || 'Manual'}</Text>
+            <Text style={[styles.metaLabel, { color: theme.colors.text + '80' }]}>Workspace</Text>
+            <Text style={[styles.metaVal, { color: theme.colors.text }]}>{execution.workspaceId}</Text>
           </View>
           <View style={styles.metaItem}>
-            <Text style={[styles.metaLabel, { color: theme.colors.text + '80' }]}>Started</Text>
+            <Text style={[styles.metaLabel, { color: theme.colors.text + '80' }]}>Attempt</Text>
             <Text style={[styles.metaVal, { color: theme.colors.text }]}>
-              {new Date(execution.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              {execution.attempt || 1} / {execution.maxAttempts || 3}
             </Text>
           </View>
           <View style={styles.metaItem}>
@@ -156,6 +197,19 @@ export function WorkflowExecutionDetailsScreen({ route, navigation }: { route: a
         </View>
       )}
 
+      {/* Waiting for Network Banner */}
+      {isWaitingNetwork && (
+        <View style={[styles.confirmationCard, { backgroundColor: '#DBEAFE', borderColor: '#3B82F6' }]}>
+          <View style={styles.row}>
+            <Ionicons name="cloud-offline-outline" size={24} color="#2563EB" />
+            <Text style={[styles.confirmationTitle, { color: '#1E40AF' }]}>Waiting for Connection</Text>
+          </View>
+          <Text style={[styles.confirmationDesc, { color: '#1E3A8A' }]}>
+            This action requires network access and will automatically resume once connection is re-established.
+          </Text>
+        </View>
+      )}
+
       {/* Failure & Retry Card */}
       {isFailed && (
         <View style={[styles.failureCard, { backgroundColor: theme.colors.danger + '15', borderColor: theme.colors.danger }]}>
@@ -169,6 +223,23 @@ export function WorkflowExecutionDetailsScreen({ route, navigation }: { route: a
           <TouchableOpacity style={[styles.retryBtn, { backgroundColor: theme.colors.primary }]} onPress={handleRetry}>
             <Ionicons name="refresh" size={18} color="#FFFFFF" />
             <Text style={styles.retryBtnText}>Retry Execution</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Dead-Letter Card */}
+      {isDeadLetter && (
+        <View style={[styles.failureCard, { backgroundColor: '#8B5CF615', borderColor: '#8B5CF6' }]}>
+          <View style={styles.row}>
+            <Ionicons name="file-tray-full" size={22} color="#8B5CF6" />
+            <Text style={[styles.failureTitle, { color: '#8B5CF6' }]}>Dead-Letter Queue</Text>
+          </View>
+          <Text style={[styles.failureError, { color: theme.colors.text }]}>
+            {execution.lastError || 'Execution exceeded maximum retry attempts or failed during a non-idempotent action.'}
+          </Text>
+          <TouchableOpacity style={[styles.retryBtn, { backgroundColor: '#8B5CF6' }]} onPress={handleRecover}>
+            <Ionicons name="play-skip-forward" size={18} color="#FFFFFF" />
+            <Text style={styles.retryBtnText}>Recover Execution</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -217,64 +288,259 @@ export function WorkflowExecutionDetailsScreen({ route, navigation }: { route: a
                   <Text style={[styles.stepErrorText, { color: theme.colors.danger }]}>{step.error}</Text>
                 </View>
               )}
-
-              {step.result && (
-                <View style={[styles.stepResultBox, { backgroundColor: theme.colors.background }]}>
-                  <Text style={[styles.stepResultText, { color: theme.colors.text + '90' }]}>
-                    {JSON.stringify(step.result, null, 2)}
-                  </Text>
-                </View>
-              )}
             </View>
           );
         })
       )}
+
       <View style={{ height: 40 }} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  emptyText: { fontSize: 16, marginTop: 12, fontWeight: '600' },
-  backBtn: { marginTop: 16, padding: 8 },
-  headerCard: { padding: 16, borderRadius: 12, borderWidth: 1, marginBottom: 16 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center' },
-  title: { fontSize: 18, fontWeight: '700', flex: 1 },
-  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  badgeText: { fontSize: 12, fontWeight: '700' },
-  metaGrid: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 },
-  metaItem: { flex: 1 },
-  metaLabel: { fontSize: 11, fontWeight: '500' },
-  metaVal: { fontSize: 13, fontWeight: '600', marginTop: 2 },
-  confirmationCard: { padding: 16, borderRadius: 12, borderWidth: 1, marginBottom: 16 },
-  confirmationTitle: { fontSize: 15, fontWeight: '700', color: '#B45309', marginLeft: 8 },
-  confirmationDesc: { fontSize: 13, color: '#92400E', marginTop: 8, lineHeight: 18 },
-  confirmActionRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 14, gap: 10 },
-  btn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
-  rejectBtn: { backgroundColor: '#FEE2E2', borderWidth: 1, borderColor: '#FCA5A5' },
-  rejectBtnText: { color: '#EF4444', fontWeight: '600', marginLeft: 6, fontSize: 13 },
-  approveBtn: { backgroundColor: '#10B981' },
-  approveBtnText: { color: '#FFFFFF', fontWeight: '600', marginLeft: 6, fontSize: 13 },
-  failureCard: { padding: 16, borderRadius: 12, borderWidth: 1, marginBottom: 16 },
-  failureTitle: { fontSize: 15, fontWeight: '700', marginLeft: 8 },
-  failureError: { fontSize: 13, marginTop: 8, lineHeight: 18 },
-  retryBtn: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8, marginTop: 12 },
-  retryBtnText: { color: '#FFFFFF', fontWeight: '600', marginLeft: 6, fontSize: 13 },
-  sectionHeader: { marginBottom: 10, marginTop: 6 },
-  sectionTitle: { fontSize: 15, fontWeight: '700' },
-  emptySteps: { padding: 16, borderRadius: 10, borderWidth: 1, alignItems: 'center' },
-  stepCard: { padding: 14, borderRadius: 10, borderWidth: 1, marginBottom: 10 },
-  stepCircle: { width: 28, height: 28, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
-  stepNum: { fontSize: 12, fontWeight: '700' },
-  stepName: { fontSize: 13, fontWeight: '600' },
-  stepTime: { fontSize: 11, marginTop: 1 },
-  stepBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  stepBadgeText: { fontSize: 11, fontWeight: '600' },
-  stepErrorBox: { marginTop: 8, padding: 8, borderRadius: 6 },
-  stepErrorText: { fontSize: 12 },
-  stepResultBox: { marginTop: 8, padding: 8, borderRadius: 6 },
-  stepResultText: { fontSize: 11, fontFamily: 'monospace' }
+  container: {
+    flex: 1,
+    padding: 16
+  },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20
+  },
+  emptyText: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginTop: 12
+  },
+  backBtn: {
+    marginTop: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 8
+  },
+  headerCard: {
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 16
+  },
+  rowBetween: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between'
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  backBtnRow: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  backText: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginLeft: 4
+  },
+  refreshBtn: {
+    padding: 4
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginTop: 12
+  },
+  subtitle: {
+    fontSize: 12,
+    marginTop: 2
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 12,
+    gap: 8
+  },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 16
+  },
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    marginRight: 6
+  },
+  statusBadgeText: {
+    fontSize: 12,
+    fontWeight: 'bold'
+  },
+  typeBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6
+  },
+  typeBadgeText: {
+    fontSize: 12,
+    fontWeight: '600'
+  },
+  metaGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 16,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#00000015'
+  },
+  metaItem: {
+    alignItems: 'center'
+  },
+  metaLabel: {
+    fontSize: 11,
+    textTransform: 'uppercase',
+    fontWeight: '600'
+  },
+  metaVal: {
+    fontSize: 13,
+    fontWeight: 'bold',
+    marginTop: 2
+  },
+  confirmationCard: {
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 16
+  },
+  confirmationTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#92400E',
+    marginLeft: 8
+  },
+  confirmationDesc: {
+    fontSize: 13,
+    color: '#78350F',
+    marginTop: 6,
+    lineHeight: 18
+  },
+  confirmActionRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 12,
+    marginTop: 14
+  },
+  btn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 8
+  },
+  rejectBtn: {
+    backgroundColor: '#FEE2E2',
+    borderWidth: 1,
+    borderColor: '#FCA5A5'
+  },
+  rejectBtnText: {
+    color: '#EF4444',
+    fontWeight: '600',
+    fontSize: 13,
+    marginLeft: 4
+  },
+  approveBtn: {
+    backgroundColor: '#10B981'
+  },
+  approveBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+    fontSize: 13,
+    marginLeft: 4
+  },
+  failureCard: {
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 16
+  },
+  failureTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginLeft: 6
+  },
+  failureError: {
+    fontSize: 13,
+    marginTop: 6,
+    lineHeight: 18
+  },
+  retryBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    borderRadius: 8,
+    marginTop: 12
+  },
+  retryBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+    fontSize: 14,
+    marginLeft: 6
+  },
+  sectionHeader: {
+    marginBottom: 10
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: 'bold'
+  },
+  emptySteps: {
+    padding: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center'
+  },
+  stepCard: {
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    marginBottom: 10
+  },
+  stepCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  stepNum: {
+    fontWeight: 'bold',
+    fontSize: 12
+  },
+  stepName: {
+    fontSize: 14,
+    fontWeight: '600'
+  },
+  stepTime: {
+    fontSize: 11
+  },
+  stepBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 4
+  },
+  stepBadgeText: {
+    fontSize: 11,
+    fontWeight: 'bold'
+  },
+  stepErrorBox: {
+    marginTop: 8,
+    padding: 8,
+    borderRadius: 6
+  },
+  stepErrorText: {
+    fontSize: 12
+  }
 });

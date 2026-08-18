@@ -17,13 +17,14 @@ interface RecentlyViewedState {
 }
 
 const MAX_RECENT_ITEMS = 20;
+const EMPTY_ITEMS: RecentlyViewedItem[] = [];
 
 export const useRecentlyViewedStore = create<RecentlyViewedState>((set, get) => ({
   historyByWorkspace: {},
 
   recordView: ({ entityType, entityId, title, subtitle, workspaceId }) => {
     const ws = workspaceId || 'default';
-    const current = get().historyByWorkspace[ws] || [];
+    const current = get().historyByWorkspace[ws] || EMPTY_ITEMS;
 
     // Deduplicate existing entry for this entity
     const filtered = current.filter(
@@ -51,7 +52,7 @@ export const useRecentlyViewedStore = create<RecentlyViewedState>((set, get) => 
 
   getRecentForWorkspace: (workspaceId: string) => {
     const ws = workspaceId || 'default';
-    return get().historyByWorkspace[ws] || [];
+    return get().historyByWorkspace[ws] || EMPTY_ITEMS;
   },
 
   clearWorkspaceHistory: (workspaceId: string) => {
@@ -59,7 +60,7 @@ export const useRecentlyViewedStore = create<RecentlyViewedState>((set, get) => 
     set((state) => ({
       historyByWorkspace: {
         ...state.historyByWorkspace,
-        [ws]: [],
+        [ws]: EMPTY_ITEMS,
       },
     }));
   },

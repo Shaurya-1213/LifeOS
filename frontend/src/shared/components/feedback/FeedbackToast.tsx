@@ -1,14 +1,12 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Animated } from 'react-native';
-import { create } from 'zustand';
+import React, { useEffect, useRef } from 'react';
+import { Text, StyleSheet, Animated, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { HapticService } from '../../../core/feedback/HapticService';
-import { AudioFeedbackService } from '../../../core/feedback/AudioFeedbackService';
+import { create } from 'zustand';
 
 export type ToastType = 'success' | 'warning' | 'error' | 'info';
 
 interface ToastState {
-  visible: boolean;
+  isVisible: boolean;
   message: string;
   type: ToastType;
   showToast: (message: string, type?: ToastType) => void;
@@ -16,59 +14,41 @@ interface ToastState {
 }
 
 export const useToastStore = create<ToastState>((set) => ({
-  visible: false,
+  isVisible: false,
   message: '',
   type: 'info',
-  showToast: (message, type = 'info') => {
-    set({ visible: true, message, type });
-
-    switch (type) {
-      case 'success':
-        HapticService.success();
-        AudioFeedbackService.success();
-        break;
-      case 'warning':
-        HapticService.warning();
-        AudioFeedbackService.warning();
-        break;
-      case 'error':
-        HapticService.error();
-        AudioFeedbackService.error();
-        break;
-      case 'info':
-      default:
-        HapticService.selection();
-        break;
-    }
-  },
-  hideToast: () => set({ visible: false, message: '' }),
+  showToast: (message: string, type: ToastType = 'info') =>
+    set({ isVisible: true, message, type }),
+  hideToast: () => set({ isVisible: false, message: '' }),
 }));
 
 export function FeedbackToast() {
-  const { visible, message, type, hideToast } = useToastStore();
-  const opacity = React.useRef(new Animated.Value(0)).current;
+  const { isVisible, message, type, hideToast } = useToastStore();
+  const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (visible) {
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 200,
-        useNativeDriver: true,
-      }).start();
-
-      const timer = setTimeout(() => {
+    if (isVisible) {
+      Animated.sequence([
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+        Animated.delay(2600),
         Animated.timing(opacity, {
           toValue: 0,
           duration: 200,
           useNativeDriver: true,
-        }).start(() => hideToast());
-      }, 3500);
-
-      return () => clearTimeout(timer);
+        }),
+      ]).start(() => {
+        hideToast();
+      });
     }
-  }, [visible]);
+  }, [isVisible, opacity, hideToast]);
 
-  if (!visible) return null;
+  if (!isVisible) {
+    return null;
+  }
 
   const getStyle = () => {
     switch (type) {
@@ -87,7 +67,28 @@ export function FeedbackToast() {
   const { bg, icon } = getStyle();
 
   return (
-    <Animated.View style={[styles.container, { opacity, backgroundColor: bg }]}>
+    <Animated.View
+      style={[
+        styles.container,
+        {
+          opacity,
+          backgroundColor: bg,
+          pointerEvents: 'none' as any,
+          ...Platform.select({
+            web: {
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)',
+            } as any,
+            default: {
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.2,
+              shadowRadius: 8,
+              elevation: 8,
+            },
+          }),
+        },
+      ]}
+    >
       <Ionicons name={icon} size={20} color="#FFFFFF" />
       <Text style={styles.text}>{message}</Text>
     </Animated.View>
@@ -106,11 +107,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 8,
     gap: 10,
   },
   text: {

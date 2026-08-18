@@ -26,6 +26,8 @@ import { ActivitySummaryWidget } from '../components/ActivitySummaryWidget';
 import { RecentlyViewedWidget } from '../components/RecentlyViewedWidget';
 import { FavoritesWidget } from '../components/FavoritesWidget';
 import { DailyBriefWidget } from '../components/DailyBriefWidget';
+import { AttentionCenterWidget } from '../components/AttentionCenterWidget';
+import { SystemHealthWidget } from '../components/SystemHealthWidget';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { HomeStackParamList } from '@/shared/types/navigation';
@@ -143,6 +145,8 @@ export function LifeOSCommandCenterScreen() {
         </View>
 
         <View style={styles.content}>
+          <AttentionCenterWidget />
+          <SystemHealthWidget />
           <DailyBriefWidget />
           <ActivitySummaryWidget />
           <RecentlyViewedWidget />

@@ -4,6 +4,8 @@ import { WorkflowExecutionModel } from '../models/WorkflowExecution';
 import { WorkflowTemplateModel } from '../models/WorkflowTemplate';
 import { AutomationEngine } from '../../../shared/services/workflows/AutomationEngine';
 import { ConfirmationGateService } from '../../../shared/services/workflows/ConfirmationGateService';
+import { AutomationDeadLetterService } from '../../../shared/services/workflows/AutomationDeadLetterService';
+import { AutomationControlService } from '../../../shared/services/workflows/AutomationControlService';
 
 export const getWorkflows = async (req: Request, res: Response) => {
   try {
@@ -57,8 +59,15 @@ export const createWorkflow = async (req: Request, res: Response) => {
     }
 
     const workspaceId = (req.headers['x-workspace-id'] as string) || 'default';
+    const actions = (req.body.actions || []).map((action: any, idx: number) => ({
+      ...action,
+      id: action.id || `step_${idx}_${Date.now()}`,
+      stepIndex: typeof action.stepIndex === 'number' ? action.stepIndex : idx
+    }));
+
     const workflow = await WorkflowModel.create({
       ...req.body,
+      actions,
       userId,
       workspaceId: req.body.workspaceId || workspaceId,
       createdBy: userId,
@@ -149,6 +158,7 @@ export const executeWorkflow = async (req: Request, res: Response) => {
         workspaceId,
         triggerType: 'MANUAL',
         initialVariables: req.body.variables,
+        idempotencyKey: req.body.idempotencyKey || req.body.variables?.idempotencyKey,
         isOffline
       }
     );
@@ -219,6 +229,129 @@ export const getExecution = async (req: Request, res: Response) => {
     res.status(200).json({ success: true, data: execution });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const getExecutionMetrics = async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const workspaceId = (req.headers['x-workspace-id'] as string) || 'default';
+    const filter: any = { userId };
+    if (workspaceId !== 'default') {
+      filter.$or = [{ workspaceId }, { workspaceId: 'default' }];
+    }
+
+    const executions = await WorkflowExecutionModel.find(filter).lean();
+    
+    const metrics = {
+      total: executions.length,
+      successful: executions.filter(e => e.status === 'COMPLETED').length,
+      failed: executions.filter(e => e.status === 'FAILED').length,
+      waitingConfirmation: executions.filter(e => e.status === 'WAITING_CONFIRMATION').length,
+      waitingNetwork: executions.filter(e => e.status === 'WAITING_FOR_NETWORK').length,
+      deadLetter: executions.filter(e => e.status === 'DEAD_LETTER').length,
+      totalRetries: executions.reduce((acc, e) => acc + (e.metrics?.retries || 0), 0),
+      avgDurationMs: executions.length > 0
+        ? Math.round(executions.reduce((acc, e) => acc + (e.metrics?.executionTimeMs || 0), 0) / executions.length)
+        : 0
+    };
+
+    res.status(200).json({ success: true, data: metrics });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const getFailedExecutions = async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const workspaceId = (req.headers['x-workspace-id'] as string) || 'default';
+    const filter: any = { userId, status: 'FAILED' };
+    if (workspaceId !== 'default') {
+      filter.$or = [{ workspaceId }, { workspaceId: 'default' }];
+    }
+
+    const failed = await WorkflowExecutionModel.find(filter).sort({ completedAt: -1 }).limit(50).lean();
+    res.status(200).json({ success: true, data: failed });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const getWaitingExecutions = async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const workspaceId = (req.headers['x-workspace-id'] as string) || 'default';
+    const filter: any = { 
+      userId, 
+      status: { $in: ['WAITING_CONFIRMATION', 'WAITING_FOR_NETWORK'] } 
+    };
+    if (workspaceId !== 'default') {
+      filter.$or = [{ workspaceId }, { workspaceId: 'default' }];
+    }
+
+    const waiting = await WorkflowExecutionModel.find(filter).sort({ startedAt: -1 }).limit(50).lean();
+    res.status(200).json({ success: true, data: waiting });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const getDeadLetterExecutions = async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const workspaceId = (req.headers['x-workspace-id'] as string) || 'default';
+    const deadLetters = await AutomationDeadLetterService.getDeadLetters(userId, workspaceId);
+    res.status(200).json({ success: true, data: deadLetters });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const recoverExecution = async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const id = req.params.id as string;
+    const workspaceId = (req.headers['x-workspace-id'] as string) || 'default';
+    
+    // Recover dead-letter state
+    const execution = await AutomationDeadLetterService.recover(id, userId, workspaceId);
+    if (!execution) {
+      return res.status(404).json({ success: false, message: 'Execution not found or not in dead-letter state' });
+    }
+
+    // Resume execution from failed step
+    const engine = new AutomationEngine();
+    const resumed = await engine.resumeExecution(id, userId, workspaceId);
+
+    res.status(200).json({
+      success: true,
+      message: 'Execution recovered and resumed successfully',
+      data: resumed || execution
+    });
+  } catch (error: any) {
+    const statusCode = error.statusCode || (error.message?.includes('forbidden') ? 403 : 400);
+    res.status(statusCode).json({ success: false, message: error.message });
   }
 };
 
@@ -302,5 +435,30 @@ export const getTemplates = async (req: Request, res: Response) => {
     res.status(200).json({ success: true, data: templates });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const getOperationalStatus = async (req: Request, res: Response) => {
+  try {
+    const status = AutomationControlService.getInstance().getStatus();
+    res.status(200).json({ success: true, data: status });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const setOperationalStatus = async (req: Request, res: Response) => {
+  try {
+    const { globalState, workspaceId, workspaceState } = req.body;
+    if (globalState) {
+      AutomationControlService.getInstance().setGlobalState(globalState);
+    }
+    if (workspaceId && workspaceState) {
+      AutomationControlService.getInstance().setWorkspaceState(workspaceId, workspaceState);
+    }
+    const updated = AutomationControlService.getInstance().getStatus();
+    res.status(200).json({ success: true, data: updated });
+  } catch (error: any) {
+    res.status(400).json({ success: false, message: error.message });
   }
 };

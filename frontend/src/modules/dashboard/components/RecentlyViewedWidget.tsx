@@ -1,19 +1,26 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { useRecentlyViewedStore } from '@/core/history/RecentlyViewedStore';
+import { useRecentlyViewedStore, RecentlyViewedItem } from '@/core/history/RecentlyViewedStore';
 import { useActiveWorkspaceStore } from '@/core/workspace/ActiveWorkspaceStore';
 import { NavigationResolver } from '@/modules/search/navigation/NavigationResolver';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
+const EMPTY_ITEMS: RecentlyViewedItem[] = [];
+
 export function RecentlyViewedWidget() {
   const { theme } = useAppTheme();
   const navigation = useNavigation<any>();
   const activeWorkspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
-  const items = useRecentlyViewedStore((s) => s.getRecentForWorkspace(activeWorkspaceId));
+  const historyByWorkspace = useRecentlyViewedStore((s) => s.historyByWorkspace);
 
-  if (items.length === 0) {
+  const items = useMemo(() => {
+    const ws = activeWorkspaceId || 'default';
+    return historyByWorkspace[ws] || EMPTY_ITEMS;
+  }, [historyByWorkspace, activeWorkspaceId]);
+
+  if (!items || items.length === 0) {
     return null;
   }
 
@@ -59,49 +66,50 @@ export function RecentlyViewedWidget() {
 
 const styles = StyleSheet.create({
   container: {
-    marginVertical: 8,
+    marginVertical: 12,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingHorizontal: 16,
     marginBottom: 8,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 16,
+    fontWeight: '600',
   },
   viewAll: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   scrollContent: {
-    gap: 8,
+    paddingHorizontal: 16,
+    gap: 10,
   },
   card: {
     width: 140,
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
+    gap: 6,
   },
   badgeContainer: {
     alignSelf: 'flex-start',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
-    marginBottom: 6,
   },
   badgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '600',
     textTransform: 'uppercase',
   },
   itemTitle: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '500',
   },
   itemSubtitle: {
-    fontSize: 12,
-    marginTop: 2,
+    fontSize: 11,
   },
 });

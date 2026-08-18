@@ -3,9 +3,13 @@ import mongoose from 'mongoose';
 import { env, connectDB, connectCloudinary } from './config';
 import { logger } from './utils/logger';
 import { bootstrap } from './bootstrap';
+import { EnvironmentValidator } from './core/config/EnvironmentValidator';
 
 const startServer = async () => {
   try {
+    // Validate environment and fail fast if invalid
+    EnvironmentValidator.enforceStartup();
+
     await connectDB();
     connectCloudinary();
     

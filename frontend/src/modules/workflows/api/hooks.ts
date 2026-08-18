@@ -40,6 +40,24 @@ export function useWorkflowExecution(id: string) {
   });
 }
 
+export function useWorkflowExecutionMetrics() {
+  const workspaceId = useActiveWorkspaceStore((state) => state.activeWorkspaceId);
+
+  return useQuery({
+    queryKey: ['workflows', workspaceId, 'executions', 'metrics'],
+    queryFn: () => WorkflowEndpoints.getExecutionMetrics()
+  });
+}
+
+export function useDeadLetterExecutions() {
+  const workspaceId = useActiveWorkspaceStore((state) => state.activeWorkspaceId);
+
+  return useQuery({
+    queryKey: ['workflows', workspaceId, 'executions', 'dead-letter'],
+    queryFn: () => WorkflowEndpoints.getDeadLetterExecutions()
+  });
+}
+
 export function useWorkflowTemplates() {
   const workspaceId = useActiveWorkspaceStore((state) => state.activeWorkspaceId);
 
@@ -77,8 +95,7 @@ export function useApproveExecution() {
 export function useRejectExecution() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
-      WorkflowEndpoints.rejectExecution(id, reason),
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) => WorkflowEndpoints.rejectExecution(id, reason),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['workflows'] })
   });
 }
@@ -87,6 +104,14 @@ export function useRetryExecution() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => WorkflowEndpoints.retryExecution(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['workflows'] })
+  });
+}
+
+export function useRecoverExecution() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => WorkflowEndpoints.recoverExecution(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['workflows'] })
   });
 }

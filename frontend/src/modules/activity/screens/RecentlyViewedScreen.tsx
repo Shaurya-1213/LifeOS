@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { useRecentlyViewedStore, RecentlyViewedItem } from '@/core/history/RecentlyViewedStore';
@@ -7,12 +7,19 @@ import { NavigationResolver } from '@/modules/search/navigation/NavigationResolv
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
+const EMPTY_ITEMS: RecentlyViewedItem[] = [];
+
 export function RecentlyViewedScreen() {
   const { theme } = useAppTheme();
   const navigation = useNavigation<any>();
   const activeWorkspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
-  const items = useRecentlyViewedStore((s) => s.getRecentForWorkspace(activeWorkspaceId));
+  const historyByWorkspace = useRecentlyViewedStore((s) => s.historyByWorkspace);
   const clearHistory = useRecentlyViewedStore((s) => s.clearWorkspaceHistory);
+
+  const items = useMemo(() => {
+    const ws = activeWorkspaceId || 'default';
+    return historyByWorkspace[ws] || EMPTY_ITEMS;
+  }, [historyByWorkspace, activeWorkspaceId]);
 
   const handlePress = (item: RecentlyViewedItem) => {
     NavigationResolver.navigate(navigation, {
@@ -42,29 +49,46 @@ export function RecentlyViewedScreen() {
       ) : (
         <FlatList
           data={items}
-          keyExtractor={(item) => `${item.entityType}-${item.entityId}`}
+          keyExtractor={(item) => `rv-screen-${item.entityType}-${item.entityId}-${item.viewedAt}`}
           contentContainerStyle={styles.listContent}
           renderItem={({ item }) => (
             <TouchableOpacity
-              style={[styles.itemCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
+              style={[
+                styles.itemCard,
+                { backgroundColor: theme.colors.card, borderColor: theme.colors.border },
+              ]}
               onPress={() => handlePress(item)}
               activeOpacity={0.7}
             >
-              <View style={[styles.iconContainer, { backgroundColor: theme.colors.primary + '20' }]}>
-                <Ionicons name="document-text-outline" size={20} color={theme.colors.primary} />
-              </View>
-              <View style={styles.itemInfo}>
-                <Text style={[styles.domainBadge, { color: theme.colors.primary }]}>{item.entityType}</Text>
-                <Text style={[styles.itemTitle, { color: theme.colors.text }]} numberOfLines={1}>
-                  {item.title}
-                </Text>
-                {item.subtitle ? (
-                  <Text style={[styles.itemSubtitle, { color: theme.colors.text + '70' }]} numberOfLines={1}>
-                    {item.subtitle}
+              <View style={styles.itemLeft}>
+                <View
+                  style={[
+                    styles.typeBadge,
+                    { backgroundColor: theme.colors.primary + '15' },
+                  ]}
+                >
+                  <Text style={[styles.typeText, { color: theme.colors.primary }]}>
+                    {item.entityType}
                   </Text>
-                ) : null}
+                </View>
+                <View style={styles.itemMeta}>
+                  <Text style={[styles.itemTitle, { color: theme.colors.text }]}>
+                    {item.title}
+                  </Text>
+                  {item.subtitle ? (
+                    <Text
+                      style={[styles.itemSubtitle, { color: theme.colors.text + '70' }]}
+                    >
+                      {item.subtitle}
+                    </Text>
+                  ) : null}
+                </View>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={theme.colors.text + '40'} />
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={theme.colors.text + '50'}
+              />
             </TouchableOpacity>
           )}
         />
@@ -81,63 +105,65 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
   },
   title: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 22,
+    fontWeight: '700',
   },
   clearText: {
     fontSize: 14,
     fontWeight: '600',
   },
-  listContent: {
-    paddingHorizontal: 16,
-    paddingBottom: 24,
-  },
-  itemCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    marginVertical: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  iconContainer: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  itemInfo: {
-    flex: 1,
-  },
-  domainBadge: {
-    fontSize: 11,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-  },
-  itemTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    marginTop: 1,
-  },
-  itemSubtitle: {
-    fontSize: 13,
-    marginTop: 2,
-  },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
+    padding: 32,
   },
   emptyText: {
     fontSize: 15,
-    fontWeight: '500',
     textAlign: 'center',
+  },
+  listContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+    gap: 8,
+  },
+  itemCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  itemLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  typeBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  typeText: {
+    fontSize: 11,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  itemMeta: {
+    flex: 1,
+  },
+  itemTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  itemSubtitle: {
+    fontSize: 12,
+    marginTop: 2,
   },
 });

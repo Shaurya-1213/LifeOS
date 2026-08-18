@@ -36,6 +36,14 @@ export class WorkflowSchedulerService {
     this.isRunning = true;
 
     try {
+      // Reconcile stale RUNNING executions (crash recovery / timeout)
+      try {
+        const { AutomationRecoveryService } = await import('./AutomationRecoveryService');
+        await AutomationRecoveryService.getInstance().reconcileStaleExecutions();
+      } catch (recErr) {
+        console.warn('AutomationRecoveryService reconciliation skipped:', recErr);
+      }
+
       const now = new Date();
       const currentDay = now.getDay(); // 0 = Sunday, 1 = Monday, ...
       const currentHours = now.getHours().toString().padStart(2, '0');

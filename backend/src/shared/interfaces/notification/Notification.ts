@@ -49,6 +49,7 @@ export interface Reminder {
   scheduledFor: Date;
   actions?: NotificationAction[];
   deepLink?: string;
+  workspaceId?: string;
 }
 
 export interface INotificationProvider {

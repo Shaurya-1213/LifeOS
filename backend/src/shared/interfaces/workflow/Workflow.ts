@@ -31,6 +31,7 @@ export type ExecutionStatus =
   | 'WAITING_FOR_NETWORK'
   | 'COMPLETED'
   | 'FAILED'
+  | 'DEAD_LETTER'
   | 'CANCELLED'
   | 'SKIPPED';
 

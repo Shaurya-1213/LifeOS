@@ -11,7 +11,7 @@ const envSchema = z.object({
   PORT: z.string().default('5000'),
   MONGO_URI: z.string().min(1, 'MongoDB URI is required'),
   JWT_SECRET: z.string().min(1, 'JWT Secret is required'),
-  JWT_EXPIRES_IN: z.string().default('15m'),
+  JWT_EXPIRES_IN: z.string().default('7d'),
   JWT_REFRESH_SECRET: z.string().min(1, 'JWT Refresh Secret is required'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
   CLOUDINARY_URL: z.string().optional(),

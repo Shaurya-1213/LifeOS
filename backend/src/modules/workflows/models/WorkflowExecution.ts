@@ -8,6 +8,10 @@ export interface IWorkflowExecution extends Document {
   workflowId: mongoose.Types.ObjectId;
   workflowName?: string;
   idempotencyKey?: string;
+  correlationId?: string;
+  causationId?: string;
+  source?: string;
+  depth?: number;
   status: ExecutionStatus;
   triggerType: string;
   triggerPayload: any;
@@ -15,6 +19,11 @@ export interface IWorkflowExecution extends Document {
   stepLogs: StepExecutionLog[];
   confirmationPayload?: ConfirmationPayload;
   variables: Record<string, any>;
+  attempt: number;
+  maxAttempts: number;
+  nextRetryAt?: Date;
+  lastHeartbeatAt: Date;
+  timeoutMs: number;
   metrics: {
     executionTimeMs: number;
     actionsExecuted: number;
@@ -38,9 +47,13 @@ const WorkflowExecutionSchema = new Schema<IWorkflowExecution>({
   workflowId: { type: Schema.Types.ObjectId, ref: 'Workflow', required: true, index: true },
   workflowName: { type: String },
   idempotencyKey: { type: String, unique: true, sparse: true, index: true },
+  correlationId: { type: String, index: true },
+  causationId: { type: String },
+  source: { type: String, default: 'USER' },
+  depth: { type: Number, default: 0 },
   status: { 
     type: String, 
-    enum: ['QUEUED', 'RUNNING', 'WAITING_CONFIRMATION', 'WAITING_FOR_NETWORK', 'COMPLETED', 'FAILED', 'CANCELLED', 'SKIPPED'], 
+    enum: ['QUEUED', 'RUNNING', 'WAITING_CONFIRMATION', 'WAITING_FOR_NETWORK', 'COMPLETED', 'FAILED', 'DEAD_LETTER', 'CANCELLED', 'SKIPPED'], 
     default: 'QUEUED',
     index: true 
   },
@@ -74,6 +87,11 @@ const WorkflowExecutionSchema = new Schema<IWorkflowExecution>({
     confirmedBy: { type: String }
   },
   variables: { type: Schema.Types.Mixed, default: {} },
+  attempt: { type: Number, default: 1 },
+  maxAttempts: { type: Number, default: 3 },
+  nextRetryAt: { type: Date },
+  lastHeartbeatAt: { type: Date, default: Date.now },
+  timeoutMs: { type: Number, default: 900000 }, // 15 minutes
   metrics: {
     executionTimeMs: { type: Number, default: 0 },
     actionsExecuted: { type: Number, default: 0 },
@@ -90,5 +108,6 @@ const WorkflowExecutionSchema = new Schema<IWorkflowExecution>({
 
 WorkflowExecutionSchema.index({ workspaceId: 1, userId: 1, startedAt: -1 });
 WorkflowExecutionSchema.index({ workspaceId: 1, status: 1 });
+WorkflowExecutionSchema.index({ status: 1, lastHeartbeatAt: 1 });
 
 export const WorkflowExecutionModel = mongoose.model<IWorkflowExecution>('WorkflowExecution', WorkflowExecutionSchema);

@@ -4,14 +4,21 @@ import { ActionResolver } from './ActionResolver';
 import { SafeConditionEvaluator } from './SafeConditionEvaluator';
 import { TemplateRenderer } from './TemplateRenderer';
 import { ConfirmationGateService } from './ConfirmationGateService';
+import { AutomationDeadLetterService } from './AutomationDeadLetterService';
 import { EventBus } from '../EventBus';
+import { AutomationControlService } from './AutomationControlService';
 import { WorkflowContext, IWorkflowActionConfig, ExecutionStatus } from '../../interfaces/workflow/Workflow';
+import { EventSource } from '../../interfaces/events/EventEnvelope';
 import { v4 as uuidv4 } from 'uuid';
 
 export interface ExecuteWorkflowOptions {
   triggerType?: string;
   triggerEventId?: string;
   idempotencyKey?: string;
+  correlationId?: string;
+  causationId?: string;
+  source?: EventSource;
+  depth?: number;
   workspaceId?: string;
   startStepIndex?: number;
   initialVariables?: Record<string, any>;
@@ -32,6 +39,32 @@ export class AutomationEngine {
     const workspaceId = options.workspaceId || 'default';
     const triggerType = options.triggerType || 'MANUAL';
     const idempotencyKey = options.idempotencyKey || (options.triggerEventId ? `${workflowId}:${options.triggerEventId}` : undefined);
+    const correlationId = options.correlationId || uuidv4();
+    const causationId = options.causationId;
+    const source = options.source || 'USER';
+    const depth = typeof options.depth === 'number' ? options.depth : 0;
+
+    // 0. Check Automation Operational State (ENABLED / PAUSED / DRAINING)
+    const controlCheck = AutomationControlService.getInstance().canAcceptNewExecution(workspaceId);
+    if (!controlCheck.allowed) {
+      const errorMsg = controlCheck.reason || 'Automation execution disallowed by operational status';
+      const executionId = `exec_${Date.now()}_${uuidv4().substring(0, 8)}`;
+      const rejectedExecution = await WorkflowExecutionModel.create({
+        executionId,
+        workflowId,
+        userId,
+        workspaceId,
+        status: 'FAILED',
+        triggerType,
+        correlationId,
+        causationId,
+        source,
+        depth,
+        lastError: errorMsg,
+        stepLogs: []
+      });
+      return rejectedExecution;
+    }
 
     // 1. Check Idempotency (prevent duplicate executions from retries/replays)
     if (idempotencyKey) {
@@ -42,7 +75,7 @@ export class AutomationEngine {
             workflowId,
             idempotencyKey,
             executionId: existing.executionId
-          });
+          }, { source: 'SYSTEM', correlationId });
           return existing;
         }
       }
@@ -61,7 +94,7 @@ export class AutomationEngine {
     const executionId = uuidv4();
     const startTime = performance.now();
 
-    // 3. Create Execution Record
+    // 3. Create Execution Record with heartbeats and correlation tracking
     const execution = await WorkflowExecutionModel.create({
       executionId,
       userId,
@@ -69,12 +102,20 @@ export class AutomationEngine {
       workflowId: workflow._id,
       workflowName: workflow.name,
       idempotencyKey,
+      correlationId,
+      causationId,
+      source,
+      depth,
       status: 'RUNNING' as ExecutionStatus,
       triggerType,
       triggerPayload,
       actionLogs: [],
       stepLogs: [],
       variables: { ...(options.initialVariables || {}), triggerPayload },
+      attempt: 1,
+      maxAttempts: workflow.executionPolicy?.maxRetries ? workflow.executionPolicy.maxRetries + 1 : 3,
+      lastHeartbeatAt: new Date(),
+      timeoutMs: workflow.executionPolicy?.timeoutMs || 900000, // 15 minutes default
       metrics: {
         executionTimeMs: 0,
         actionsExecuted: 0,
@@ -90,8 +131,9 @@ export class AutomationEngine {
       workflowId: workflow._id.toString(),
       executionId,
       workspaceId: workflow.workspaceId,
-      triggerType
-    });
+      triggerType,
+      correlationId
+    }, { source, correlationId, causationId, depth });
 
     return this.runActionChain(workflow, execution, startTime, options);
   }
@@ -111,6 +153,7 @@ export class AutomationEngine {
     if (!workflow) return null;
 
     execution.status = 'RUNNING';
+    execution.lastHeartbeatAt = new Date();
     await execution.save();
 
     const startTime = performance.now();
@@ -118,12 +161,15 @@ export class AutomationEngine {
 
     return this.runActionChain(workflow, execution, startTime, {
       startStepIndex: resumeStepIndex,
-      workspaceId: execution.workspaceId
+      workspaceId: execution.workspaceId,
+      correlationId: execution.correlationId,
+      causationId: execution.executionId,
+      source: 'USER'
     });
   }
 
   /**
-   * Sequentially runs action chain with condition evaluation, confirmation checks, and retries.
+   * Sequentially runs action chain with condition evaluation, confirmation checks, heartbeats, and retries.
    */
   private async runActionChain(
     workflow: any,
@@ -132,6 +178,7 @@ export class AutomationEngine {
     options: ExecuteWorkflowOptions
   ): Promise<IWorkflowExecution> {
     let hasFailure = false;
+    let finalFailureReason = '';
     const actions: IWorkflowActionConfig[] = workflow.actions || [];
     const startIndex = options.startStepIndex || 0;
 
@@ -149,6 +196,9 @@ export class AutomationEngine {
     for (let i = startIndex; i < actions.length; i++) {
       const actionConfig = actions[i];
       const stepStart = performance.now();
+
+      // Update Heartbeat
+      execution.lastHeartbeatAt = new Date();
 
       // A. Condition Evaluation
       const conditionContext = {
@@ -199,7 +249,7 @@ export class AutomationEngine {
         return execution;
       }
 
-      // D. Action Execution with Bounded Retries
+      // D. Action Execution with Bounded Exponential Backoff Retries
       const maxRetries = actionConfig.retryPolicy?.maxRetries ?? (workflow.executionPolicy?.maxRetries || 0);
       const backoffMs = actionConfig.retryPolicy?.backoffMs || 200;
       let attempt = 0;
@@ -211,8 +261,10 @@ export class AutomationEngine {
         try {
           if (attempt > 0) {
             execution.metrics.retries += 1;
-            // Short backoff for retry
-            await new Promise(res => setTimeout(res, backoffMs * Math.pow(2, attempt - 1)));
+            execution.lastHeartbeatAt = new Date();
+            // Exponential backoff
+            const delay = backoffMs * Math.pow(2, attempt - 1);
+            await new Promise(res => setTimeout(res, delay));
           }
 
           // Interpolate parameters with safe TemplateRenderer
@@ -256,6 +308,7 @@ export class AutomationEngine {
         EventBus.getInstance().publish('Workflow:StepExecuted', { executionId: execution.executionId, stepIndex: i });
       } else {
         hasFailure = true;
+        finalFailureReason = lastStepError;
         execution.metrics.actionsFailed += 1;
         execution.lastError = lastStepError;
         execution.failedStepIndex = i;
@@ -279,8 +332,18 @@ export class AutomationEngine {
       }
     }
 
-    // E. Finalize Execution
-    execution.status = hasFailure ? 'FAILED' : 'COMPLETED';
+    // E. Finalize Execution (Categorize FAILED vs DEAD_LETTER)
+    if (hasFailure) {
+      const isExhausted = (execution.attempt || 1) >= (execution.maxAttempts || 3);
+      if (isExhausted) {
+        await AutomationDeadLetterService.moveToDeadLetter(execution.executionId, finalFailureReason || 'Exhausted retry attempts');
+        return execution;
+      }
+      execution.status = 'FAILED';
+    } else {
+      execution.status = 'COMPLETED';
+    }
+
     execution.completedAt = new Date();
     execution.metrics.executionTimeMs = performance.now() - startTime;
     execution.variables = runtimeContext.variables;
@@ -290,7 +353,12 @@ export class AutomationEngine {
       workflowId: workflow._id.toString(),
       executionId: execution.executionId,
       workspaceId: execution.workspaceId,
-      status: execution.status
+      status: execution.status,
+      correlationId: execution.correlationId
+    }, {
+      source: execution.source as EventSource,
+      correlationId: execution.correlationId,
+      causationId: execution.executionId
     });
 
     return execution;
