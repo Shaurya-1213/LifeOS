@@ -8,6 +8,7 @@ const controller = new PersonalizationController();
 router.use(requireAuth);
 
 router.get('/profile', controller.getProfile.bind(controller));
+router.get('/context', controller.getContext.bind(controller));
 router.get('/preferences', controller.getPreferences.bind(controller));
 router.patch('/preferences', controller.updatePreferences.bind(controller));
 router.get('/affinities', controller.getAffinities.bind(controller));

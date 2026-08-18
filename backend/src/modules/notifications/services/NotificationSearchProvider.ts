@@ -5,10 +5,18 @@ export class NotificationSearchProvider implements ISearchProvider {
   async search(query: string, options?: any): Promise<SearchResult[]> {
     if (!query) return [];
     
-    const items = await NotificationModel.find({
+    const filter: any = {
       title: { $regex: query, $options: 'i' },
-      userId: 'user123'
-    }).limit(10);
+      isDeleted: false,
+    };
+    if (options?.userId) {
+      filter.userId = options.userId;
+    }
+    if (options?.workspaceId && options.workspaceId !== 'default') {
+      filter.workspaceId = options.workspaceId;
+    }
+
+    const items = await NotificationModel.find(filter).limit(options?.limit || 10);
 
     return items.map(item => ({
       id: item._id.toString(),
@@ -37,6 +45,6 @@ export class NotificationSearchProvider implements ISearchProvider {
   supports(entityType: string): boolean { return entityType === 'Notification'; }
   
   async health(): Promise<boolean> { return true; }
-  async entityCount(): Promise<number> { return await NotificationModel.countDocuments(); }
+  async entityCount(): Promise<number> { return await NotificationModel.countDocuments({ isDeleted: false }); }
   async lastIndexed(): Promise<Date> { return new Date(); }
 }

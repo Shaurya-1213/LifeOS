@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Switch } from 'react-native';
 import { EntityForm, EntityField } from '@/shared/components/entity';
 import { useIdea, useCreateIdea, useUpdateIdea } from '../api/hooks';
@@ -6,6 +6,8 @@ import { RootLayout } from '@/shared/components/RootLayout';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { IdeaStage, ProjectPriority } from '../types';
+import { useToastStore } from '@/shared/components/feedback/FeedbackToast';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 
 export function IdeaFormScreen() {
   const route = useRoute<any>();
@@ -13,6 +15,7 @@ export function IdeaFormScreen() {
   const isEditing = !!id;
   const navigation = useNavigation<any>();
   const { theme } = useAppTheme();
+  const showToast = useToastStore((s) => s.showToast);
 
   const { data: idea } = useIdea(id);
   const createMutation = useCreateIdea();
@@ -33,6 +36,23 @@ export function IdeaFormScreen() {
   const [estimatedTimeline, setEstimatedTimeline] = useState('');
   const [favorite, setFavorite] = useState(false);
   const [notes, setNotes] = useState('');
+  const [validationError, setValidationError] = useState('');
+
+  const initialValuesRef = useRef({
+    title: '',
+    description: '',
+    stage: IdeaStage.Concept,
+    notes: '',
+  });
+
+  const isDirty =
+    title.trim() !== initialValuesRef.current.title ||
+    description.trim() !== initialValuesRef.current.description ||
+    stage !== initialValuesRef.current.stage ||
+    notes.trim() !== initialValuesRef.current.notes;
+
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+  useUnsavedChanges({ isDirty: isDirty && !isSubmitting });
 
   useEffect(() => {
     if (idea) {
@@ -51,11 +71,28 @@ export function IdeaFormScreen() {
       setEstimatedTimeline(idea.estimatedTimeline || '');
       setFavorite(idea.favorite || false);
       setNotes(idea.notes || '');
+      initialValuesRef.current = {
+        title: idea.title || '',
+        description: idea.description || '',
+        stage: idea.stage || IdeaStage.Concept,
+        notes: idea.notes || '',
+      };
     }
   }, [idea]);
 
   const handleSubmit = async () => {
-    if (!title.trim() || !description.trim()) return;
+    if (!title.trim()) {
+      setValidationError('Idea title is required');
+      showToast('Idea title is required', 'warning');
+      return;
+    }
+    if (!description.trim()) {
+      setValidationError('Description is required');
+      showToast('Description is required', 'warning');
+      return;
+    }
+
+    setValidationError('');
 
     const payload: any = {
       title: title.trim(),
@@ -79,14 +116,20 @@ export function IdeaFormScreen() {
     try {
       if (isEditing) {
         await updateMutation.mutateAsync({ id, data: payload });
+        showToast('Idea updated successfully', 'success');
       } else {
         await createMutation.mutateAsync(payload);
+        showToast('Idea created successfully', 'success');
       }
       navigation.goBack();
-    } catch (e) {
-      // Handled by EntityForm
+    } catch (e: any) {
+      const msg = e?.response?.data?.message || e?.message || 'Failed to save idea';
+      setValidationError(msg);
+      showToast(msg, 'error');
     }
   };
+
+  const formError = validationError || (createMutation.error as any)?.message || (updateMutation.error as any)?.message;
 
   const StageOptions = Object.values(IdeaStage);
   const PriorityOptions = Object.values(ProjectPriority);
@@ -95,12 +138,24 @@ export function IdeaFormScreen() {
     <RootLayout scrollable={false}>
       <EntityForm
         onSubmit={handleSubmit}
-        isSubmitting={createMutation.isPending || updateMutation.isPending}
-        error={createMutation.error || updateMutation.error}
+        isSubmitting={isSubmitting}
+        error={formError}
         submitLabel={isEditing ? 'Save Changes' : 'Create Idea'}
       >
-        <EntityField label="Idea Title *" value={title} onChangeText={setTitle} placeholder="e.g. AI-Powered CRM for Freelancers" />
-        <EntityField label="Category / Industry" value={category} onChangeText={setCategory} placeholder="e.g. SaaS, Fintech" />
+        <EntityField
+          label="Idea Title *"
+          value={title}
+          onChangeText={setTitle}
+          placeholder="e.g. AI-Powered CRM for Freelancers"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Category / Industry"
+          value={category}
+          onChangeText={setCategory}
+          placeholder="e.g. SaaS, Fintech"
+          editable={!isSubmitting}
+        />
 
         <View style={styles.pickerSection}>
           <Text style={[styles.label, { color: theme.colors.text }]}>Stage</Text>
@@ -108,6 +163,7 @@ export function IdeaFormScreen() {
             {StageOptions.map(opt => (
               <TouchableOpacity
                 key={opt}
+                disabled={isSubmitting}
                 style={[
                   styles.chip,
                   { borderColor: theme.colors.border },
@@ -127,6 +183,7 @@ export function IdeaFormScreen() {
             {PriorityOptions.map(opt => (
               <TouchableOpacity
                 key={opt}
+                disabled={isSubmitting}
                 style={[
                   styles.chip,
                   { borderColor: theme.colors.border },
@@ -140,22 +197,88 @@ export function IdeaFormScreen() {
           </View>
         </View>
 
-        <EntityField label="Problem Statement" value={problemStatement} onChangeText={setProblemStatement} placeholder="What pain point does this solve?" multiline />
-        <EntityField label="Proposed Solution" value={solution} onChangeText={setSolution} placeholder="How does your idea solve it?" multiline />
-        <EntityField label="Description *" value={description} onChangeText={setDescription} placeholder="Detailed explanation..." multiline />
-        <EntityField label="Target Audience" value={targetAudience} onChangeText={setTargetAudience} placeholder="e.g. Freelance designers" />
-        <EntityField label="Market Size" value={marketSize} onChangeText={setMarketSize} placeholder="e.g. $2.5B global market" />
-        <EntityField label="Unique Selling Proposition (USP)" value={usp} onChangeText={setUsp} placeholder="Why will customers choose you?" />
-        <EntityField label="Estimated Revenue ($)" value={estimatedRevenue} onChangeText={setEstimatedRevenue} placeholder="100000" keyboardType="numeric" />
-        <EntityField label="Estimated Budget ($)" value={estimatedBudget} onChangeText={setEstimatedBudget} placeholder="15000" keyboardType="numeric" />
-        <EntityField label="Estimated Timeline" value={estimatedTimeline} onChangeText={setEstimatedTimeline} placeholder="3 months to MVP" />
+        <EntityField
+          label="Problem Statement"
+          value={problemStatement}
+          onChangeText={setProblemStatement}
+          placeholder="What pain point does this solve?"
+          multiline
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Proposed Solution"
+          value={solution}
+          onChangeText={setSolution}
+          placeholder="How does your idea solve it?"
+          multiline
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Description *"
+          value={description}
+          onChangeText={setDescription}
+          placeholder="Detailed explanation..."
+          multiline
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Target Audience"
+          value={targetAudience}
+          onChangeText={setTargetAudience}
+          placeholder="e.g. Freelance designers"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Market Size"
+          value={marketSize}
+          onChangeText={setMarketSize}
+          placeholder="e.g. $2.5B global market"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Unique Selling Proposition (USP)"
+          value={usp}
+          onChangeText={setUsp}
+          placeholder="Why will customers choose you?"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Estimated Revenue ($)"
+          value={estimatedRevenue}
+          onChangeText={setEstimatedRevenue}
+          placeholder="100000"
+          keyboardType="numeric"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Estimated Budget ($)"
+          value={estimatedBudget}
+          onChangeText={setEstimatedBudget}
+          placeholder="15000"
+          keyboardType="numeric"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Estimated Timeline"
+          value={estimatedTimeline}
+          onChangeText={setEstimatedTimeline}
+          placeholder="3 months to MVP"
+          editable={!isSubmitting}
+        />
 
         <View style={styles.switchRow}>
           <Text style={[styles.switchLabel, { color: theme.colors.text }]}>Mark as Favorite</Text>
-          <Switch value={favorite} onValueChange={setFavorite} />
+          <Switch value={favorite} onValueChange={setFavorite} disabled={isSubmitting} />
         </View>
 
-        <EntityField label="Notes" value={notes} onChangeText={setNotes} placeholder="Key findings, feedback..." multiline />
+        <EntityField
+          label="Notes"
+          value={notes}
+          onChangeText={setNotes}
+          placeholder="Key findings, feedback..."
+          multiline
+          editable={!isSubmitting}
+        />
       </EntityForm>
     </RootLayout>
   );

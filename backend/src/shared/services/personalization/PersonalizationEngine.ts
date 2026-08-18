@@ -32,13 +32,13 @@ export class PersonalizationEngine {
     this.affinityService.recalculateAffinities(workspaceId, payload.userId).catch(e => console.error(e));
   }
 
-  public async getProfile(workspaceId: string, userId?: string) {
-    const query = userId ? { workspaceId, userId } : { workspaceId, userId: { $exists: false } };
+  public async getProfile(workspaceId?: string, userId?: string) {
+    const query = userId ? { userId } : { workspaceId: workspaceId || 'default' };
     return PersonalizationProfileModel.findOne(query);
   }
 
-  public async resetPersonalization(workspaceId: string, userId?: string) {
-    const query = userId ? { workspaceId, userId } : { workspaceId, userId: { $exists: false } };
+  public async resetPersonalization(workspaceId?: string, userId?: string) {
+    const query = userId ? { userId } : { workspaceId: workspaceId || 'default' };
     
     await BehaviorSignalModel.deleteMany(query);
     

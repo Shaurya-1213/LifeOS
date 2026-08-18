@@ -22,6 +22,10 @@ import { QuickActionsWidget } from '../components/QuickActionsWidget';
 import { TravelSummaryWidget } from '../components/TravelSummaryWidget';
 import { VehicleAttentionWidget } from '../components/VehicleAttentionWidget';
 import { PersonalHealthWidget } from '../components/PersonalHealthWidget';
+import { ActivitySummaryWidget } from '../components/ActivitySummaryWidget';
+import { RecentlyViewedWidget } from '../components/RecentlyViewedWidget';
+import { FavoritesWidget } from '../components/FavoritesWidget';
+import { DailyBriefWidget } from '../components/DailyBriefWidget';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { HomeStackParamList } from '@/shared/types/navigation';
@@ -139,6 +143,10 @@ export function LifeOSCommandCenterScreen() {
         </View>
 
         <View style={styles.content}>
+          <DailyBriefWidget />
+          <ActivitySummaryWidget />
+          <RecentlyViewedWidget />
+          <FavoritesWidget />
           {widgetOrder.map(id => renderWidget(id))}
         </View>
       </ScrollView>

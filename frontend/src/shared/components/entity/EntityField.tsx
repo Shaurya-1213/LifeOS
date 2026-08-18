@@ -10,9 +10,19 @@ interface EntityFieldProps {
   multiline?: boolean;
   keyboardType?: 'default' | 'numeric' | 'email-address';
   readonly?: boolean;
+  editable?: boolean;
 }
 
-export function EntityField({ label, value, onChangeText, placeholder, multiline, keyboardType, readonly }: EntityFieldProps) {
+export function EntityField({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  multiline,
+  keyboardType,
+  readonly,
+  editable = true,
+}: EntityFieldProps) {
   const { theme } = useAppTheme();
 
   if (readonly) {
@@ -31,6 +41,7 @@ export function EntityField({ label, value, onChangeText, placeholder, multiline
         style={[
           styles.input, 
           { color: theme.colors.text, borderColor: theme.colors.border },
+          !editable && { opacity: 0.6, backgroundColor: theme.colors.border + '20' },
           multiline && { height: 100, textAlignVertical: 'top' }
         ]}
         value={value}
@@ -39,6 +50,7 @@ export function EntityField({ label, value, onChangeText, placeholder, multiline
         placeholderTextColor={theme.colors.text + '80'}
         multiline={multiline}
         keyboardType={keyboardType}
+        editable={editable}
       />
     </View>
   );

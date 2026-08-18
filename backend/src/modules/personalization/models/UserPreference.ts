@@ -2,7 +2,9 @@ import mongoose, { Schema } from 'mongoose';
 import { IBaseModel, applyBaseSchema } from '../../../shared/models/BaseModel';
 import { UserPreference } from '../../../shared/interfaces/personalization/index';
 
-export interface IUserPreference extends IBaseModel, UserPreference {}
+export interface IUserPreference extends IBaseModel, Omit<UserPreference, 'workspaceId'> {
+  workspaceId: any;
+}
 
 const UserPreferenceSchema = new Schema({
   userId: { type: Schema.Types.ObjectId, ref: 'User' },

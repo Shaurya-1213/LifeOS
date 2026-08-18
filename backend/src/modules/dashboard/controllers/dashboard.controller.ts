@@ -5,7 +5,11 @@ import { DashboardPersonalizationService } from '../../../shared/services/person
 export const getDashboard = async (req: Request, res: Response) => {
   try {
     const forceRefresh = req.query.forceRefresh === 'true';
-    const userId = (req as any).user?.id || 'mock_user_id_12345';
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
     const workspaceId =
       (req as any).securityContext?.workspaceId ||
       (req as any).user?.workspaceId ||

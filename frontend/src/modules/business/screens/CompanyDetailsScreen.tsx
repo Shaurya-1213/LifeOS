@@ -6,6 +6,8 @@ import { RootLayout } from '@/shared/components/RootLayout';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 
+import { useToastStore } from '@/shared/components/feedback/FeedbackToast';
+
 export function CompanyDetailsScreen() {
   const route = useRoute<any>();
   const id = route.params?.id;
@@ -13,6 +15,7 @@ export function CompanyDetailsScreen() {
   const { theme } = useAppTheme();
   const { data: company, isLoading, error, refetch } = useCompany(id);
   const deleteMutation = useDeleteCompany();
+  const showToast = useToastStore((s) => s.showToast);
 
   const handleDelete = () => {
     Alert.alert('Delete Company', 'Are you sure you want to delete this company?', [
@@ -23,9 +26,11 @@ export function CompanyDetailsScreen() {
         onPress: async () => {
           try {
             await deleteMutation.mutateAsync(id);
+            showToast('Company deleted successfully', 'success');
             navigation.goBack();
-          } catch (e) {
-            Alert.alert('Error', 'Failed to delete company');
+          } catch (e: any) {
+            const msg = e?.response?.data?.message || 'Failed to delete company';
+            showToast(msg, 'error');
           }
         },
       },

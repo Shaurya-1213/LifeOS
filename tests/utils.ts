@@ -19,16 +19,23 @@ export async function request(
   options: {
     method?: string;
     token?: string;
+    workspaceId?: string;
+    headers?: Record<string, string>;
     body?: any;
   } = {}
 ) {
   const url = `${API_BASE_URL}${endpoint}`;
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    ...(options.headers || {}),
   };
 
   if (options.token) {
     headers['Authorization'] = `Bearer ${options.token}`;
+  }
+
+  if (options.workspaceId) {
+    headers['x-workspace-id'] = options.workspaceId;
   }
 
   const response = await fetch(url, {

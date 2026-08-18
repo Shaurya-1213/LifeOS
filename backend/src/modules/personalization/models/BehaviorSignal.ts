@@ -2,7 +2,9 @@ import mongoose, { Schema } from 'mongoose';
 import { IBaseModel, applyBaseSchema } from '../../../shared/models/BaseModel';
 import { BehaviorSignal } from '../../../shared/interfaces/personalization/index';
 
-export interface IBehaviorSignal extends IBaseModel, BehaviorSignal {}
+export interface IBehaviorSignal extends IBaseModel, Omit<BehaviorSignal, 'workspaceId'> {
+  workspaceId: any;
+}
 
 const BehaviorSignalSchema = new Schema({
   userId: { type: Schema.Types.ObjectId, ref: 'User' },

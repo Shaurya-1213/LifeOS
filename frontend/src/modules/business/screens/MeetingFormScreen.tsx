@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Switch } from 'react-native';
 import { EntityForm, EntityField } from '@/shared/components/entity';
 import { useMeeting, useCreateMeeting, useUpdateMeeting } from '../api/hooks';
@@ -6,6 +6,8 @@ import { RootLayout } from '@/shared/components/RootLayout';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { MeetingType } from '../types';
+import { useToastStore } from '@/shared/components/feedback/FeedbackToast';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 
 export function MeetingFormScreen() {
   const route = useRoute<any>();
@@ -13,6 +15,7 @@ export function MeetingFormScreen() {
   const isEditing = !!id;
   const navigation = useNavigation<any>();
   const { theme } = useAppTheme();
+  const showToast = useToastStore((s) => s.showToast);
 
   const { data: meeting } = useMeeting(id);
   const createMutation = useCreateMeeting();
@@ -25,6 +28,23 @@ export function MeetingFormScreen() {
   const [agenda, setAgenda] = useState('');
   const [meetingNotes, setMeetingNotes] = useState('');
   const [favorite, setFavorite] = useState(false);
+  const [validationError, setValidationError] = useState('');
+
+  const initialValuesRef = useRef({
+    title: '',
+    meetingDate: '',
+    location: '',
+    agenda: '',
+  });
+
+  const isDirty =
+    title.trim() !== initialValuesRef.current.title ||
+    meetingDate.trim() !== initialValuesRef.current.meetingDate ||
+    location.trim() !== initialValuesRef.current.location ||
+    agenda.trim() !== initialValuesRef.current.agenda;
+
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+  useUnsavedChanges({ isDirty: isDirty && !isSubmitting });
 
   useEffect(() => {
     if (meeting) {
@@ -35,11 +55,23 @@ export function MeetingFormScreen() {
       setAgenda(meeting.agenda || '');
       setMeetingNotes(meeting.meetingNotes || '');
       setFavorite(meeting.favorite || false);
+      initialValuesRef.current = {
+        title: meeting.title || '',
+        meetingDate: meeting.meetingDate ? new Date(meeting.meetingDate).toISOString().split('T')[0] : '',
+        location: meeting.location || '',
+        agenda: meeting.agenda || '',
+      };
     }
   }, [meeting]);
 
   const handleSubmit = async () => {
-    if (!title.trim()) return;
+    if (!title.trim()) {
+      setValidationError('Meeting title is required');
+      showToast('Meeting title is required', 'warning');
+      return;
+    }
+
+    setValidationError('');
 
     const validDate = meetingDate.trim() || new Date().toISOString().split('T')[0];
 
@@ -57,14 +89,20 @@ export function MeetingFormScreen() {
     try {
       if (isEditing) {
         await updateMutation.mutateAsync({ id, data: payload });
+        showToast('Meeting updated successfully', 'success');
       } else {
         await createMutation.mutateAsync(payload);
+        showToast('Meeting scheduled successfully', 'success');
       }
       navigation.goBack();
-    } catch (e) {
-      // Handled by EntityForm
+    } catch (e: any) {
+      const msg = e?.response?.data?.message || e?.message || 'Failed to save meeting';
+      setValidationError(msg);
+      showToast(msg, 'error');
     }
   };
+
+  const formError = validationError || (createMutation.error as any)?.message || (updateMutation.error as any)?.message;
 
   const MeetingTypeOptions = Object.values(MeetingType);
 
@@ -72,12 +110,24 @@ export function MeetingFormScreen() {
     <RootLayout scrollable={false}>
       <EntityForm
         onSubmit={handleSubmit}
-        isSubmitting={createMutation.isPending || updateMutation.isPending}
-        error={createMutation.error || updateMutation.error}
+        isSubmitting={isSubmitting}
+        error={formError}
         submitLabel={isEditing ? 'Save Changes' : 'Schedule Meeting'}
       >
-        <EntityField label="Meeting Title *" value={title} onChangeText={setTitle} placeholder="e.g. Q1 Strategy Review" />
-        <EntityField label="Meeting Date (YYYY-MM-DD) *" value={meetingDate} onChangeText={setMeetingDate} placeholder="2025-02-15" />
+        <EntityField
+          label="Meeting Title *"
+          value={title}
+          onChangeText={setTitle}
+          placeholder="e.g. Q1 Strategy Review"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Meeting Date (YYYY-MM-DD)"
+          value={meetingDate}
+          onChangeText={setMeetingDate}
+          placeholder="2025-02-15"
+          editable={!isSubmitting}
+        />
 
         <View style={styles.pickerSection}>
           <Text style={[styles.label, { color: theme.colors.text }]}>Meeting Format</Text>
@@ -85,6 +135,7 @@ export function MeetingFormScreen() {
             {MeetingTypeOptions.map(opt => (
               <TouchableOpacity
                 key={opt}
+                disabled={isSubmitting}
                 style={[
                   styles.chip,
                   { borderColor: theme.colors.border },
@@ -98,15 +149,35 @@ export function MeetingFormScreen() {
           </View>
         </View>
 
-        <EntityField label="Location / Video Call Link" value={location} onChangeText={setLocation} placeholder="e.g. Google Meet link or Room 402" />
-        <EntityField label="Agenda" value={agenda} onChangeText={setAgenda} placeholder="Key discussion points..." multiline />
+        <EntityField
+          label="Location / Video Call Link"
+          value={location}
+          onChangeText={setLocation}
+          placeholder="e.g. Google Meet link or Room 402"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Agenda"
+          value={agenda}
+          onChangeText={setAgenda}
+          placeholder="Key discussion points..."
+          multiline
+          editable={!isSubmitting}
+        />
 
         <View style={styles.switchRow}>
           <Text style={[styles.switchLabel, { color: theme.colors.text }]}>Mark as Favorite</Text>
-          <Switch value={favorite} onValueChange={setFavorite} />
+          <Switch value={favorite} onValueChange={setFavorite} disabled={isSubmitting} />
         </View>
 
-        <EntityField label="Meeting Notes / Minutes" value={meetingNotes} onChangeText={setMeetingNotes} placeholder="Take notes during or after meeting..." multiline />
+        <EntityField
+          label="Meeting Notes / Minutes"
+          value={meetingNotes}
+          onChangeText={setMeetingNotes}
+          placeholder="Take notes during or after meeting..."
+          multiline
+          editable={!isSubmitting}
+        />
       </EntityForm>
     </RootLayout>
   );

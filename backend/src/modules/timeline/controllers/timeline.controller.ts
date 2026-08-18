@@ -4,9 +4,12 @@ import { TimelineCollectionModel } from '../models/TimelineCollection';
 
 export const getTimeline = async (req: Request, res: Response) => {
   try {
-    const userId = 'user123';
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
     
-    // Auto-sync cache before returning (in a real system, you might trigger this async)
+    // Auto-sync cache before returning
     await TimelineEngine.buildTimeline(userId);
     
     const result = await TimelineEngine.queryTimeline(userId, req.query);
@@ -18,7 +21,12 @@ export const getTimeline = async (req: Request, res: Response) => {
 
 export const getCollections = async (req: Request, res: Response) => {
   try {
-    const collections = await TimelineCollectionModel.find({ userId: 'user123' });
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const collections = await TimelineCollectionModel.find({ userId });
     res.status(200).json({ success: true, data: collections });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });

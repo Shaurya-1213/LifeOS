@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { 
   IMemory, IAlbum, IJournal, IAchievement, IQuote, IReflection, IMemoryDashboard
 } from '../types';

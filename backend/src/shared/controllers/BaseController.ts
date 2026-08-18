@@ -3,14 +3,51 @@ import { IBaseModel } from '../models/BaseModel';
 import { BaseService } from '../services/BaseService';
 import { sendResponse } from '../../utils/response';
 import { AuthRequest } from '../../core/auth/auth';
+import { ActivityService } from '../../modules/activity/services/ActivityService';
 
 export class BaseController<T extends IBaseModel> {
   constructor(protected readonly service: BaseService<T>) {}
 
+  private extractEntityTitle(data: any, fallbackId: string): string {
+    return data?.title || data?.name || data?.brand || data?.firstName || data?.subject || fallbackId;
+  }
+
+  private extractEntityType(doc: any): string {
+    return (doc?.constructor?.modelName) || doc?.entityType || 'Entity';
+  }
+
   create = async (req: AuthRequest, res: Response) => {
     try {
-      const data = { ...req.body, userId: req.user?.id, createdBy: req.user?.id, updatedBy: req.user?.id };
+      const userId = req.user?.id;
+      if (!userId) {
+        return sendResponse({ res, status: 401, success: false, message: 'Authentication required' });
+      }
+
+      const workspaceId = (req.headers['x-workspace-id'] as string) || (req as any).user?.workspaceId || 'default';
+      const data = {
+        ...req.body,
+        userId,
+        workspaceId,
+        createdBy: userId,
+        updatedBy: userId,
+      };
+
       const doc = await this.service.create(data);
+      const entityId = (doc as any)._id?.toString() || (doc as any).id;
+      const entityType = this.extractEntityType(doc);
+      const title = this.extractEntityTitle(doc, entityId);
+
+      // Automatic Activity Recording
+      ActivityService.getInstance().record({
+        userId,
+        workspaceId,
+        entityType,
+        entityId,
+        action: 'CREATE',
+        description: `Created ${entityType}: ${title}`,
+        metadata: { entityTitle: title },
+      }).catch(() => {});
+
       return sendResponse({ res, status: 201, message: 'Created successfully', data: doc });
     } catch (error: any) {
       return sendResponse({ res, status: 500, success: false, message: error.message });
@@ -19,7 +56,29 @@ export class BaseController<T extends IBaseModel> {
 
   getAll = async (req: Request, res: Response) => {
     try {
-      const docs = await this.service.getAll(req.query);
+      const userId = (req as any).user?.id;
+      const workspaceId = (req.headers['x-workspace-id'] as string) || 'default';
+
+      const filter: any = { ...req.query };
+
+      // User scoping: only retrieve entities owned/created by user or unassigned legacy entities
+      if (userId) {
+        filter.$or = [
+          { userId },
+          { createdBy: userId },
+          { userId: { $exists: false } },
+        ];
+      }
+
+      // Workspace scoping
+      if (workspaceId && workspaceId !== 'default') {
+        filter.workspaceId = workspaceId;
+      } else if (workspaceId === 'default') {
+        // In default personal workspace, return default workspace or legacy records without workspaceId
+        filter.workspaceId = { $in: ['default', null, undefined] };
+      }
+
+      const docs = await this.service.getAll(filter);
       return sendResponse({ res, message: 'Fetched successfully', data: docs });
     } catch (error: any) {
       return sendResponse({ res, status: 500, success: false, message: error.message });
@@ -30,6 +89,18 @@ export class BaseController<T extends IBaseModel> {
     try {
       const doc = await this.service.getById(req.params.id as string);
       if (!doc) return sendResponse({ res, status: 404, success: false, message: 'Not found' });
+
+      const workspaceId = (req.headers['x-workspace-id'] as string) || 'default';
+      // Verify workspace boundary
+      if (doc.workspaceId && doc.workspaceId !== 'default' && doc.workspaceId !== workspaceId) {
+        return sendResponse({
+          res,
+          status: 403,
+          success: false,
+          message: 'Access denied: Entity belongs to a different workspace',
+        });
+      }
+
       return sendResponse({ res, message: 'Fetched successfully', data: doc });
     } catch (error: any) {
       return sendResponse({ res, status: 500, success: false, message: error.message });
@@ -38,9 +109,43 @@ export class BaseController<T extends IBaseModel> {
 
   update = async (req: AuthRequest, res: Response) => {
     try {
-      const data = { ...req.body, updatedBy: req.user?.id };
+      const userId = req.user?.id;
+      if (!userId) {
+        return sendResponse({ res, status: 401, success: false, message: 'Authentication required' });
+      }
+
+      const existing = await this.service.getById(req.params.id as string);
+      if (!existing) return sendResponse({ res, status: 404, success: false, message: 'Not found' });
+
+      const workspaceId = (req.headers['x-workspace-id'] as string) || 'default';
+      // Enforce cross-workspace modification rejection
+      if (existing.workspaceId && existing.workspaceId !== 'default' && existing.workspaceId !== workspaceId) {
+        return sendResponse({
+          res,
+          status: 403,
+          success: false,
+          message: 'Forbidden: Cross-workspace modification is rejected',
+        });
+      }
+
+      const data = { ...req.body, updatedBy: userId };
       const doc = await this.service.update(req.params.id as string, data);
-      if (!doc) return sendResponse({ res, status: 404, success: false, message: 'Not found' });
+
+      const entityId = req.params.id as string;
+      const entityType = this.extractEntityType(doc || existing);
+      const title = this.extractEntityTitle(doc || data || existing, entityId);
+
+      // Automatic Activity Recording
+      ActivityService.getInstance().record({
+        userId,
+        workspaceId,
+        entityType,
+        entityId,
+        action: 'UPDATE',
+        description: `Updated ${entityType}: ${title}`,
+        metadata: { entityTitle: title },
+      }).catch(() => {});
+
       return sendResponse({ res, message: 'Updated successfully', data: doc });
     } catch (error: any) {
       return sendResponse({ res, status: 500, success: false, message: error.message });
@@ -49,8 +154,42 @@ export class BaseController<T extends IBaseModel> {
 
   delete = async (req: AuthRequest, res: Response) => {
     try {
-      const doc = await this.service.delete(req.params.id as string, req.user?.id);
-      if (!doc) return sendResponse({ res, status: 404, success: false, message: 'Not found' });
+      const userId = req.user?.id;
+      if (!userId) {
+        return sendResponse({ res, status: 401, success: false, message: 'Authentication required' });
+      }
+
+      const existing = await this.service.getById(req.params.id as string);
+      if (!existing) return sendResponse({ res, status: 404, success: false, message: 'Not found' });
+
+      const workspaceId = (req.headers['x-workspace-id'] as string) || 'default';
+      // Enforce cross-workspace deletion rejection
+      if (existing.workspaceId && existing.workspaceId !== 'default' && existing.workspaceId !== workspaceId) {
+        return sendResponse({
+          res,
+          status: 403,
+          success: false,
+          message: 'Forbidden: Cross-workspace deletion is rejected',
+        });
+      }
+
+      const doc = await this.service.delete(req.params.id as string, userId);
+
+      const entityId = req.params.id as string;
+      const entityType = this.extractEntityType(existing);
+      const title = this.extractEntityTitle(existing, entityId);
+
+      // Automatic Activity Recording
+      ActivityService.getInstance().record({
+        userId,
+        workspaceId,
+        entityType,
+        entityId,
+        action: 'DELETE',
+        description: `Deleted ${entityType}: ${title}`,
+        metadata: { entityTitle: title },
+      }).catch(() => {});
+
       return sendResponse({ res, message: 'Deleted successfully', data: doc });
     } catch (error: any) {
       return sendResponse({ res, status: 500, success: false, message: error.message });

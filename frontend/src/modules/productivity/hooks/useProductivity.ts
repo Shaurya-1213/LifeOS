@@ -1,19 +1,30 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { productivityApi } from '../api/productivity.api';
 import { IRoutine, ITask, IEvent, IBirthday } from '../types/productivity';
+import { useActiveWorkspaceStore } from '@/core/workspace/ActiveWorkspaceStore';
+
+export const productivityKeys = {
+  all: (workspaceId: string = 'default') => ['productivity', workspaceId] as const,
+  analytics: (workspaceId: string = 'default') => [...productivityKeys.all(workspaceId), 'analytics'] as const,
+  routines: (workspaceId: string = 'default') => [...productivityKeys.all(workspaceId), 'routines'] as const,
+  tasks: (workspaceId: string = 'default') => [...productivityKeys.all(workspaceId), 'tasks'] as const,
+  events: (workspaceId: string = 'default') => [...productivityKeys.all(workspaceId), 'events'] as const,
+  birthdays: (workspaceId: string = 'default') => [...productivityKeys.all(workspaceId), 'birthdays'] as const,
+};
 
 export const useProductivity = () => {
   const queryClient = useQueryClient();
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
 
   // Analytics
   const useAnalytics = () => useQuery({
-    queryKey: ['productivity', 'analytics'],
+    queryKey: productivityKeys.analytics(workspaceId),
     queryFn: productivityApi.getAnalytics
   });
 
   // Routines
   const useRoutines = () => useQuery({
-    queryKey: ['productivity', 'routines'],
+    queryKey: productivityKeys.routines(workspaceId),
     queryFn: productivityApi.getRoutines
   });
 
@@ -21,22 +32,22 @@ export const useProductivity = () => {
     mutationFn: ({ id, data }: { id: string; data: Partial<IRoutine> }) => 
       productivityApi.updateRoutine(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['productivity', 'routines'] });
-      queryClient.invalidateQueries({ queryKey: ['productivity', 'analytics'] });
+      queryClient.invalidateQueries({ queryKey: productivityKeys.routines(workspaceId) });
+      queryClient.invalidateQueries({ queryKey: productivityKeys.analytics(workspaceId) });
     }
   });
 
   // Tasks
   const useTasks = () => useQuery({
-    queryKey: ['productivity', 'tasks'],
+    queryKey: productivityKeys.tasks(workspaceId),
     queryFn: productivityApi.getTasks
   });
 
   const createTaskMutation = useMutation({
     mutationFn: productivityApi.createTask,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['productivity', 'tasks'] });
-      queryClient.invalidateQueries({ queryKey: ['productivity', 'analytics'] });
+      queryClient.invalidateQueries({ queryKey: productivityKeys.tasks(workspaceId) });
+      queryClient.invalidateQueries({ queryKey: productivityKeys.analytics(workspaceId) });
     }
   });
 
@@ -44,20 +55,20 @@ export const useProductivity = () => {
     mutationFn: ({ id, data }: { id: string; data: Partial<ITask> }) => 
       productivityApi.updateTask(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['productivity', 'tasks'] });
-      queryClient.invalidateQueries({ queryKey: ['productivity', 'analytics'] });
+      queryClient.invalidateQueries({ queryKey: productivityKeys.tasks(workspaceId) });
+      queryClient.invalidateQueries({ queryKey: productivityKeys.analytics(workspaceId) });
     }
   });
 
   // Events
   const useEvents = () => useQuery({
-    queryKey: ['productivity', 'events'],
+    queryKey: productivityKeys.events(workspaceId),
     queryFn: productivityApi.getEvents
   });
 
   // Birthdays
   const useBirthdays = () => useQuery({
-    queryKey: ['productivity', 'birthdays'],
+    queryKey: productivityKeys.birthdays(workspaceId),
     queryFn: productivityApi.getBirthdays
   });
 

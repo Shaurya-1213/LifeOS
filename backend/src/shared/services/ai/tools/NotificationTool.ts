@@ -9,7 +9,18 @@ export class NotificationTool implements IAITool {
 
   async execute(args: any, context?: any): Promise<ToolResult> {
     const start = performance.now();
-    const userId = context?.userId || 'mock_user_id_12345';
+    const userId = context?.userId || args?.userId;
+
+    if (!userId) {
+      return {
+        toolName: this.name,
+        status: 'error',
+        executionTime: performance.now() - start,
+        confidence: 0,
+        data: null,
+        errors: ['Authentication context required for NotificationTool'],
+      };
+    }
 
     const summary = await NotificationQueryService.getUnreadSummary(userId);
 

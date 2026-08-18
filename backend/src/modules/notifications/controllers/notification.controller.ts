@@ -5,7 +5,11 @@ import { EventBus } from '../../../shared/services/EventBus';
 
 export const getNotifications = async (req: Request, res: Response) => {
   try {
-    const userId = (req as any).user?.id || 'mock_user_id_12345';
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
     const workspaceId = (req.headers['x-workspace-id'] as string) || 'default';
     const { status, unreadOnly, provider } = req.query;
 
@@ -35,7 +39,11 @@ export const getNotifications = async (req: Request, res: Response) => {
 
 export const markAsRead = async (req: Request, res: Response) => {
   try {
-    const userId = (req as any).user?.id || 'mock_user_id_12345';
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
     const notification = await NotificationModel.findOneAndUpdate(
       { _id: req.params.id, userId },
       { status: ReminderStatus.Read, readAt: new Date() },
@@ -52,7 +60,11 @@ export const markAsRead = async (req: Request, res: Response) => {
 
 export const markAllAsRead = async (req: Request, res: Response) => {
   try {
-    const userId = (req as any).user?.id || 'mock_user_id_12345';
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
     const result = await NotificationModel.updateMany(
       { userId, status: ReminderStatus.Pending },
       { status: ReminderStatus.Read, readAt: new Date() }
@@ -66,7 +78,11 @@ export const markAllAsRead = async (req: Request, res: Response) => {
 
 export const dismiss = async (req: Request, res: Response) => {
   try {
-    const userId = (req as any).user?.id || 'mock_user_id_12345';
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
     const notification = await NotificationModel.findOneAndUpdate(
       { _id: req.params.id, userId },
       { status: ReminderStatus.Dismissed, dismissedAt: new Date() },
@@ -81,7 +97,11 @@ export const dismiss = async (req: Request, res: Response) => {
 
 export const complete = async (req: Request, res: Response) => {
   try {
-    const userId = (req as any).user?.id || 'mock_user_id_12345';
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
     const notification = await NotificationModel.findOneAndUpdate(
       { _id: req.params.id, userId },
       { status: ReminderStatus.Completed, completedAt: new Date() },
@@ -96,7 +116,11 @@ export const complete = async (req: Request, res: Response) => {
 
 export const deleteNotification = async (req: Request, res: Response) => {
   try {
-    const userId = (req as any).user?.id || 'mock_user_id_12345';
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
     await NotificationModel.deleteOne({ _id: req.params.id, userId });
     res.status(200).json({ success: true, message: 'Notification deleted' });
   } catch (error: any) {

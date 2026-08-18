@@ -3,8 +3,8 @@ import { NotificationModel } from '../../notifications/models/Notification';
 import { ReminderStatus } from '../../../shared/interfaces/notification/Notification';
 
 export class NotificationDashboardProvider implements IDashboardWidgetProvider {
-  async getWidget(): Promise<DashboardWidget | null> {
-    const userId = 'user123'; // Normally from context
+  async getWidget(userId?: string): Promise<DashboardWidget | null> {
+    if (!userId) return null;
     
     // Fetch critical unread notifications
     const unreadCritical = await NotificationModel.find({
@@ -13,7 +13,7 @@ export class NotificationDashboardProvider implements IDashboardWidgetProvider {
       priority: { $gte: 80 }
     }).sort({ scheduledFor: 1 }).limit(3);
 
-    if (unreadCritical.length === 0) return null; // Don't show widget if no critical alerts
+    if (unreadCritical.length === 0) return null;
 
     return {
       id: 'notifications-critical-widget',

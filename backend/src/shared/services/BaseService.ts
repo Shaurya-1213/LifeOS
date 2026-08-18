@@ -24,4 +24,16 @@ export class BaseService<T extends IBaseModel> {
   async delete(id: string, deletedBy?: string): Promise<T | null> {
     return this.repository.softDelete(id, deletedBy);
   }
+
+  async archive(id: string, userId?: string): Promise<T | null> {
+    return this.repository.archive(id, userId);
+  }
+
+  async restore(id: string, userId?: string): Promise<T | null> {
+    return this.repository.restore(id, userId);
+  }
+
+  async hardDelete(id: string): Promise<T | null> {
+    return this.repository.hardDelete(id);
+  }
 }

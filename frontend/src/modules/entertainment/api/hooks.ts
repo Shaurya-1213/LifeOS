@@ -1,58 +1,93 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { entertainmentApi } from './entertainment.endpoints';
 import { IMediaItem } from '../types';
+import { useActiveWorkspaceStore } from '@/core/workspace/ActiveWorkspaceStore';
+import { useOfflineMutation } from '@/modules/sync/hooks/useOfflineMutation';
 
 export const entertainmentKeys = {
-  all: ['entertainment'] as const,
-  dashboard: () => [...entertainmentKeys.all, 'dashboard'] as const,
-  analytics: () => [...entertainmentKeys.all, 'analytics'] as const,
-  media: () => [...entertainmentKeys.all, 'media'] as const,
-  mediaItem: (id: string) => [...entertainmentKeys.all, 'media', id] as const,
-  genres: () => [...entertainmentKeys.all, 'genres'] as const,
-  platforms: () => [...entertainmentKeys.all, 'platforms'] as const,
+  all: (workspaceId: string = 'default') => ['entertainment', workspaceId] as const,
+  dashboard: (workspaceId: string = 'default') => [...entertainmentKeys.all(workspaceId), 'dashboard'] as const,
+  analytics: (workspaceId: string = 'default') => [...entertainmentKeys.all(workspaceId), 'analytics'] as const,
+  media: (workspaceId: string = 'default') => [...entertainmentKeys.all(workspaceId), 'media'] as const,
+  mediaItem: (workspaceId: string = 'default', id: string = '') => [...entertainmentKeys.media(workspaceId), id] as const,
+  genres: (workspaceId: string = 'default') => [...entertainmentKeys.all(workspaceId), 'genres'] as const,
+  platforms: (workspaceId: string = 'default') => [...entertainmentKeys.all(workspaceId), 'platforms'] as const,
 };
 
 // Queries
-export const useEntertainmentDashboard = () => useQuery({ queryKey: entertainmentKeys.dashboard(), queryFn: entertainmentApi.getDashboard });
-export const useEntertainmentAnalytics = () => useQuery({ queryKey: entertainmentKeys.analytics(), queryFn: entertainmentApi.getAnalytics });
-export const useMediaItems = () => useQuery({ queryKey: entertainmentKeys.media(), queryFn: entertainmentApi.getMediaItems });
-export const useMediaItem = (id: string) => useQuery({ queryKey: entertainmentKeys.mediaItem(id), queryFn: () => entertainmentApi.getMediaItemById(id), enabled: !!id });
-export const useGenres = () => useQuery({ queryKey: entertainmentKeys.genres(), queryFn: entertainmentApi.getGenres });
-export const usePlatforms = () => useQuery({ queryKey: entertainmentKeys.platforms(), queryFn: entertainmentApi.getPlatforms });
+export const useEntertainmentDashboard = () => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({ queryKey: entertainmentKeys.dashboard(workspaceId), queryFn: entertainmentApi.getDashboard });
+};
+
+export const useEntertainmentAnalytics = () => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({ queryKey: entertainmentKeys.analytics(workspaceId), queryFn: entertainmentApi.getAnalytics });
+};
+
+export const useMediaItems = () => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({ queryKey: entertainmentKeys.media(workspaceId), queryFn: entertainmentApi.getMediaItems });
+};
+
+export const useMediaItem = (id: string) => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({ queryKey: entertainmentKeys.mediaItem(workspaceId, id), queryFn: () => entertainmentApi.getMediaItemById(id), enabled: !!id });
+};
+
+export const useGenres = () => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({ queryKey: entertainmentKeys.genres(workspaceId), queryFn: entertainmentApi.getGenres });
+};
+
+export const usePlatforms = () => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({ queryKey: entertainmentKeys.platforms(workspaceId), queryFn: entertainmentApi.getPlatforms });
+};
 
 // MediaItem Mutations
 export const useCreateMediaItem = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useOfflineMutation({
     mutationFn: entertainmentApi.createMediaItem,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: entertainmentKeys.media() });
-      queryClient.invalidateQueries({ queryKey: entertainmentKeys.dashboard() });
-      queryClient.invalidateQueries({ queryKey: entertainmentKeys.analytics() });
-    }
+    entityType: 'MediaItem',
+    operationType: 'Create',
+    invalidateQueryKeys: [
+      entertainmentKeys.all(workspaceId) as any,
+      entertainmentKeys.media(workspaceId) as any,
+      entertainmentKeys.dashboard(workspaceId) as any,
+      entertainmentKeys.analytics(workspaceId) as any,
+    ],
   });
 };
 
 export const useUpdateMediaItem = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useOfflineMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<IMediaItem> }) => entertainmentApi.updateMediaItem(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: entertainmentKeys.media() });
-      queryClient.invalidateQueries({ queryKey: entertainmentKeys.dashboard() });
-      queryClient.invalidateQueries({ queryKey: entertainmentKeys.analytics() });
-    }
+    entityType: 'MediaItem',
+    operationType: 'Update',
+    getEntityId: (vars) => vars.id,
+    invalidateQueryKeys: [
+      entertainmentKeys.all(workspaceId) as any,
+      entertainmentKeys.media(workspaceId) as any,
+      entertainmentKeys.dashboard(workspaceId) as any,
+      entertainmentKeys.analytics(workspaceId) as any,
+    ],
   });
 };
 
 export const useDeleteMediaItem = () => {
   const queryClient = useQueryClient();
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
   return useMutation({
     mutationFn: entertainmentApi.deleteMediaItem,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: entertainmentKeys.media() });
-      queryClient.invalidateQueries({ queryKey: entertainmentKeys.dashboard() });
-      queryClient.invalidateQueries({ queryKey: entertainmentKeys.analytics() });
+      queryClient.invalidateQueries({ queryKey: entertainmentKeys.media(workspaceId) });
+      queryClient.invalidateQueries({ queryKey: entertainmentKeys.dashboard(workspaceId) });
+      queryClient.invalidateQueries({ queryKey: entertainmentKeys.analytics(workspaceId) });
     }
   });
 };

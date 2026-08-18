@@ -24,7 +24,12 @@ export class BehaviorSignalProcessor {
     [SignalType.ScreenVisited]: 1,
     [SignalType.QuickActionUsed]: 3,
     [SignalType.AssistantToolUsed]: 2,
-    [SignalType.PreferenceChanged]: 5
+    [SignalType.PreferenceChanged]: 5,
+    [SignalType.ActivityCreated]: 4,
+    [SignalType.ActivityViewed]: 2,
+    [SignalType.FavoriteAdded]: 5,
+    [SignalType.FavoriteRemoved]: -1,
+    [SignalType.TimelineInteracted]: 3
   };
 
   /**

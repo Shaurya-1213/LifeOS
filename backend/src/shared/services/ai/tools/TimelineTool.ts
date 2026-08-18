@@ -7,9 +7,20 @@ export class TimelineTool implements IAITool {
   parametersSchema = { dateStr: 'string', limit: 'number', category: 'string' };
   permissions: 'read' | 'write' | 'none' = 'read';
 
-  async execute(args: any): Promise<ToolResult> {
+  async execute(args: any, context?: any): Promise<ToolResult> {
     const start = performance.now();
-    const userId = 'user123'; // Assume injected by session
+    const userId = context?.userId || args?.userId;
+    
+    if (!userId) {
+      return {
+        toolName: this.name,
+        status: 'error',
+        executionTime: performance.now() - start,
+        confidence: 0,
+        data: null,
+        errors: ['Authentication context required for TimelineTool'],
+      };
+    }
     
     // AI does NOT query DB directly. It uses the TimelineEngine.
     const filter: any = {};
@@ -22,12 +33,11 @@ export class TimelineTool implements IAITool {
       status: 'success',
       executionTime: performance.now() - start,
       confidence: 1.0,
-      data: result.grouped // Give the LLM the grouped data so it understands chronology easily
+      data: result.grouped,
     };
   }
 }
 
-// Stubs for future AI interfaces
 export class TimelineSummaryTool {}
 export class TimelineInsightTool {}
 export class TimelineRecommendationTool {}

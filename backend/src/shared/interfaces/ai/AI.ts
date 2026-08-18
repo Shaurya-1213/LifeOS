@@ -28,6 +28,10 @@ export interface AIContext {
   notifications: any;
   search: any;
   explicitEntities: any;
+  activity?: any;
+  favorites?: any;
+  intelligence?: any;
+  personalization?: any;
 }
 
 export interface ToolResult {

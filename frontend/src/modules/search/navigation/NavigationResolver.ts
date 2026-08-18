@@ -78,6 +78,21 @@ export class NavigationResolver {
         case 'payment':
           navigation.navigate('Finance');
           break;
+        case 'activity':
+          navigation.navigate('ActivityFeedScreen');
+          break;
+        case 'favorites':
+          navigation.navigate('FavoritesScreen');
+          break;
+        case 'recentlyviewed':
+          navigation.navigate('RecentlyViewedScreen');
+          break;
+        case 'archived':
+          navigation.navigate('ArchivedScreen');
+          break;
+        case 'recentlydeleted':
+          navigation.navigate('RecentlyDeletedScreen');
+          break;
         default:
           break;
       }

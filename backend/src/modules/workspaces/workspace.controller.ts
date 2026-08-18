@@ -7,7 +7,10 @@ import { sendResponse } from '../../utils/response';
 
 export const getWorkspaces = async (req: Request, res: Response) => {
   try {
-    const userId = (req as any).user?.id || 'mock_user_id_12345';
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return sendResponse({ res, status: 401, success: false, message: 'Authentication required' });
+    }
 
     // Find all workspace assignments for this user
     const assignments = await RoleAssignmentModel.find({ userId }).lean();

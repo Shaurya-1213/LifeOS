@@ -2,7 +2,9 @@ import mongoose, { Schema } from 'mongoose';
 import { IBaseModel, applyBaseSchema } from '../../../shared/models/BaseModel';
 import { PersonalizationProfile } from '../../../shared/interfaces/personalization/index';
 
-export interface IPersonalizationProfile extends IBaseModel, PersonalizationProfile {}
+export interface IPersonalizationProfile extends IBaseModel, Omit<PersonalizationProfile, 'workspaceId'> {
+  workspaceId: any;
+}
 
 const DomainAffinitySchema = new Schema({
   domain: { type: String, required: true },

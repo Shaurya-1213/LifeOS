@@ -7,7 +7,7 @@ import { PersonalizationContext } from '../../interfaces/personalization/index';
 export class PersonalizationPrivacyService {
   
   public static async getSanitizedContext(workspaceId: string, userId?: string): Promise<PersonalizationContext> {
-    const query = userId ? { workspaceId, userId } : { workspaceId, userId: { $exists: false } };
+    const query = userId ? { userId } : { workspaceId: workspaceId || 'default' };
     let profile: any = null;
     try {
       profile = await PersonalizationProfileModel.findOne(query).lean();

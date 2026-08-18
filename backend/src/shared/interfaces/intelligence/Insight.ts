@@ -4,7 +4,9 @@ export enum InsightType {
   SUMMARY = 'SUMMARY',
   OBSERVATION = 'OBSERVATION',
   WARNING = 'WARNING',
-  MILESTONE = 'MILESTONE'
+  MILESTONE = 'MILESTONE',
+  PATTERN = 'PATTERN',
+  RECOMMENDATION = 'RECOMMENDATION'
 }
 
 export enum InsightCategory {
@@ -16,6 +18,8 @@ export enum InsightCategory {
   TRAVEL = 'TRAVEL',
   DOCUMENTS = 'DOCUMENTS',
   ENTERTAINMENT = 'ENTERTAINMENT',
+  MEMORIES = 'MEMORIES',
+  BUSINESS = 'BUSINESS',
   SYSTEM = 'SYSTEM'
 }
 
@@ -27,11 +31,19 @@ export enum InsightSeverity {
   CRITICAL = 'CRITICAL'
 }
 
+export type IntelligenceStatus = 'ACTIVE' | 'DISMISSED' | 'COMPLETED' | 'EXPIRED' | 'SNOOZED';
+
 export interface IInsight extends IIntelligenceBase {
   type: InsightType;
   category: InsightCategory;
   severity: InsightSeverity;
+  priority: number; // 1 (Informational) to 5 (Critical)
   title: string;
   description: string;
+  explanation: string; // Explains: Why is LifeOS showing this?
+  action?: string;
+  deepLink?: any;
+  expiresAt?: Date;
+  status: IntelligenceStatus;
   isDismissed?: boolean;
 }

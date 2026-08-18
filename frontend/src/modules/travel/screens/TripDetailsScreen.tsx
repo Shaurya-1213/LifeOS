@@ -9,6 +9,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { EntityContextPanel } from '@/shared/components/context/EntityContextPanel';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { Ionicons } from '@expo/vector-icons';
+import { useActiveWorkspaceStore } from '@/core/workspace/ActiveWorkspaceStore';
+import { useToastStore } from '@/shared/components/feedback/FeedbackToast';
 
 export function TripDetailsScreen() {
   const route = useRoute<any>();
@@ -19,6 +21,9 @@ export function TripDetailsScreen() {
   const { data: trip, isLoading, error, refetch } = useTrip(id);
   const [isDeleting, setIsDeleting] = React.useState(false);
 
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  const showToast = useToastStore((s) => s.showToast);
+
   const handleDelete = () => {
     Alert.alert('Delete Trip', 'Are you sure you want to delete this trip?', [
       { text: 'Cancel', style: 'cancel' },
@@ -26,10 +31,12 @@ export function TripDetailsScreen() {
         setIsDeleting(true);
         try {
           await travelApi.deleteTrip(id);
-          queryClient.invalidateQueries({ queryKey: travelKeys.trips() });
+          showToast('Trip deleted successfully', 'success');
+          queryClient.invalidateQueries({ queryKey: travelKeys.all(workspaceId) });
           navigation.goBack();
-        } catch (e) {
-          Alert.alert('Error', 'Failed to delete trip');
+        } catch (e: any) {
+          const msg = e?.response?.data?.message || 'Failed to delete trip';
+          showToast(msg, 'error');
           setIsDeleting(false);
         }
       }}

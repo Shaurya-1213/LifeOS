@@ -7,6 +7,8 @@ import { EntityContextPanel } from '@/shared/components/context/EntityContextPan
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 
+import { useToastStore } from '@/shared/components/feedback/FeedbackToast';
+
 export function MediaDetailsScreen() {
   const route = useRoute<any>();
   const id = route.params?.id;
@@ -14,6 +16,7 @@ export function MediaDetailsScreen() {
   const { theme } = useAppTheme();
   const { data: media, isLoading, error, refetch } = useMediaItem(id);
   const deleteMutation = useDeleteMediaItem();
+  const showToast = useToastStore((s) => s.showToast);
 
   const handleDelete = () => {
     Alert.alert('Delete Media', 'Are you sure you want to delete this media item?', [
@@ -21,9 +24,11 @@ export function MediaDetailsScreen() {
       { text: 'Delete', style: 'destructive', onPress: async () => {
         try {
           await deleteMutation.mutateAsync(id);
+          showToast('Media item deleted successfully', 'success');
           navigation.goBack();
-        } catch (e) {
-          Alert.alert('Error', 'Failed to delete media item');
+        } catch (e: any) {
+          const msg = e?.response?.data?.message || 'Failed to delete media item';
+          showToast(msg, 'error');
         }
       }}
     ]);

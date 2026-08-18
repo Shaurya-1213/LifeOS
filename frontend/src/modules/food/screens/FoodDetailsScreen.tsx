@@ -8,6 +8,8 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { Ionicons } from '@expo/vector-icons';
 
+import { useToastStore } from '@/shared/components/feedback/FeedbackToast';
+
 export function FoodDetailsScreen() {
   const route = useRoute<any>();
   const id = route.params?.id;
@@ -15,6 +17,7 @@ export function FoodDetailsScreen() {
   const { theme } = useAppTheme();
   const { data: food, isLoading, error, refetch } = useFoodItem(id);
   const deleteMutation = useDeleteFoodItem();
+  const showToast = useToastStore((s) => s.showToast);
 
   const handleDelete = () => {
     Alert.alert('Delete Food', 'Are you sure you want to delete this food item?', [
@@ -22,9 +25,11 @@ export function FoodDetailsScreen() {
       { text: 'Delete', style: 'destructive', onPress: async () => {
         try {
           await deleteMutation.mutateAsync(id);
+          showToast('Food item deleted successfully', 'success');
           navigation.goBack();
-        } catch (e) {
-          Alert.alert('Error', 'Failed to delete food item');
+        } catch (e: any) {
+          const msg = e?.response?.data?.message || 'Failed to delete food item';
+          showToast(msg, 'error');
         }
       }}
     ]);

@@ -23,6 +23,31 @@ import { NotificationTool } from './shared/services/ai/tools/NotificationTool';
 // Context Providers
 import { DashboardContextProvider } from './shared/services/ai/providers/context/DashboardContextProvider';
 import { GraphContextProvider } from './shared/services/ai/providers/context/GraphContextProvider';
+import { ActivityContextProvider } from './shared/services/ai/providers/context/ActivityContextProvider';
+import { IntelligenceContextProvider } from './shared/services/ai/providers/context/IntelligenceContextProvider';
+import { PersonalizationContextProvider } from './shared/services/ai/providers/context/PersonalizationContextProvider';
+import { FavoritesContextProvider } from './shared/services/ai/providers/context/FavoritesContextProvider';
+
+// Domain Intelligence Providers
+import { TravelInsightProvider } from './modules/travel/providers/TravelInsightProvider';
+import { VehicleInsightProvider } from './modules/vehicle/providers/VehicleInsightProvider';
+import { FinanceInsightProvider } from './modules/finance/providers/FinanceInsightProvider';
+import { PersonalInsightProvider } from './modules/personal/providers/PersonalInsightProvider';
+import { MemoryInsightProvider } from './modules/memories/providers/MemoryInsightProvider';
+import { ProductivityInsightProvider } from './modules/productivity/providers/ProductivityInsightProvider';
+import { IntelligenceProviderRegistry } from './shared/services/intelligence/IntelligenceProviderRegistry';
+
+// Workflow Providers & Automation Engine
+import { WorkflowProviderRegistry } from './shared/services/workflows/WorkflowProviderRegistry';
+import { NotificationActionProvider } from './shared/services/workflows/providers/NotificationActionProvider';
+import { ActivityActionProvider } from './shared/services/workflows/providers/ActivityActionProvider';
+import { ReminderActionProvider } from './shared/services/workflows/providers/ReminderActionProvider';
+import { IntelligenceActionProvider } from './shared/services/workflows/providers/IntelligenceActionProvider';
+import { EntityMutationActionProvider } from './shared/services/workflows/providers/EntityMutationActionProvider';
+import { TravelWorkflowProvider } from './modules/travel/services/TravelWorkflowProvider';
+import { FinanceWorkflowProvider } from './modules/finance/services/FinanceWorkflowProvider';
+import { TriggerEngine } from './shared/services/workflows/TriggerEngine';
+import { WorkflowSchedulerService } from './shared/services/workflows/WorkflowSchedulerService';
 
 export async function bootstrap() {
   try {
@@ -81,51 +106,51 @@ export async function bootstrap() {
     const contextRegistry = ContextProviderRegistry.getInstance();
     contextRegistry.register(new DashboardContextProvider());
     contextRegistry.register(new GraphContextProvider());
+    contextRegistry.register(new ActivityContextProvider());
+    contextRegistry.register(new IntelligenceContextProvider());
+    contextRegistry.register(new PersonalizationContextProvider());
+    contextRegistry.register(new FavoritesContextProvider());
     console.log('AI Context Providers registered successfully');
 
     // 7. Initialize LLM Provider Registry
     LLMProviderRegistry.getInstance();
     console.log('LLM Provider Registry initialized');
 
-    // 8. Register Intelligence Providers if available
+    // 8. Register Intelligence Providers
     try {
-      const { IntelligenceProviderRegistry } = require('./shared/services/intelligence/IntelligenceProviderRegistry');
-      const registry = IntelligenceProviderRegistry.getInstance();
-      
-      const providerModules = [
-        './modules/finance/providers/FinanceInsightProvider',
-        './modules/productivity/providers/ProductivityInsightProvider',
-        './modules/personal/providers/PersonalInsightProvider',
-        './modules/memories/providers/MemoryInsightProvider',
-        './modules/travel/providers/TravelInsightProvider',
-        './modules/vehicle/providers/VehicleInsightProvider',
-        './modules/documents/providers/DocumentsInsightProvider',
-        './modules/business/providers/BusinessInsightProvider',
-        './modules/entertainment/providers/EntertainmentInsightProvider',
-        './modules/food/providers/FoodInsightProvider',
-        './modules/notifications/providers/NotificationInsightProvider'
-      ];
-
-      for (const modPath of providerModules) {
-        try {
-          const mod = require(modPath);
-          const ProviderClass = Object.values(mod)[0] as any;
-          if (ProviderClass) {
-            const instance = new ProviderClass();
-            if (instance.domain) {
-              registry.registerInsightProvider(instance);
-            }
-          }
-        } catch {
-          // Skip unbuilt provider stubs
-        }
-      }
+      const intelRegistry = IntelligenceProviderRegistry.getInstance();
+      intelRegistry.registerInsightProvider(new TravelInsightProvider());
+      intelRegistry.registerInsightProvider(new VehicleInsightProvider());
+      intelRegistry.registerInsightProvider(new FinanceInsightProvider());
+      intelRegistry.registerInsightProvider(new PersonalInsightProvider());
+      intelRegistry.registerInsightProvider(new MemoryInsightProvider());
+      intelRegistry.registerInsightProvider(new ProductivityInsightProvider());
       console.log('Intelligence Providers registered successfully');
     } catch (e) {
       console.log('Intelligence Providers error registering:', e);
     }
 
-    // 9. Initialize Notification EventBus Listeners
+    // 9. Register Workflow Action Providers
+    try {
+      const workflowRegistry = WorkflowProviderRegistry.getInstance();
+      workflowRegistry.register(new NotificationActionProvider());
+      workflowRegistry.register(new ActivityActionProvider());
+      workflowRegistry.register(new ReminderActionProvider());
+      workflowRegistry.register(new IntelligenceActionProvider());
+      workflowRegistry.register(new EntityMutationActionProvider());
+      workflowRegistry.register(new TravelWorkflowProvider());
+      workflowRegistry.register(new FinanceWorkflowProvider());
+      console.log('Workflow Action Providers registered successfully');
+    } catch (e) {
+      console.log('Workflow Action Providers error registering:', e);
+    }
+
+    // 10. Initialize Event-driven and Scheduled Automation Engines
+    TriggerEngine.initEventListeners();
+    WorkflowSchedulerService.getInstance().start();
+    console.log('Automation Trigger Engine and Scheduler initialized');
+
+    // 11. Initialize Notification EventBus Listeners
     const { NotificationFactory } = require('./shared/services/notifications/NotificationFactory');
     NotificationFactory.initializeEventBusListeners();
     console.log('Notification EventBus Listeners initialized');

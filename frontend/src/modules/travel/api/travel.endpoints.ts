@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { 
   IPlace, ITrip, IBucketPlace, IVisitedPlace, IItinerary, ITravelDashboard 
 } from '../types';

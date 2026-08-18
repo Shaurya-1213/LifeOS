@@ -7,6 +7,8 @@ import { EntityContextPanel } from '@/shared/components/context/EntityContextPan
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 
+import { useToastStore } from '@/shared/components/feedback/FeedbackToast';
+
 export function DocumentDetailsScreen() {
   const route = useRoute<any>();
   const id = route.params?.id;
@@ -14,6 +16,7 @@ export function DocumentDetailsScreen() {
   const { theme } = useAppTheme();
   const { data: doc, isLoading, error, refetch } = useDocument(id);
   const deleteMutation = useDeleteDocument();
+  const showToast = useToastStore((s) => s.showToast);
 
   const handleDelete = () => {
     Alert.alert('Delete Document', 'Are you sure you want to delete this document?', [
@@ -24,9 +27,11 @@ export function DocumentDetailsScreen() {
         onPress: async () => {
           try {
             await deleteMutation.mutateAsync(id);
+            showToast('Document deleted successfully', 'success');
             navigation.goBack();
-          } catch (e) {
-            Alert.alert('Error', 'Failed to delete document');
+          } catch (e: any) {
+            const msg = e?.response?.data?.message || 'Failed to delete document';
+            showToast(msg, 'error');
           }
         },
       },

@@ -2,7 +2,9 @@ import mongoose, { Schema } from 'mongoose';
 import { IBaseModel, applyBaseSchema } from '../../../shared/models/BaseModel';
 import { PersonalizationSnapshot } from '../../../shared/interfaces/personalization/index';
 
-export interface IPersonalizationSnapshot extends IBaseModel, PersonalizationSnapshot {}
+export interface IPersonalizationSnapshot extends IBaseModel, Omit<PersonalizationSnapshot, 'workspaceId'> {
+  workspaceId: any;
+}
 
 const PersonalizationSnapshotSchema = new Schema({
   userId: { type: Schema.Types.ObjectId, ref: 'User' },

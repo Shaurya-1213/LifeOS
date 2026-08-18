@@ -191,7 +191,8 @@ export class NotificationFactory {
     const bus = EventBus.getInstance();
 
     bus.subscribe('Sync:ConflictDetected', async (event: any) => {
-      const userId = event.userId || 'mock_user_id_12345';
+      const userId = event.userId;
+      if (!userId) return;
       await NotificationFactory.createSyncConflictNotification(userId, {
         conflictCount: event.count || 1,
         deviceId: event.deviceId
@@ -199,7 +200,8 @@ export class NotificationFactory {
     });
 
     bus.subscribe('Workflow:ExecutionFailed', async (event: any) => {
-      const userId = event.userId || 'mock_user_id_12345';
+      const userId = event.userId;
+      if (!userId) return;
       await NotificationFactory.createAutomationFailureNotification(userId, {
         workflowName: event.workflowName || 'Automation Task',
         workflowId: event.workflowId || 'wf_123',
@@ -208,7 +210,8 @@ export class NotificationFactory {
     });
 
     bus.subscribe('Intelligence:AnomalyDetected', async (event: any) => {
-      const userId = event.userId || 'mock_user_id_12345';
+      const userId = event.userId;
+      if (!userId) return;
       await NotificationFactory.createIntelligenceNotification(userId, {
         title: event.title || 'Anomaly Detected',
         subtitle: event.description,
@@ -218,7 +221,8 @@ export class NotificationFactory {
     });
 
     bus.subscribe('Security:Alert', async (event: any) => {
-      const userId = event.userId || 'mock_user_id_12345';
+      const userId = event.userId;
+      if (!userId) return;
       await NotificationFactory.createSecurityNotification(userId, {
         alertType: event.alertType || 'Unauthorized Access Attempt',
         description: event.description || 'A security event was logged on your account.'

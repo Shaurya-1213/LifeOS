@@ -7,6 +7,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { EntityContextPanel } from '@/shared/components/context/EntityContextPanel';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { Ionicons } from '@expo/vector-icons';
+import { useToastStore } from '@/shared/components/feedback/FeedbackToast';
 
 export function VehicleDetailsScreen() {
   const route = useRoute<any>();
@@ -15,6 +16,7 @@ export function VehicleDetailsScreen() {
   const { theme } = useAppTheme();
   const { data: vehicle, isLoading, error, refetch } = useVehicle(id);
   const deleteMutation = useDeleteVehicle();
+  const showToast = useToastStore((s) => s.showToast);
 
   const handleDelete = () => {
     Alert.alert('Delete Vehicle', 'Are you sure you want to delete this vehicle?', [
@@ -22,9 +24,11 @@ export function VehicleDetailsScreen() {
       { text: 'Delete', style: 'destructive', onPress: async () => {
         try {
           await deleteMutation.mutateAsync(id);
+          showToast('Vehicle deleted successfully', 'success');
           navigation.goBack();
-        } catch (e) {
-          Alert.alert('Error', 'Failed to delete vehicle');
+        } catch (e: any) {
+          const msg = e?.response?.data?.message || 'Failed to delete vehicle';
+          showToast(msg, 'error');
         }
       }}
     ]);

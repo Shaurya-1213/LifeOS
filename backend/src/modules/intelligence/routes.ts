@@ -1,11 +1,15 @@
 import { Router } from 'express';
+import { requireAuth } from '../../core/auth/auth';
 import { IntelligenceController } from './controllers/intelligence.controller';
 
 const router = Router();
 const controller = new IntelligenceController();
 
+router.use(requireAuth);
+
 router.get('/', controller.getIntelligence.bind(controller));
 router.get('/dashboard', controller.getDashboard.bind(controller));
+router.get('/daily-brief', controller.getDailyBrief.bind(controller));
 router.get('/insights', controller.getInsights.bind(controller));
 router.get('/trends', controller.getTrends.bind(controller));
 router.get('/patterns', controller.getPatterns.bind(controller));
@@ -13,6 +17,7 @@ router.get('/anomalies', controller.getAnomalies.bind(controller));
 router.get('/recommendations', controller.getRecommendations.bind(controller));
 router.post('/refresh', controller.refreshIntelligence.bind(controller));
 router.patch('/:id/dismiss', controller.dismissInsight.bind(controller));
+router.patch('/:id/snooze', controller.snoozeInsight.bind(controller));
 
 import { EntityRegistry } from '../../shared/services/EntityRegistry';
 import { IntelligenceSearchProvider } from '../../shared/services/intelligence/IntelligenceSearchProvider';

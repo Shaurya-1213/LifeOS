@@ -5,18 +5,22 @@ export class GraphSearchProvider implements ISearchProvider {
   async search(query: string, options?: any): Promise<SearchResult[]> {
     if (!query) return [];
     
-    const nodes = await GraphNodeModel.find({
+    const filter: any = {
       title: { $regex: query, $options: 'i' },
-      userId: 'user123',
       searchable: true
-    }).limit(10);
+    };
+    if (options?.userId) {
+      filter.userId = options.userId;
+    }
+
+    const nodes = await GraphNodeModel.find(filter).limit(options?.limit || 10);
 
     return nodes.map(node => ({
       id: node.entityId,
       type: node.entityType,
       title: node.title,
       subtitle: node.subtitle,
-      score: 1.0, // In future, use GraphEdge weight to boost semantic relevance
+      score: 1.0,
       metadata: {
         entityType: node.entityType,
         entityName: node.title,

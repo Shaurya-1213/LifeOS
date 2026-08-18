@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Switch } from 'react-native';
 import { EntityForm, EntityField } from '@/shared/components/entity';
 import { useFoodItem, useCreateFoodItem, useUpdateFoodItem } from '../api/hooks';
@@ -6,6 +6,8 @@ import { RootLayout } from '@/shared/components/RootLayout';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { FoodCategory, FoodStatus, PriceRange } from '../types';
+import { useToastStore } from '@/shared/components/feedback/FeedbackToast';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 
 export function FoodFormScreen() {
   const route = useRoute<any>();
@@ -13,6 +15,7 @@ export function FoodFormScreen() {
   const isEditing = !!id;
   const navigation = useNavigation<any>();
   const { theme } = useAppTheme();
+  const showToast = useToastStore((s) => s.showToast);
 
   const { data: food } = useFoodItem(id);
   const createMutation = useCreateFoodItem();
@@ -31,6 +34,23 @@ export function FoodFormScreen() {
   const [averagePrice, setAveragePrice] = useState('');
   const [tags, setTags] = useState('');
   const [notes, setNotes] = useState('');
+  const [validationError, setValidationError] = useState('');
+
+  const initialValuesRef = useRef({
+    name: '',
+    category: FoodCategory.Restaurant,
+    status: FoodStatus.Wishlist,
+    notes: '',
+  });
+
+  const isDirty =
+    name.trim() !== initialValuesRef.current.name ||
+    category !== initialValuesRef.current.category ||
+    status !== initialValuesRef.current.status ||
+    notes.trim() !== initialValuesRef.current.notes;
+
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+  useUnsavedChanges({ isDirty: isDirty && !isSubmitting });
 
   useEffect(() => {
     if (food) {
@@ -47,11 +67,35 @@ export function FoodFormScreen() {
       setAveragePrice(food.averagePrice?.toString() || '');
       setTags((food.tags || []).join(', '));
       setNotes(food.notes || '');
+      initialValuesRef.current = {
+        name: food.name || '',
+        category: food.category || FoodCategory.Restaurant,
+        status: food.status || FoodStatus.Wishlist,
+        notes: food.notes || '',
+      };
     }
   }, [food]);
 
   const handleSubmit = async () => {
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setValidationError('Food name is required');
+      showToast('Food name is required', 'warning');
+      return;
+    }
+
+    if (rating && (isNaN(parseFloat(rating)) || parseFloat(rating) < 0 || parseFloat(rating) > 10)) {
+      setValidationError('Rating must be a number between 0 and 10');
+      showToast('Rating must be between 0 and 10', 'warning');
+      return;
+    }
+
+    if (averagePrice && (isNaN(parseFloat(averagePrice)) || parseFloat(averagePrice) < 0)) {
+      setValidationError('Average price must be a positive number');
+      showToast('Invalid average price', 'warning');
+      return;
+    }
+
+    setValidationError('');
 
     const payload: any = {
       name: name.trim(),
@@ -64,7 +108,7 @@ export function FoodFormScreen() {
     };
     if (priceRange) payload.priceRange = priceRange;
     if (rating) payload.rating = parseFloat(rating);
-    if (spiceLevel) payload.spiceLevel = spiceLevel;
+    if (spiceLevel) payload.spiceLevel = spiceLevel.trim();
     if (averagePrice) payload.averagePrice = parseFloat(averagePrice);
     if (tags.trim()) payload.tags = tags.split(',').map(t => t.trim()).filter(Boolean);
     if (notes.trim()) payload.notes = notes.trim();
@@ -72,14 +116,20 @@ export function FoodFormScreen() {
     try {
       if (isEditing) {
         await updateMutation.mutateAsync({ id, data: payload });
+        showToast('Food item updated successfully', 'success');
       } else {
         await createMutation.mutateAsync(payload);
+        showToast('Food item created successfully', 'success');
       }
       navigation.goBack();
-    } catch (e) {
-      // Handled by EntityForm error display
+    } catch (e: any) {
+      const msg = e?.response?.data?.message || e?.message || 'Failed to save food item';
+      setValidationError(msg);
+      showToast(msg, 'error');
     }
   };
+
+  const formError = validationError || (createMutation.error as any)?.message || (updateMutation.error as any)?.message;
 
   const CategoryOptions = Object.values(FoodCategory);
   const StatusOptions = Object.values(FoodStatus);
@@ -89,11 +139,17 @@ export function FoodFormScreen() {
     <RootLayout scrollable={false}>
       <EntityForm
         onSubmit={handleSubmit}
-        isSubmitting={createMutation.isPending || updateMutation.isPending}
-        error={createMutation.error || updateMutation.error}
+        isSubmitting={isSubmitting}
+        error={formError}
         submitLabel={isEditing ? 'Save Changes' : 'Add Food'}
       >
-        <EntityField label="Name *" value={name} onChangeText={setName} placeholder="Food name..." />
+        <EntityField
+          label="Name *"
+          value={name}
+          onChangeText={setName}
+          placeholder="Food name..."
+          editable={!isSubmitting}
+        />
 
         <View style={styles.pickerSection}>
           <Text style={[styles.label, { color: theme.colors.text }]}>Category *</Text>
@@ -101,6 +157,7 @@ export function FoodFormScreen() {
             {CategoryOptions.map(opt => (
               <TouchableOpacity
                 key={opt}
+                disabled={isSubmitting}
                 style={[styles.chip, { borderColor: theme.colors.border }, category === opt && { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary }]}
                 onPress={() => setCategory(opt)}
               >
@@ -116,6 +173,7 @@ export function FoodFormScreen() {
             {StatusOptions.map(opt => (
               <TouchableOpacity
                 key={opt}
+                disabled={isSubmitting}
                 style={[styles.chip, { borderColor: theme.colors.border }, status === opt && { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary }]}
                 onPress={() => setStatus(opt)}
               >
@@ -131,6 +189,7 @@ export function FoodFormScreen() {
             {PriceOptions.map(opt => (
               <TouchableOpacity
                 key={opt || 'none'}
+                disabled={isSubmitting}
                 style={[styles.chip, { borderColor: theme.colors.border }, priceRange === opt && { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary }]}
                 onPress={() => setPriceRange(opt)}
               >
@@ -140,29 +199,62 @@ export function FoodFormScreen() {
           </View>
         </View>
 
-        <EntityField label="Rating (0-10)" value={rating} onChangeText={setRating} placeholder="0" keyboardType="numeric" />
-        <EntityField label="Spice Level" value={spiceLevel} onChangeText={setSpiceLevel} placeholder="Mild, Medium, Hot..." />
-        <EntityField label="Average Price" value={averagePrice} onChangeText={setAveragePrice} placeholder="0" keyboardType="numeric" />
+        <EntityField
+          label="Rating (0-10)"
+          value={rating}
+          onChangeText={setRating}
+          placeholder="0"
+          keyboardType="numeric"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Spice Level"
+          value={spiceLevel}
+          onChangeText={setSpiceLevel}
+          placeholder="Mild, Medium, Hot..."
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Average Price"
+          value={averagePrice}
+          onChangeText={setAveragePrice}
+          placeholder="0"
+          keyboardType="numeric"
+          editable={!isSubmitting}
+        />
 
         <View style={styles.switchRow}>
           <Text style={[styles.switchLabel, { color: theme.colors.text }]}>Favorite</Text>
-          <Switch value={favorite} onValueChange={setFavorite} />
+          <Switch value={favorite} onValueChange={setFavorite} disabled={isSubmitting} />
         </View>
         <View style={styles.switchRow}>
           <Text style={[styles.switchLabel, { color: theme.colors.text }]}>Vegetarian</Text>
-          <Switch value={vegetarian} onValueChange={setVegetarian} />
+          <Switch value={vegetarian} onValueChange={setVegetarian} disabled={isSubmitting} />
         </View>
         <View style={styles.switchRow}>
           <Text style={[styles.switchLabel, { color: theme.colors.text }]}>Vegan</Text>
-          <Switch value={vegan} onValueChange={setVegan} />
+          <Switch value={vegan} onValueChange={setVegan} disabled={isSubmitting} />
         </View>
         <View style={styles.switchRow}>
           <Text style={[styles.switchLabel, { color: theme.colors.text }]}>Contains Egg</Text>
-          <Switch value={containsEgg} onValueChange={setContainsEgg} />
+          <Switch value={containsEgg} onValueChange={setContainsEgg} disabled={isSubmitting} />
         </View>
 
-        <EntityField label="Tags (comma-separated)" value={tags} onChangeText={setTags} placeholder="Italian, Pizza, Date Night..." />
-        <EntityField label="Notes" value={notes} onChangeText={setNotes} placeholder="Your notes..." multiline />
+        <EntityField
+          label="Tags (comma-separated)"
+          value={tags}
+          onChangeText={setTags}
+          placeholder="Italian, Pizza, Date Night..."
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Notes"
+          value={notes}
+          onChangeText={setNotes}
+          placeholder="Your notes..."
+          multiline
+          editable={!isSubmitting}
+        />
       </EntityForm>
     </RootLayout>
   );

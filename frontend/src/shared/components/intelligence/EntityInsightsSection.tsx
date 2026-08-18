@@ -16,19 +16,21 @@ export function EntityInsightsSection({ domain, entityId, title = 'Relevant Insi
   const { data: recsData, isLoading: isRecsLoading } = useRecommendations();
 
   const filteredInsights = React.useMemo(() => {
-    const raw = Array.isArray(insightsData) ? insightsData : (insightsData?.data || []);
+    const raw = Array.isArray(insightsData) ? insightsData : ((insightsData as any)?.data || []);
     if (!domain) return raw.slice(0, 2);
     return raw.filter((i: any) =>
       (i.domain && i.domain.toLowerCase() === domain.toLowerCase()) ||
+      (i.sourceDomain && i.sourceDomain.toLowerCase() === domain.toLowerCase()) ||
       (i.category && i.category.toLowerCase() === domain.toLowerCase())
     ).slice(0, 2);
   }, [insightsData, domain]);
 
   const filteredRecs = React.useMemo(() => {
-    const raw = Array.isArray(recsData) ? recsData : (recsData?.data || []);
+    const raw = Array.isArray(recsData) ? recsData : ((recsData as any)?.data || []);
     if (!domain) return raw.slice(0, 2);
     return raw.filter((r: any) =>
       (r.domain && r.domain.toLowerCase() === domain.toLowerCase()) ||
+      (r.sourceDomain && r.sourceDomain.toLowerCase() === domain.toLowerCase()) ||
       (r.category && r.category.toLowerCase() === domain.toLowerCase())
     ).slice(0, 2);
   }, [recsData, domain]);

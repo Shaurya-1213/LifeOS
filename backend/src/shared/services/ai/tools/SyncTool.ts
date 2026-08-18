@@ -9,7 +9,18 @@ export class SyncTool implements IAITool {
 
   async execute(args: any, context?: any): Promise<ToolResult> {
     const start = performance.now();
-    const userId = context?.userId || 'user123';
+    const userId = context?.userId || args?.userId;
+    
+    if (!userId) {
+      return {
+        toolName: this.name,
+        status: 'error',
+        executionTime: performance.now() - start,
+        confidence: 0,
+        data: null,
+        errors: ['Authentication context required for SyncTool'],
+      };
+    }
     
     // AI does not execute sync. It just checks status.
     const { conflictsCount, lastSync } = await SyncQueryService.getSyncStatus(userId);

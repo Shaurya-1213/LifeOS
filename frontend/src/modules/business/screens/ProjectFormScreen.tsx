@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Switch } from 'react-native';
 import { EntityForm, EntityField } from '@/shared/components/entity';
 import { useProject, useCreateProject, useUpdateProject, useCompanies } from '../api/hooks';
@@ -6,6 +6,8 @@ import { RootLayout } from '@/shared/components/RootLayout';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { ProjectStatus, ProjectPriority } from '../types';
+import { useToastStore } from '@/shared/components/feedback/FeedbackToast';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 
 export function ProjectFormScreen() {
   const route = useRoute<any>();
@@ -13,6 +15,7 @@ export function ProjectFormScreen() {
   const isEditing = !!id;
   const navigation = useNavigation<any>();
   const { theme } = useAppTheme();
+  const showToast = useToastStore((s) => s.showToast);
 
   const { data: project } = useProject(id);
   const { data: companies } = useCompanies();
@@ -30,6 +33,23 @@ export function ProjectFormScreen() {
   const [actualCost, setActualCost] = useState('');
   const [favorite, setFavorite] = useState(false);
   const [notes, setNotes] = useState('');
+  const [validationError, setValidationError] = useState('');
+
+  const initialValuesRef = useRef({
+    name: '',
+    companyId: '',
+    status: ProjectStatus.Active,
+    notes: '',
+  });
+
+  const isDirty =
+    name.trim() !== initialValuesRef.current.name ||
+    companyId !== initialValuesRef.current.companyId ||
+    status !== initialValuesRef.current.status ||
+    notes.trim() !== initialValuesRef.current.notes;
+
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+  useUnsavedChanges({ isDirty: isDirty && !isSubmitting });
 
   useEffect(() => {
     if (companies && companies.length > 0 && !companyId) {
@@ -50,22 +70,34 @@ export function ProjectFormScreen() {
       setActualCost(project.actualCost?.toString() || '');
       setFavorite(project.favorite || false);
       setNotes(project.notes || '');
+      initialValuesRef.current = {
+        name: project.name || '',
+        companyId: project.company || '',
+        status: project.status || ProjectStatus.Active,
+        notes: project.notes || '',
+      };
     }
   }, [project]);
 
   const handleSubmit = async () => {
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setValidationError('Project name is required');
+      showToast('Project name is required', 'warning');
+      return;
+    }
 
-    const validCompany = companyId || (companies && companies.length > 0 ? companies[0]._id : '600000000000000000000001');
+    setValidationError('');
+
+    const validCompany = companyId || (companies && companies.length > 0 ? companies[0]._id : undefined);
 
     const payload: any = {
-      company: validCompany,
       name: name.trim(),
       status,
       priority,
       favorite,
     };
 
+    if (validCompany) payload.company = validCompany;
     if (description.trim()) payload.description = description.trim();
     if (startDate.trim()) payload.startDate = startDate.trim();
     if (targetDate.trim()) payload.targetDate = targetDate.trim();
@@ -76,14 +108,20 @@ export function ProjectFormScreen() {
     try {
       if (isEditing) {
         await updateMutation.mutateAsync({ id, data: payload });
+        showToast('Project updated successfully', 'success');
       } else {
         await createMutation.mutateAsync(payload);
+        showToast('Project created successfully', 'success');
       }
       navigation.goBack();
-    } catch (e) {
-      // Handled by EntityForm
+    } catch (e: any) {
+      const msg = e?.response?.data?.message || e?.message || 'Failed to save project';
+      setValidationError(msg);
+      showToast(msg, 'error');
     }
   };
+
+  const formError = validationError || (createMutation.error as any)?.message || (updateMutation.error as any)?.message;
 
   const StatusOptions = Object.values(ProjectStatus);
   const PriorityOptions = Object.values(ProjectPriority);
@@ -92,19 +130,26 @@ export function ProjectFormScreen() {
     <RootLayout scrollable={false}>
       <EntityForm
         onSubmit={handleSubmit}
-        isSubmitting={createMutation.isPending || updateMutation.isPending}
-        error={createMutation.error || updateMutation.error}
+        isSubmitting={isSubmitting}
+        error={formError}
         submitLabel={isEditing ? 'Save Changes' : 'Create Project'}
       >
-        <EntityField label="Project Name *" value={name} onChangeText={setName} placeholder="e.g. Mobile App Redesign" />
+        <EntityField
+          label="Project Name *"
+          value={name}
+          onChangeText={setName}
+          placeholder="e.g. Mobile App Redesign"
+          editable={!isSubmitting}
+        />
 
         {companies && companies.length > 0 && (
           <View style={styles.pickerSection}>
-            <Text style={[styles.label, { color: theme.colors.text }]}>Company *</Text>
+            <Text style={[styles.label, { color: theme.colors.text }]}>Company</Text>
             <View style={styles.chipsRow}>
               {companies.map(c => (
                 <TouchableOpacity
                   key={c._id}
+                  disabled={isSubmitting}
                   style={[
                     styles.chip,
                     { borderColor: theme.colors.border },
@@ -125,6 +170,7 @@ export function ProjectFormScreen() {
             {StatusOptions.map(opt => (
               <TouchableOpacity
                 key={opt}
+                disabled={isSubmitting}
                 style={[
                   styles.chip,
                   { borderColor: theme.colors.border },
@@ -144,6 +190,7 @@ export function ProjectFormScreen() {
             {PriorityOptions.map(opt => (
               <TouchableOpacity
                 key={opt}
+                disabled={isSubmitting}
                 style={[
                   styles.chip,
                   { borderColor: theme.colors.border },
@@ -157,18 +204,58 @@ export function ProjectFormScreen() {
           </View>
         </View>
 
-        <EntityField label="Budget ($)" value={budget} onChangeText={setBudget} placeholder="50000" keyboardType="numeric" />
-        <EntityField label="Actual Cost ($)" value={actualCost} onChangeText={setActualCost} placeholder="20000" keyboardType="numeric" />
-        <EntityField label="Start Date (YYYY-MM-DD)" value={startDate} onChangeText={setStartDate} placeholder="2025-02-01" />
-        <EntityField label="Target Date (YYYY-MM-DD)" value={targetDate} onChangeText={setTargetDate} placeholder="2025-06-30" />
+        <EntityField
+          label="Budget ($)"
+          value={budget}
+          onChangeText={setBudget}
+          placeholder="50000"
+          keyboardType="numeric"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Actual Cost ($)"
+          value={actualCost}
+          onChangeText={setActualCost}
+          placeholder="20000"
+          keyboardType="numeric"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Start Date (YYYY-MM-DD)"
+          value={startDate}
+          onChangeText={setStartDate}
+          placeholder="2025-02-01"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Target Date (YYYY-MM-DD)"
+          value={targetDate}
+          onChangeText={setTargetDate}
+          placeholder="2025-06-30"
+          editable={!isSubmitting}
+        />
 
         <View style={styles.switchRow}>
           <Text style={[styles.switchLabel, { color: theme.colors.text }]}>Mark as Favorite</Text>
-          <Switch value={favorite} onValueChange={setFavorite} />
+          <Switch value={favorite} onValueChange={setFavorite} disabled={isSubmitting} />
         </View>
 
-        <EntityField label="Description" value={description} onChangeText={setDescription} placeholder="Project objectives..." multiline />
-        <EntityField label="Notes" value={notes} onChangeText={setNotes} placeholder="Internal deliverables..." multiline />
+        <EntityField
+          label="Description"
+          value={description}
+          onChangeText={setDescription}
+          placeholder="Project objectives..."
+          multiline
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Notes"
+          value={notes}
+          onChangeText={setNotes}
+          placeholder="Internal deliverables..."
+          multiline
+          editable={!isSubmitting}
+        />
       </EntityForm>
     </RootLayout>
   );

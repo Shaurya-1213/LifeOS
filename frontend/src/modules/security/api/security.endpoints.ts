@@ -1,41 +1,41 @@
-import api from 'axios';
+import { apiClient } from '../../../core/api/client';
 import { SecurityHealth, UserSession, ApiKey, AuditLog } from '../types';
 
 export const securityEndpoints = {
   getHealth: async (): Promise<SecurityHealth> => {
-    const response = await api.get('/security/health');
+    const response = await apiClient.get<{ data: SecurityHealth }>('/security/health');
     return response.data.data;
   },
 
   getSessions: async (): Promise<UserSession[]> => {
-    const response = await api.get('/security/sessions');
+    const response = await apiClient.get<{ data: UserSession[] }>('/security/sessions');
     return response.data.data;
   },
 
   revokeSession: async (id: string): Promise<void> => {
-    await api.delete(`/security/sessions/${id}`);
+    await apiClient.delete(`/security/sessions/${id}`);
   },
 
   revokeAllSessions: async (): Promise<void> => {
-    await api.post('/security/sessions/revoke-all');
+    await apiClient.post('/security/sessions/revoke-all');
   },
 
   getAuditLogs: async (): Promise<AuditLog[]> => {
-    const response = await api.get('/security/audit');
+    const response = await apiClient.get<{ data: AuditLog[] }>('/security/audit');
     return response.data.data;
   },
 
   getApiKeys: async (): Promise<ApiKey[]> => {
-    const response = await api.get('/security/api-keys');
+    const response = await apiClient.get<{ data: ApiKey[] }>('/security/api-keys');
     return response.data.data;
   },
 
   createApiKey: async (data: { name: string, type: string, expiresAt?: string }): Promise<{ key: string }> => {
-    const response = await api.post('/security/api-keys', data);
+    const response = await apiClient.post<{ data: { key: string } }>('/security/api-keys', data);
     return response.data.data;
   },
 
   revokeApiKey: async (id: string): Promise<void> => {
-    await api.delete(`/security/api-keys/${id}`);
+    await apiClient.delete(`/security/api-keys/${id}`);
   }
 };

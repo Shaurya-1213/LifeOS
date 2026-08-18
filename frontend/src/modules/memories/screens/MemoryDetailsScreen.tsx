@@ -6,12 +6,15 @@ import { RootLayout } from '@/shared/components/RootLayout';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { EntityContextPanel } from '@/shared/components/context/EntityContextPanel';
 
+import { useToastStore } from '@/shared/components/feedback/FeedbackToast';
+
 export function MemoryDetailsScreen() {
   const route = useRoute<any>();
   const id = route.params?.id;
   const navigation = useNavigation<any>();
   const { data: memory, isLoading, error, refetch } = useMemory(id);
   const deleteMutation = useDeleteMemory();
+  const showToast = useToastStore((s) => s.showToast);
 
   const handleDelete = () => {
     Alert.alert('Delete Memory', 'Are you sure you want to delete this memory?', [
@@ -19,9 +22,11 @@ export function MemoryDetailsScreen() {
       { text: 'Delete', style: 'destructive', onPress: async () => {
         try {
           await deleteMutation.mutateAsync(id);
+          showToast('Memory deleted successfully', 'success');
           navigation.goBack();
-        } catch (e) {
-          Alert.alert('Error', 'Failed to delete memory');
+        } catch (e: any) {
+          const msg = e?.response?.data?.message || 'Failed to delete memory';
+          showToast(msg, 'error');
         }
       }}
     ]);

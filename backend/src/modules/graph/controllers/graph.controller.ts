@@ -7,7 +7,12 @@ import { GraphQuery } from '../../../shared/interfaces/graph/Graph';
 
 export const getEntity = async (req: Request, res: Response) => {
   try {
-    const node = await GraphNodeModel.findOne({ userId: 'user123', entityId: req.params.id });
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const node = await GraphNodeModel.findOne({ userId, entityId: req.params.id });
     res.status(200).json({ success: true, data: node });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });
@@ -16,12 +21,17 @@ export const getEntity = async (req: Request, res: Response) => {
 
 export const getContext = async (req: Request, res: Response) => {
   try {
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
     const engine = new ContextEngine();
     const query: GraphQuery = { 
       originEntityId: req.params.id as string, 
       hydrate: req.query.hydrate === 'true' 
     };
-    const context = await engine.getContext('user123', query);
+    const context = await engine.getContext(userId, query);
     res.status(200).json({ success: true, data: context });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });
@@ -30,8 +40,13 @@ export const getContext = async (req: Request, res: Response) => {
 
 export const getRelationships = async (req: Request, res: Response) => {
   try {
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
     const edges = await GraphEdgeModel.find({ 
-      userId: 'user123', 
+      userId, 
       isActive: true,
       $or: [{ source: req.params.id }, { target: req.params.id }] 
     });
@@ -43,8 +58,13 @@ export const getRelationships = async (req: Request, res: Response) => {
 
 export const rebuildGraph = async (req: Request, res: Response) => {
   try {
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
     const engine = new KnowledgeGraphEngine();
-    await engine.rebuildGraph('user123');
+    await engine.rebuildGraph(userId);
     res.status(200).json({ success: true, message: 'Graph rebuild triggered' });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });
@@ -53,8 +73,13 @@ export const rebuildGraph = async (req: Request, res: Response) => {
 
 export const getStatistics = async (req: Request, res: Response) => {
   try {
+    const userId = (req as any).user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
     const engine = new KnowledgeGraphEngine();
-    const stats = await engine.getStatistics('user123');
+    const stats = await engine.getStatistics(userId);
     res.status(200).json({ success: true, data: stats });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });

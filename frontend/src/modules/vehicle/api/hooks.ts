@@ -8,109 +8,147 @@ import {
   IPollutionCertificate,
   IChallan
 } from '../types';
+import { useActiveWorkspaceStore } from '@/core/workspace/ActiveWorkspaceStore';
+import { useOfflineMutation } from '@/modules/sync/hooks/useOfflineMutation';
 
 export const vehicleKeys = {
-  all: ['vehicle'] as const,
-  dashboard: () => [...vehicleKeys.all, 'dashboard'] as const,
-  analytics: () => [...vehicleKeys.all, 'analytics'] as const,
-  vehicles: () => [...vehicleKeys.all, 'vehicles'] as const,
-  vehicle: (id: string) => [...vehicleKeys.vehicles(), id] as const,
-  services: () => [...vehicleKeys.all, 'services'] as const,
-  fuel: () => [...vehicleKeys.all, 'fuel'] as const,
-  repairs: () => [...vehicleKeys.all, 'repairs'] as const,
-  pollution: () => [...vehicleKeys.all, 'pollution'] as const,
-  challans: () => [...vehicleKeys.all, 'challans'] as const,
+  all: (workspaceId: string = 'default') => ['vehicle', workspaceId] as const,
+  dashboard: (workspaceId: string = 'default') => [...vehicleKeys.all(workspaceId), 'dashboard'] as const,
+  analytics: (workspaceId: string = 'default') => [...vehicleKeys.all(workspaceId), 'analytics'] as const,
+  vehicles: (workspaceId: string = 'default') => [...vehicleKeys.all(workspaceId), 'vehicles'] as const,
+  vehicle: (workspaceId: string = 'default', id: string = '') => [...vehicleKeys.vehicles(workspaceId), id] as const,
+  services: (workspaceId: string = 'default') => [...vehicleKeys.all(workspaceId), 'services'] as const,
+  fuel: (workspaceId: string = 'default') => [...vehicleKeys.all(workspaceId), 'fuel'] as const,
+  repairs: (workspaceId: string = 'default') => [...vehicleKeys.all(workspaceId), 'repairs'] as const,
+  pollution: (workspaceId: string = 'default') => [...vehicleKeys.all(workspaceId), 'pollution'] as const,
+  challans: (workspaceId: string = 'default') => [...vehicleKeys.all(workspaceId), 'challans'] as const,
 };
 
-export const useVehicleDashboard = () =>
-  useQuery({ queryKey: vehicleKeys.dashboard(), queryFn: vehicleApi.getDashboard });
+export const useVehicleDashboard = () => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({ queryKey: vehicleKeys.dashboard(workspaceId), queryFn: vehicleApi.getDashboard });
+};
 
-export const useVehicleAnalytics = () =>
-  useQuery({ queryKey: vehicleKeys.analytics(), queryFn: vehicleApi.getAnalytics });
+export const useVehicleAnalytics = () => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({ queryKey: vehicleKeys.analytics(workspaceId), queryFn: vehicleApi.getAnalytics });
+};
 
-export const useVehicles = () =>
-  useQuery({ queryKey: vehicleKeys.vehicles(), queryFn: vehicleApi.getVehicles });
+export const useVehicles = () => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({ queryKey: vehicleKeys.vehicles(workspaceId), queryFn: vehicleApi.getVehicles });
+};
 
-export const useVehicle = (id: string) =>
-  useQuery({ queryKey: vehicleKeys.vehicle(id), queryFn: () => vehicleApi.getVehicleById(id), enabled: !!id });
+export const useVehicle = (id: string) => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({ queryKey: vehicleKeys.vehicle(workspaceId, id), queryFn: () => vehicleApi.getVehicleById(id), enabled: !!id });
+};
 
 export const useCreateVehicle = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useOfflineMutation({
     mutationFn: (data: Partial<IVehicle>) => vehicleApi.createVehicle(data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: vehicleKeys.vehicles() })
+    entityType: 'Vehicle',
+    operationType: 'Create',
+    invalidateQueryKeys: [
+      vehicleKeys.all(workspaceId) as any,
+      vehicleKeys.vehicles(workspaceId) as any,
+      vehicleKeys.dashboard(workspaceId) as any,
+      vehicleKeys.analytics(workspaceId) as any,
+    ],
   });
 };
 
 export const useUpdateVehicle = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useOfflineMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<IVehicle> }) => vehicleApi.updateVehicle(id, data),
-    onSuccess: (res, vars) => {
-      queryClient.invalidateQueries({ queryKey: vehicleKeys.vehicles() });
-      queryClient.invalidateQueries({ queryKey: vehicleKeys.vehicle(vars.id) });
-    }
+    entityType: 'Vehicle',
+    operationType: 'Update',
+    getEntityId: (vars) => vars.id,
+    invalidateQueryKeys: [
+      vehicleKeys.all(workspaceId) as any,
+      vehicleKeys.vehicles(workspaceId) as any,
+      vehicleKeys.dashboard(workspaceId) as any,
+      vehicleKeys.analytics(workspaceId) as any,
+    ],
   });
 };
 
 export const useDeleteVehicle = () => {
   const queryClient = useQueryClient();
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
   return useMutation({
     mutationFn: (id: string) => vehicleApi.deleteVehicle(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: vehicleKeys.vehicles() })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: vehicleKeys.vehicles(workspaceId) })
   });
 };
 
-export const useServiceRecords = (vehicleId?: string) =>
-  useQuery({
-    queryKey: vehicleKeys.services(),
+export const useServiceRecords = (vehicleId?: string) => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({
+    queryKey: vehicleKeys.services(workspaceId),
     queryFn: () => vehicleApi.getServiceRecords().then(records => vehicleId ? records.filter(r => r.vehicle === vehicleId) : records)
   });
+};
 
-export const useFuelLogs = (vehicleId?: string) =>
-  useQuery({
-    queryKey: vehicleKeys.fuel(),
+export const useFuelLogs = (vehicleId?: string) => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({
+    queryKey: vehicleKeys.fuel(workspaceId),
     queryFn: () => vehicleApi.getFuelLogs().then(logs => vehicleId ? logs.filter(l => l.vehicle === vehicleId) : logs)
   });
+};
 
-export const useRepairRecords = (vehicleId?: string) =>
-  useQuery({
-    queryKey: vehicleKeys.repairs(),
+export const useRepairRecords = (vehicleId?: string) => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({
+    queryKey: vehicleKeys.repairs(workspaceId),
     queryFn: () => vehicleApi.getRepairRecords().then(records => vehicleId ? records.filter(r => r.vehicle === vehicleId) : records)
   });
+};
 
-export const usePollutionCertificates = (vehicleId?: string) =>
-  useQuery({
-    queryKey: vehicleKeys.pollution(),
+export const usePollutionCertificates = (vehicleId?: string) => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({
+    queryKey: vehicleKeys.pollution(workspaceId),
     queryFn: () => vehicleApi.getPollutionCertificates().then(certs => vehicleId ? certs.filter(c => c.vehicle === vehicleId) : certs)
   });
+};
 
-export const useChallans = (vehicleId?: string) =>
-  useQuery({
-    queryKey: vehicleKeys.challans(),
+export const useChallans = (vehicleId?: string) => {
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
+  return useQuery({
+    queryKey: vehicleKeys.challans(workspaceId),
     queryFn: () => vehicleApi.getChallans().then(challans => vehicleId ? challans.filter(c => c.vehicle === vehicleId) : challans)
   });
+};
 
 export const useCreateServiceRecord = () => {
   const queryClient = useQueryClient();
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
   return useMutation({
     mutationFn: (data: Partial<IServiceRecord>) => vehicleApi.createServiceRecord(data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: vehicleKeys.services() })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: vehicleKeys.services(workspaceId) })
   });
 };
 
 export const useCreateFuelLog = () => {
   const queryClient = useQueryClient();
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
   return useMutation({
     mutationFn: (data: Partial<IFuelLog>) => vehicleApi.createFuelLog(data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: vehicleKeys.fuel() })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: vehicleKeys.fuel(workspaceId) })
   });
 };
 
 export const useCreateRepairRecord = () => {
   const queryClient = useQueryClient();
+  const workspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
   return useMutation({
     mutationFn: (data: Partial<IRepairRecord>) => vehicleApi.createRepairRecord(data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: vehicleKeys.repairs() })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: vehicleKeys.repairs(workspaceId) })
   });
 };

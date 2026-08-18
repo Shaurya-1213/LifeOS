@@ -34,6 +34,18 @@ export class PromptBuilder {
     if (context.notifications && Object.keys(context.notifications).length > 0) {
       finalPrompt += `- Notifications: ${JSON.stringify(context.notifications)}\n`;
     }
+    if (context.activity && (Array.isArray(context.activity) ? context.activity.length > 0 : Object.keys(context.activity).length > 0)) {
+      finalPrompt += `- Recent Activity History: ${JSON.stringify(context.activity)}\n`;
+    }
+    if (context.intelligence && (context.intelligence.insights?.length > 0 || context.intelligence.recommendations?.length > 0)) {
+      finalPrompt += `- Active Insights & Recommendations: ${JSON.stringify(context.intelligence)}\n`;
+    }
+    if (context.personalization?.topInterests?.length > 0) {
+      finalPrompt += `- User Domain Preferences: ${JSON.stringify(context.personalization.topInterests)}\n`;
+    }
+    if (context.favorites && context.favorites.length > 0) {
+      finalPrompt += `- Pinned Favorites: ${JSON.stringify(context.favorites)}\n`;
+    }
     if (context.explicitEntities && Object.keys(context.explicitEntities).length > 0) {
       finalPrompt += `- Focused Entities: ${JSON.stringify(context.explicitEntities)}\n`;
     }

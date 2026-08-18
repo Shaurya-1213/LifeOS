@@ -11,12 +11,32 @@ export function useWorkflows() {
   });
 }
 
-export function useWorkflowExecutions() {
+export function useWorkflow(id: string) {
   const workspaceId = useActiveWorkspaceStore((state) => state.activeWorkspaceId);
 
   return useQuery({
-    queryKey: ['workflows', workspaceId, 'executions'],
-    queryFn: () => WorkflowEndpoints.getExecutions()
+    queryKey: ['workflows', workspaceId, id],
+    queryFn: () => WorkflowEndpoints.getWorkflow(id),
+    enabled: !!id
+  });
+}
+
+export function useWorkflowExecutions(status?: string) {
+  const workspaceId = useActiveWorkspaceStore((state) => state.activeWorkspaceId);
+
+  return useQuery({
+    queryKey: ['workflows', workspaceId, 'executions', status],
+    queryFn: () => WorkflowEndpoints.getExecutions(status)
+  });
+}
+
+export function useWorkflowExecution(id: string) {
+  const workspaceId = useActiveWorkspaceStore((state) => state.activeWorkspaceId);
+
+  return useQuery({
+    queryKey: ['workflows', workspaceId, 'executions', id],
+    queryFn: () => WorkflowEndpoints.getExecution(id),
+    enabled: !!id
   });
 }
 
@@ -32,7 +52,41 @@ export function useWorkflowTemplates() {
 export function useExecuteWorkflow() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, payload }: { id: string, payload: any }) => WorkflowEndpoints.executeWorkflow(id, payload),
+    mutationFn: ({ id, payload, variables }: { id: string; payload?: any; variables?: any }) =>
+      WorkflowEndpoints.executeWorkflow(id, payload, variables),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['workflows'] })
+  });
+}
+
+export function useToggleWorkflow() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => WorkflowEndpoints.toggleWorkflow(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['workflows'] })
+  });
+}
+
+export function useApproveExecution() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => WorkflowEndpoints.approveExecution(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['workflows'] })
+  });
+}
+
+export function useRejectExecution() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
+      WorkflowEndpoints.rejectExecution(id, reason),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['workflows'] })
+  });
+}
+
+export function useRetryExecution() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => WorkflowEndpoints.retryExecution(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['workflows'] })
   });
 }

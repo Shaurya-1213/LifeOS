@@ -68,7 +68,7 @@ const DEFAULT_WINDOW_MS = 15 * 60 * 1000;
 
 export const standardRateLimiter = new InMemoryRateLimiter(
   getEnvNumber('RATE_LIMIT_STANDARD_WINDOW_MS', DEFAULT_WINDOW_MS),
-  getEnvNumber('RATE_LIMIT_STANDARD_MAX', 100)
+  getEnvNumber('RATE_LIMIT_STANDARD_MAX', process.env.NODE_ENV === 'production' ? 100 : 5000)
 ).middleware;
 
 export const authRateLimiter = new InMemoryRateLimiter(

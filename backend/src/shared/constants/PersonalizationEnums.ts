@@ -24,7 +24,12 @@ export enum SignalType {
   ScreenVisited = 'ScreenVisited',
   QuickActionUsed = 'QuickActionUsed',
   AssistantToolUsed = 'AssistantToolUsed',
-  PreferenceChanged = 'PreferenceChanged'
+  PreferenceChanged = 'PreferenceChanged',
+  ActivityCreated = 'ActivityCreated',
+  ActivityViewed = 'ActivityViewed',
+  FavoriteAdded = 'FavoriteAdded',
+  FavoriteRemoved = 'FavoriteRemoved',
+  TimelineInteracted = 'TimelineInteracted'
 }
 
 export enum AffinityType {

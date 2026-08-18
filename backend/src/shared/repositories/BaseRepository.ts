@@ -43,4 +43,34 @@ export class BaseRepository<T extends IBaseModel> {
       { new: true }
     );
   }
+
+  async archive(id: string, userId?: string): Promise<T | null> {
+    return this.model.findByIdAndUpdate(
+      id,
+      {
+        isArchived: true,
+        archivedAt: new Date(),
+        ...(userId && { updatedBy: userId })
+      } as UpdateQuery<T>,
+      { new: true }
+    );
+  }
+
+  async restore(id: string, userId?: string): Promise<T | null> {
+    return this.model.findByIdAndUpdate(
+      id,
+      {
+        isDeleted: false,
+        deletedAt: null,
+        isArchived: false,
+        archivedAt: null,
+        ...(userId && { updatedBy: userId })
+      } as UpdateQuery<T>,
+      { new: true }
+    );
+  }
+
+  async hardDelete(id: string): Promise<T | null> {
+    return this.model.findByIdAndDelete(id);
+  }
 }

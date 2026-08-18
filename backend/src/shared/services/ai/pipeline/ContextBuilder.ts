@@ -33,7 +33,11 @@ export class ContextBuilder {
       timeline: contextMap['Timeline'] || {},
       notifications: contextMap['Notifications'] || {},
       search: contextMap['Search'] || {},
-      explicitEntities: contextMap['ExplicitEntities'] || {}
-    };
+      explicitEntities: contextMap['ExplicitEntities'] || {},
+      activity: contextMap['Activity'] || [],
+      favorites: contextMap['Favorites'] || [],
+      intelligence: contextMap['Intelligence'] || { insights: [], recommendations: [] },
+      personalization: contextMap['Personalization'] || { topInterests: [] }
+    } as any;
   }
 }

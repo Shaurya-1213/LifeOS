@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Switch } from 'react-native';
 import { EntityForm, EntityField } from '@/shared/components/entity';
 import { useDocument, useCreateDocument, useUpdateDocument, useDocumentCategories } from '../api/hooks';
@@ -6,6 +6,8 @@ import { RootLayout } from '@/shared/components/RootLayout';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { DocumentType, OwnerType, SecurityLevel } from '../types';
+import { useToastStore } from '@/shared/components/feedback/FeedbackToast';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 
 export function DocumentFormScreen() {
   const route = useRoute<any>();
@@ -13,6 +15,7 @@ export function DocumentFormScreen() {
   const isEditing = !!id;
   const navigation = useNavigation<any>();
   const { theme } = useAppTheme();
+  const showToast = useToastStore((s) => s.showToast);
 
   const { data: doc } = useDocument(id);
   const { data: categories } = useDocumentCategories();
@@ -31,6 +34,23 @@ export function DocumentFormScreen() {
   const [favorite, setFavorite] = useState(false);
   const [tags, setTags] = useState('');
   const [notes, setNotes] = useState('');
+  const [validationError, setValidationError] = useState('');
+
+  const initialValuesRef = useRef({
+    title: '',
+    documentType: DocumentType.Identity,
+    selectedCategory: '',
+    notes: '',
+  });
+
+  const isDirty =
+    title.trim() !== initialValuesRef.current.title ||
+    documentType !== initialValuesRef.current.documentType ||
+    selectedCategory !== initialValuesRef.current.selectedCategory ||
+    notes.trim() !== initialValuesRef.current.notes;
+
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+  useUnsavedChanges({ isDirty: isDirty && !isSubmitting });
 
   useEffect(() => {
     if (categories && categories.length > 0 && !selectedCategory) {
@@ -52,26 +72,36 @@ export function DocumentFormScreen() {
       setFavorite(doc.favorite || false);
       setTags((doc.tags || []).join(', '));
       setNotes(doc.notes || '');
+      initialValuesRef.current = {
+        title: doc.title || '',
+        documentType: doc.documentType || DocumentType.Identity,
+        selectedCategory: doc.category || '',
+        notes: doc.notes || '',
+      };
     }
   }, [doc]);
 
   const handleSubmit = async () => {
-    if (!title.trim()) return;
+    if (!title.trim()) {
+      setValidationError('Document title is required');
+      showToast('Document title is required', 'warning');
+      return;
+    }
 
-    // Use selected category or fallback
-    const categoryId = selectedCategory || (categories && categories.length > 0 ? categories[0]._id : '600000000000000000000001');
-    const validOwnerId = ownerId.trim() || '600000000000000000000001';
+    setValidationError('');
+
+    const categoryId = selectedCategory || (categories && categories.length > 0 ? categories[0]._id : undefined);
 
     const payload: any = {
       title: title.trim(),
       documentType,
-      category: categoryId,
       ownerType,
-      ownerId: validOwnerId,
       securityLevel,
       favorite,
     };
 
+    if (categoryId) payload.category = categoryId;
+    if (ownerId.trim()) payload.ownerId = ownerId.trim();
     if (documentNumber.trim()) payload.documentNumber = documentNumber.trim();
     if (issuingAuthority.trim()) payload.issuingAuthority = issuingAuthority.trim();
     if (issueDate.trim()) payload.issueDate = issueDate.trim();
@@ -81,28 +111,39 @@ export function DocumentFormScreen() {
     try {
       if (isEditing) {
         await updateMutation.mutateAsync({ id, data: payload });
+        showToast('Document updated successfully', 'success');
       } else {
         await createMutation.mutateAsync(payload);
+        showToast('Document created successfully', 'success');
       }
       navigation.goBack();
-    } catch (e) {
-      // Handled by EntityForm
+    } catch (e: any) {
+      const msg = e?.response?.data?.message || e?.message || 'Failed to save document';
+      setValidationError(msg);
+      showToast(msg, 'error');
     }
   };
 
-  const DocumentTypeOptions = Object.values(DocumentType).slice(0, 8); // Top 8 common ones for quick chips
-  const OwnerTypeOptions = Object.values(OwnerType);
+  const formError = validationError || (createMutation.error as any)?.message || (updateMutation.error as any)?.message;
+
+  const DocumentTypeOptions = Object.values(DocumentType).slice(0, 8);
   const SecurityLevelOptions = Object.values(SecurityLevel);
 
   return (
     <RootLayout scrollable={false}>
       <EntityForm
         onSubmit={handleSubmit}
-        isSubmitting={createMutation.isPending || updateMutation.isPending}
-        error={createMutation.error || updateMutation.error}
+        isSubmitting={isSubmitting}
+        error={formError}
         submitLabel={isEditing ? 'Save Changes' : 'Upload Document'}
       >
-        <EntityField label="Document Title *" value={title} onChangeText={setTitle} placeholder="e.g. Passport, Tax Return 2025" />
+        <EntityField
+          label="Document Title *"
+          value={title}
+          onChangeText={setTitle}
+          placeholder="e.g. Passport, Tax Return 2025"
+          editable={!isSubmitting}
+        />
 
         <View style={styles.pickerSection}>
           <Text style={[styles.label, { color: theme.colors.text }]}>Document Type *</Text>
@@ -110,6 +151,7 @@ export function DocumentFormScreen() {
             {DocumentTypeOptions.map(opt => (
               <TouchableOpacity
                 key={opt}
+                disabled={isSubmitting}
                 style={[
                   styles.chip,
                   { borderColor: theme.colors.border },
@@ -125,11 +167,12 @@ export function DocumentFormScreen() {
 
         {categories && categories.length > 0 && (
           <View style={styles.pickerSection}>
-            <Text style={[styles.label, { color: theme.colors.text }]}>Category *</Text>
+            <Text style={[styles.label, { color: theme.colors.text }]}>Category</Text>
             <View style={styles.chipsRow}>
               {categories.map(cat => (
                 <TouchableOpacity
                   key={cat._id}
+                  disabled={isSubmitting}
                   style={[
                     styles.chip,
                     { borderColor: theme.colors.border },
@@ -150,6 +193,7 @@ export function DocumentFormScreen() {
             {SecurityLevelOptions.map(opt => (
               <TouchableOpacity
                 key={opt}
+                disabled={isSubmitting}
                 style={[
                   styles.chip,
                   { borderColor: theme.colors.border },
@@ -163,17 +207,48 @@ export function DocumentFormScreen() {
           </View>
         </View>
 
-        <EntityField label="Document Number / Identifier" value={documentNumber} onChangeText={setDocumentNumber} placeholder="e.g. AB123456" />
-        <EntityField label="Issuing Authority" value={issuingAuthority} onChangeText={setIssuingAuthority} placeholder="e.g. Govt of India, DMV" />
-        <EntityField label="Issue Date (YYYY-MM-DD)" value={issueDate} onChangeText={setIssueDate} placeholder="2025-01-15" />
+        <EntityField
+          label="Document Number / Identifier"
+          value={documentNumber}
+          onChangeText={setDocumentNumber}
+          placeholder="e.g. AB123456"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Issuing Authority"
+          value={issuingAuthority}
+          onChangeText={setIssuingAuthority}
+          placeholder="e.g. Govt of India, DMV"
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Issue Date (YYYY-MM-DD)"
+          value={issueDate}
+          onChangeText={setIssueDate}
+          placeholder="2025-01-15"
+          editable={!isSubmitting}
+        />
 
         <View style={styles.switchRow}>
           <Text style={[styles.switchLabel, { color: theme.colors.text }]}>Mark as Favorite</Text>
-          <Switch value={favorite} onValueChange={setFavorite} />
+          <Switch value={favorite} onValueChange={setFavorite} disabled={isSubmitting} />
         </View>
 
-        <EntityField label="Tags (comma-separated)" value={tags} onChangeText={setTags} placeholder="Personal, Official, Finance..." />
-        <EntityField label="Notes" value={notes} onChangeText={setNotes} placeholder="Additional details..." multiline />
+        <EntityField
+          label="Tags (comma-separated)"
+          value={tags}
+          onChangeText={setTags}
+          placeholder="Personal, Official, Finance..."
+          editable={!isSubmitting}
+        />
+        <EntityField
+          label="Notes"
+          value={notes}
+          onChangeText={setNotes}
+          placeholder="Additional details..."
+          multiline
+          editable={!isSubmitting}
+        />
       </EntityForm>
     </RootLayout>
   );

@@ -32,11 +32,16 @@ export const mockLogin = (req: Request, res: Response) => {
 };
 
 export const getMe = (req: any, res: Response) => {
+  const userId = req.user?.id;
+  if (!userId) {
+    return sendResponse({ res, status: 401, success: false, message: 'Authentication required' });
+  }
+
   return sendResponse({
     res,
     message: 'User profile retrieved',
     data: {
-      id: req.user?.id || 'mock_user_id_12345',
+      id: userId,
       email: 'admin@lifeos.com',
       name: 'Admin User',
       role: 'admin'
