@@ -41,11 +41,20 @@ import { runSecurityAuditTests } from './e2e/security_audit.e2e';
 import { runProductionSecurityTests } from './e2e/production_security.e2e';
 import { runOperationalControlsTests } from './e2e/operational_controls.e2e';
 
+// Sprint 45 Product Completeness & Cross-Domain Integration Suites
+import { runProductCompletenessTests } from './e2e/product_completeness.e2e';
+import { runCrossDomainPipelineTests } from './e2e/cross_domain_pipeline.e2e';
+import { runLifecycleConsistencyTests } from './e2e/lifecycle_consistency.e2e';
+import { runSearchNavigationTests } from './e2e/search_navigation.e2e';
+import { runSyncCompletenessTests } from './e2e/sync_completeness.e2e';
+import { runAiProductContextTests } from './e2e/ai_product_context.e2e';
+import { runArchitectureHygieneTests } from './e2e/architecture_hygiene.e2e';
+
 import { request, TestResult } from './utils';
 
 async function main() {
   console.log('===============================================================');
-  console.log(' LifeOS Sprint 44 — Production Readiness & Disaster Recovery   ');
+  console.log(' LifeOS Sprint 45 — Product Completeness & Integration Audit   ');
   console.log('===============================================================\n');
 
   const allResults: TestResult[] = [];
@@ -239,6 +248,41 @@ async function main() {
     console.log('▶ Running Automation Operational Controls & Lifecycle E2E Tests (Sprint 44)...');
     const opCtrlResults = await runOperationalControlsTests(token);
     allResults.push(...opCtrlResults);
+
+    // Suite 37: Product Completeness & Domain Contracts (Sprint 45)
+    console.log('▶ Running Product Completeness & Domain Contracts E2E Tests (Sprint 45)...');
+    const compResults = await runProductCompletenessTests(token);
+    allResults.push(...compResults);
+
+    // Suite 38: Cross-Domain Pipeline & Event Flow (Sprint 45)
+    console.log('▶ Running Cross-Domain Pipeline & Event Flow E2E Tests (Sprint 45)...');
+    const pipeResults = await runCrossDomainPipelineTests(token);
+    allResults.push(...pipeResults);
+
+    // Suite 39: Lifecycle Consistency (Sprint 45)
+    console.log('▶ Running Lifecycle Consistency Across Domains E2E Tests (Sprint 45)...');
+    const lifeConsistResults = await runLifecycleConsistencyTests(token);
+    allResults.push(...lifeConsistResults);
+
+    // Suite 40: Search & Deep-Link Navigation (Sprint 45)
+    console.log('▶ Running Search & Deep-Link Navigation E2E Tests (Sprint 45)...');
+    const searchNavResults = await runSearchNavigationTests(token);
+    allResults.push(...searchNavResults);
+
+    // Suite 41: Sync Completeness (Sprint 45)
+    console.log('▶ Running Sync Completeness Across Mutable Domains E2E Tests (Sprint 45)...');
+    const syncCompResults = await runSyncCompletenessTests(token);
+    allResults.push(...syncCompResults);
+
+    // Suite 42: AI Product Context & Safety (Sprint 45)
+    console.log('▶ Running AI Product Context & Safety Boundaries E2E Tests (Sprint 45)...');
+    const aiProdResults = await runAiProductContextTests(token);
+    allResults.push(...aiProdResults);
+
+    // Suite 43: Architecture Hygiene & Platform Health (Sprint 45)
+    console.log('▶ Running Architecture Hygiene & Platform Health E2E Tests (Sprint 45)...');
+    const archHygieneResults = await runArchitectureHygieneTests(token);
+    allResults.push(...archHygieneResults);
   }
 
   // Summary
@@ -263,7 +307,7 @@ async function main() {
   console.log('---------------------------------------------------------------');
 
   if (failedCount === 0) {
-    console.log('\n🎉 All LifeOS Sprint 44 Production Readiness & Full Regression tests passed successfully!\n');
+    console.log('\n🎉 All LifeOS Sprint 45 Product Completeness & Integration tests passed successfully!\n');
     process.exit(0);
   } else {
     console.error(`\n💥 ${failedCount} test(s) failed.\n`);

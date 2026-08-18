@@ -449,12 +449,19 @@ export const getOperationalStatus = async (req: Request, res: Response) => {
 
 export const setOperationalStatus = async (req: Request, res: Response) => {
   try {
-    const { globalState, workspaceId, workspaceState } = req.body;
+    const { globalState, workspaceId, workspaceState, clearOverrides } = req.body;
+    if (clearOverrides) {
+      AutomationControlService.getInstance().reset();
+    }
     if (globalState) {
       AutomationControlService.getInstance().setGlobalState(globalState);
     }
-    if (workspaceId && workspaceState) {
-      AutomationControlService.getInstance().setWorkspaceState(workspaceId, workspaceState);
+    if (workspaceId) {
+      if (workspaceState) {
+        AutomationControlService.getInstance().setWorkspaceState(workspaceId, workspaceState);
+      } else {
+        AutomationControlService.getInstance().clearWorkspaceOverride(workspaceId);
+      }
     }
     const updated = AutomationControlService.getInstance().getStatus();
     res.status(200).json({ success: true, data: updated });

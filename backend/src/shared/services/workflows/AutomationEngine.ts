@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { WorkflowModel } from '../../../modules/workflows/models/Workflow';
 import { WorkflowExecutionModel, IWorkflowExecution } from '../../../modules/workflows/models/WorkflowExecution';
 import { ActionResolver } from './ActionResolver';
@@ -49,9 +50,13 @@ export class AutomationEngine {
     if (!controlCheck.allowed) {
       const errorMsg = controlCheck.reason || 'Automation execution disallowed by operational status';
       const executionId = `exec_${Date.now()}_${uuidv4().substring(0, 8)}`;
+      let parsedWfId: any = workflowId;
+      try {
+        parsedWfId = new mongoose.Types.ObjectId(workflowId);
+      } catch {}
       const rejectedExecution = await WorkflowExecutionModel.create({
         executionId,
-        workflowId,
+        workflowId: parsedWfId,
         userId,
         workspaceId,
         status: 'FAILED',

@@ -61,7 +61,7 @@ export async function runOperationalControlsTests(token: string): Promise<TestRe
       method: 'POST',
       token,
       workspaceId: ws,
-      body: { globalState: 'PAUSED' }
+      body: { clearOverrides: true, globalState: 'PAUSED' }
     });
 
     // Attempt execute
@@ -86,7 +86,7 @@ export async function runOperationalControlsTests(token: string): Promise<TestRe
       method: 'POST',
       token,
       workspaceId: ws,
-      body: { globalState: 'DRAINING' }
+      body: { clearOverrides: true, globalState: 'DRAINING' }
     });
 
     // Attempt execute
@@ -111,7 +111,7 @@ export async function runOperationalControlsTests(token: string): Promise<TestRe
       method: 'POST',
       token,
       workspaceId: ws,
-      body: { globalState: 'ENABLED' }
+      body: { clearOverrides: true, globalState: 'ENABLED' }
     });
 
     // Execute
@@ -161,14 +161,14 @@ export async function runOperationalControlsTests(token: string): Promise<TestRe
       token,
       workspaceId: ws,
       body: {
-        globalState: 'ENABLED',
-        workspaceId: ws,
-        workspaceState: 'ENABLED'
+        clearOverrides: true,
+        globalState: 'ENABLED'
       }
     });
 
     await assert(resetRes.status === 200, 'Reset succeeded');
     await assert(resetRes.data?.data?.globalState === 'ENABLED', 'Expected global ENABLED');
+    await assert(Object.keys(resetRes.data?.data?.workspaceOverrides || {}).length === 0, 'Overrides cleared');
   });
 
   return results;
