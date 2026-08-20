@@ -1,3 +1,4 @@
+import { QueryProfiler } from './core/database/QueryProfiler';
 import { PermissionRegistry } from './shared/services/security/PermissionRegistry';
 import { RoleModel } from './modules/security/models/Role';
 import { RoleAssignmentModel } from './modules/security/models/RoleAssignment';
@@ -52,6 +53,9 @@ import { WorkflowSchedulerService } from './shared/services/workflows/WorkflowSc
 export async function bootstrap() {
   try {
     console.log('Starting bootstrap process...');
+
+    // 0. Initialize Database Query Profiler Hooks
+    QueryProfiler.getInstance().initializeMongooseHooks();
 
     // 1. Register Standard Permissions
     const permissionRegistry = PermissionRegistry.getInstance();
@@ -154,6 +158,15 @@ export async function bootstrap() {
     const { NotificationFactory } = require('./shared/services/notifications/NotificationFactory');
     NotificationFactory.initializeEventBusListeners();
     console.log('Notification EventBus Listeners initialized');
+
+    // 12. Register Sync Providers
+    const { SyncProviderRegistry } = require('./shared/services/sync/SyncProviderRegistry');
+    const { TravelSyncProvider } = require('./modules/travel/services/TravelSyncProvider');
+    const { FinanceSyncProvider } = require('./modules/finance/services/FinanceSyncProvider');
+    const syncRegistry = SyncProviderRegistry.getInstance();
+    syncRegistry.register(new TravelSyncProvider());
+    syncRegistry.register(new FinanceSyncProvider());
+    console.log('Sync Providers registered successfully');
 
     console.log('Bootstrap completed successfully.');
   } catch (error) {

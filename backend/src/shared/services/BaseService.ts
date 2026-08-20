@@ -17,6 +17,10 @@ export class BaseService<T extends IBaseModel> {
     return this.repository.findAll(filter);
   }
 
+  async getAllWithPagination(filter: any = {}, options: { limit?: number; skip?: number; sort?: any } = {}): Promise<T[]> {
+    return this.repository.findWithPagination(filter, options);
+  }
+
   async update(id: string, update: UpdateQuery<T>): Promise<T | null> {
     return this.repository.updateById(id, update);
   }

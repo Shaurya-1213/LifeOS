@@ -20,7 +20,7 @@ const SyncLogSchema = new Schema<ISyncLog>({
   completedAt: { type: Date }
 });
 
-SyncLogSchema.index({ userId: 1 });
+SyncLogSchema.index({ userId: 1, startedAt: -1 });
 SyncLogSchema.index({ status: 1 });
 
 export const SyncLogModel = mongoose.model<ISyncLog>('SyncLog', SyncLogSchema);

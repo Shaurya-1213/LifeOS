@@ -42,8 +42,8 @@ export class ActivityRepository extends BaseRepository<IActivity> {
       if (options.endDate) filter.createdAt.$lte = options.endDate;
     }
 
-    const limit = options.limit || 50;
-    const skip = options.skip || 0;
+    const limit = Math.max(1, Math.min(options.limit || 50, 100));
+    const skip = Math.max(0, options.skip || 0);
 
     return this.model
       .find(filter)

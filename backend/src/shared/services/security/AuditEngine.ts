@@ -46,7 +46,12 @@ export class AuditEngine implements IAuditProvider {
   }
 
   async getEvents(filter: any = {}): Promise<AuditEvent[]> {
-    return AuditLogModel.find({ ...filter, isDeleted: false }).sort({ timestamp: -1 }).lean();
+    const limit = Math.max(1, Math.min(filter.limit || 50, 100));
+    const skip = Math.max(0, filter.skip || 0);
+    const queryFilter = { ...filter, isDeleted: false };
+    delete queryFilter.limit;
+    delete queryFilter.skip;
+    return AuditLogModel.find(queryFilter).sort({ timestamp: -1 }).skip(skip).limit(limit).lean();
   }
 
   private sanitizeMetadata(metadata: any): any {

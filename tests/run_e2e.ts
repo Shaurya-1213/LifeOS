@@ -50,11 +50,42 @@ import { runSyncCompletenessTests } from './e2e/sync_completeness.e2e';
 import { runAiProductContextTests } from './e2e/ai_product_context.e2e';
 import { runArchitectureHygieneTests } from './e2e/architecture_hygiene.e2e';
 
+// Sprint 46 Performance, Scalability & Load Engineering Suites
+import { runPerformanceBaselineTests } from './e2e/performance_baseline.e2e';
+import { runDatabasePerformanceTests } from './e2e/database_performance.e2e';
+import { runAutomationLoadTests } from './e2e/automation_load.e2e';
+import { runSyncLoadTests } from './e2e/sync_load.e2e';
+import { runIntelligenceLoadTests } from './e2e/intelligence_load.e2e';
+import { runConcurrencyTests } from './e2e/concurrency.e2e';
+import { runResourceStabilityTests } from './e2e/resource_stability.e2e';
+
+// Sprint 47 End-to-End Product Experience & User Journey Suites
+import { runOnboardingJourneyTests } from './e2e/onboarding_journey.e2e';
+import { runWorkspaceJourneyTests } from './e2e/workspace_journey.e2e';
+import { runDomainJourneyTests } from './e2e/domain_journey.e2e';
+import { runSearchNavigationJourneyTests } from './e2e/search_navigation_journey.e2e';
+import { runCommandCenterJourneyTests } from './e2e/command_center_journey.e2e';
+import { runIntelligenceActionJourneyTests } from './e2e/intelligence_action_journey.e2e';
+import { runAutomationUserJourneyTests } from './e2e/automation_user_journey.e2e';
+import { runNotificationActionJourneyTests } from './e2e/notification_action_journey.e2e';
+import { runOfflineUserJourneyTests } from './e2e/offline_user_journey.e2e';
+import { runAiUserJourneyTests } from './e2e/ai_user_journey.e2e';
+import { runErrorRecoveryJourneyTests } from './e2e/error_recovery_journey.e2e';
+import { runNavigationGraphTests } from './e2e/navigation_graph.e2e';
+import { runAccessibilityBehaviorTests } from './e2e/accessibility_behavior.e2e';
+
+// Sprint 48 Personal Product Completeness Suites
+import { runPersonalCompletenessTests } from './e2e/personal_completeness.e2e';
+import { runDailyWorkflowsTests } from './e2e/daily_workflows.e2e';
+import { runCrossDomainPersonalTests } from './e2e/cross_domain_personal.e2e';
+import { runAiPersonalCapabilitiesTests } from './e2e/ai_personal_capabilities.e2e';
+import { runAutomationOpportunitiesTests } from './e2e/automation_opportunities.e2e';
+
 import { request, TestResult } from './utils';
 
 async function main() {
   console.log('===============================================================');
-  console.log(' LifeOS Sprint 45 — Product Completeness & Integration Audit   ');
+  console.log(' LifeOS Sprint 48 — Deep Personal Product Completeness Audit   ');
   console.log('===============================================================\n');
 
   const allResults: TestResult[] = [];
@@ -283,6 +314,131 @@ async function main() {
     console.log('▶ Running Architecture Hygiene & Platform Health E2E Tests (Sprint 45)...');
     const archHygieneResults = await runArchitectureHygieneTests(token);
     allResults.push(...archHygieneResults);
+
+    // Suite 44: Performance Baseline & Latency Budgets (Sprint 46)
+    console.log('▶ Running Performance Baseline & Latency Budgets E2E Tests (Sprint 46)...');
+    const perfResults = await runPerformanceBaselineTests(token);
+    allResults.push(...perfResults);
+
+    // Suite 45: Database Performance & Query Profiling (Sprint 46)
+    console.log('▶ Running Database Performance & Query Profiling E2E Tests (Sprint 46)...');
+    const dbPerfResults = await runDatabasePerformanceTests(token);
+    allResults.push(...dbPerfResults);
+
+    // Suite 46: Automation Engine Load & Scalability (Sprint 46)
+    console.log('▶ Running Automation Engine Load & Scalability E2E Tests (Sprint 46)...');
+    const autoLoadResults = await runAutomationLoadTests(token);
+    allResults.push(...autoLoadResults);
+
+    // Suite 47: Sync Engine Load & Conflict Throughput (Sprint 46)
+    console.log('▶ Running Sync Engine Load & Conflict Throughput E2E Tests (Sprint 46)...');
+    const syncLoadResults = await runSyncLoadTests(token);
+    allResults.push(...syncLoadResults);
+
+    // Suite 48: Intelligence & Personalization Load (Sprint 46)
+    console.log('▶ Running Intelligence & Personalization Load E2E Tests (Sprint 46)...');
+    const intLoadResults = await runIntelligenceLoadTests(token);
+    allResults.push(...intLoadResults);
+
+    // Suite 49: Concurrency & Optimistic Locking (Sprint 46)
+    console.log('▶ Running Concurrency, Race Conditions & Optimistic Locking E2E Tests (Sprint 46)...');
+    const concResults = await runConcurrencyTests(token);
+    allResults.push(...concResults);
+
+    // Suite 50: Resource & Memory Stability (Sprint 46)
+    console.log('▶ Running Resource & Memory Stability E2E Tests (Sprint 46)...');
+    const resourceResults = await runResourceStabilityTests(token);
+    allResults.push(...resourceResults);
+
+    // Suite 51: Onboarding & Authentication Journey (Sprint 47)
+    console.log('▶ Running Onboarding & Authentication User Journey E2E Tests (Sprint 47)...');
+    const onboardResults = await runOnboardingJourneyTests(token);
+    allResults.push(...onboardResults);
+
+    // Suite 52: Workspace Lifecycle Journey (Sprint 47)
+    console.log('▶ Running Workspace Lifecycle & Multi-Context Journey E2E Tests (Sprint 47)...');
+    const wsJourneyResults = await runWorkspaceJourneyTests(token);
+    allResults.push(...wsJourneyResults);
+
+    // Suite 53: Core Domain Journeys & Capability Matrix (Sprint 47)
+    console.log('▶ Running Core Domain Journeys & Capability Matrix E2E Tests (Sprint 47)...');
+    const domJourneyResults = await runDomainJourneyTests(token);
+    allResults.push(...domJourneyResults);
+
+    // Suite 54: Search, Deep-Link & Navigation Journey (Sprint 47)
+    console.log('▶ Running Search, Deep-Link & Navigation Journey E2E Tests (Sprint 47)...');
+    const searchNavJourneyResults = await runSearchNavigationJourneyTests(token);
+    allResults.push(...searchNavJourneyResults);
+
+    // Suite 55: Command Center 3.3 Operating Surface (Sprint 47)
+    console.log('▶ Running Command Center 3.3 Operating Surface Journey E2E Tests (Sprint 47)...');
+    const ccJourneyResults = await runCommandCenterJourneyTests(token);
+    allResults.push(...ccJourneyResults);
+
+    // Suite 56: Intelligence to Recommendation & Action (Sprint 47)
+    console.log('▶ Running Intelligence to Recommendation & Action Journey E2E Tests (Sprint 47)...');
+    const intActionJourneyResults = await runIntelligenceActionJourneyTests(token);
+    allResults.push(...intActionJourneyResults);
+
+    // Suite 57: Automation User Journey & Multi-Step Engine (Sprint 47)
+    console.log('▶ Running Automation User Journey & Multi-Step Engine E2E Tests (Sprint 47)...');
+    const autoUserJourneyResults = await runAutomationUserJourneyTests(token);
+    allResults.push(...autoUserJourneyResults);
+
+    // Suite 58: Notification to Action & Completion (Sprint 47)
+    console.log('▶ Running Notification to Action & Completion Journey E2E Tests (Sprint 47)...');
+    const notifActionJourneyResults = await runNotificationActionJourneyTests(token);
+    allResults.push(...notifActionJourneyResults);
+
+    // Suite 59: Offline Resilience & Mutation Queue (Sprint 47)
+    console.log('▶ Running Offline Resilience, Mutation Queue & Sync Journey E2E Tests (Sprint 47)...');
+    const offlineJourneyResults = await runOfflineUserJourneyTests(token);
+    allResults.push(...offlineJourneyResults);
+
+    // Suite 60: AI Assistant Product Journey & Safety (Sprint 47)
+    console.log('▶ Running AI Assistant Product Journey & Safety Boundaries E2E Tests (Sprint 47)...');
+    const aiUserJourneyResults = await runAiUserJourneyTests(token);
+    allResults.push(...aiUserJourneyResults);
+
+    // Suite 61: Error Handling, Lifecycle & Recovery (Sprint 47)
+    console.log('▶ Running Error Handling, Lifecycle & Recovery Journey E2E Tests (Sprint 47)...');
+    const errRecoveryResults = await runErrorRecoveryJourneyTests(token);
+    allResults.push(...errRecoveryResults);
+
+    // Suite 62: Navigation Graph & Operational Routing (Sprint 47)
+    console.log('▶ Running Navigation Graph & Operational Routing E2E Tests (Sprint 47)...');
+    const navGraphResults = await runNavigationGraphTests(token);
+    allResults.push(...navGraphResults);
+
+    // Suite 63: Functional Accessibility & Semantics (Sprint 47)
+    console.log('▶ Running Functional Accessibility & Semantics Behavior E2E Tests (Sprint 47)...');
+    const a11yResults = await runAccessibilityBehaviorTests(token);
+    allResults.push(...a11yResults);
+
+    // Suite 64: Personal Product Completeness (Sprint 48)
+    console.log('▶ Running Personal Product Completeness E2E Tests (Sprint 48)...');
+    const personalCompResults = await runPersonalCompletenessTests(token);
+    allResults.push(...personalCompResults);
+
+    // Suite 65: Real-Life Daily Workflows (Sprint 48)
+    console.log('▶ Running Real-Life Daily Workflows E2E Tests (Sprint 48)...');
+    const dailyWorkflowResults = await runDailyWorkflowsTests(token);
+    allResults.push(...dailyWorkflowResults);
+
+    // Suite 66: Cross-Domain Personal Workflows (Sprint 48)
+    console.log('▶ Running Cross-Domain Personal Workflows E2E Tests (Sprint 48)...');
+    const crossDomainResults = await runCrossDomainPersonalTests(token);
+    allResults.push(...crossDomainResults);
+
+    // Suite 67: AI Personal Capabilities (Sprint 48)
+    console.log('▶ Running AI Personal Capabilities E2E Tests (Sprint 48)...');
+    const aiPersonalResults = await runAiPersonalCapabilitiesTests(token);
+    allResults.push(...aiPersonalResults);
+
+    // Suite 68: Personal Automation Opportunities (Sprint 48)
+    console.log('▶ Running Personal Automation Opportunities E2E Tests (Sprint 48)...');
+    const autoPersonalResults = await runAutomationOpportunitiesTests(token);
+    allResults.push(...autoPersonalResults);
   }
 
   // Summary

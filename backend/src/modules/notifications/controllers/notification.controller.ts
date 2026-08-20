@@ -26,11 +26,11 @@ export const getNotifications = async (req: Request, res: Response) => {
       filter.status = status;
     }
 
-    if (provider) {
-      filter.providerName = provider;
-    }
+    const rawLimit = req.query.limit ? parseInt(req.query.limit as string, 10) : 50;
+    const limit = Math.max(1, Math.min(rawLimit, 100));
+    const skip = req.query.skip ? Math.max(0, parseInt(req.query.skip as string, 10)) : 0;
 
-    const notifications = await NotificationModel.find(filter).sort({ scheduledFor: -1 }).limit(50);
+    const notifications = await NotificationModel.find(filter).sort({ scheduledFor: -1 }).skip(skip).limit(limit);
     res.status(200).json({ success: true, data: notifications });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });

@@ -43,5 +43,7 @@ applyBaseSchema(ActivitySchema);
 
 // Compound index for efficient user/workspace timeline queries
 ActivitySchema.index({ userId: 1, workspaceId: 1, createdAt: -1 });
+ActivitySchema.index({ workspaceId: 1, createdAt: -1 });
+ActivitySchema.index({ workspaceId: 1, action: 1, createdAt: -1 });
 
 export const ActivityModel = mongoose.model<IActivity>('Activity', ActivitySchema);

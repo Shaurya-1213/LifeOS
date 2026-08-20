@@ -26,6 +26,7 @@ EntityRegistry.getInstance().registerSearchProvider('Finance', financeSearchProv
 router.use(requireAuth);
 
 router.get('/analytics', getFinanceAnalytics);
+router.get('/summary', getFinanceAnalytics);
 
 router.get('/categories', expenseCategoryController.getAll);
 router.post('/categories', validateRequest(createExpenseCategorySchema), expenseCategoryController.create);

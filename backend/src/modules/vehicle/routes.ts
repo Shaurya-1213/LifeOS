@@ -104,6 +104,12 @@ router.get('/:id', vehicleController.getById);
 router.put('/:id', validateRequest(vehicleSchema), vehicleController.update);
 router.delete('/:id', vehicleController.delete);
 
+router.post('/vehicle', validateRequest(vehicleSchema), vehicleController.create);
+router.get('/vehicle', vehicleController.getAll);
+router.get('/vehicle/:id', vehicleController.getById);
+router.put('/vehicle/:id', validateRequest(vehicleSchema), vehicleController.update);
+router.delete('/vehicle/:id', vehicleController.delete);
+
 // Service Record
 router.post('/service', validateRequest(serviceRecordSchema), serviceRecordController.create);
 router.get('/service', serviceRecordController.getAll);

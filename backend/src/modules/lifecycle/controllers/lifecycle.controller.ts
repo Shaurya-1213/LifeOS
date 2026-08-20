@@ -261,11 +261,12 @@ export class LifecycleController {
       }
 
       results.sort((a, b) => new Date(b.deletedAt).getTime() - new Date(a.deletedAt).getTime());
+      const boundedResults = results.slice(0, 100);
 
       return sendResponse({
         res,
         message: 'Recently deleted entities fetched successfully',
-        data: results,
+        data: boundedResults,
       });
     } catch (error: any) {
       return sendResponse({ res, status: 500, success: false, message: error.message });

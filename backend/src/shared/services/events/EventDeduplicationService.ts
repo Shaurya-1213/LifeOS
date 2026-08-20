@@ -2,10 +2,15 @@ export class EventDeduplicationService {
   private static instance: EventDeduplicationService;
   private processedEvents: Map<string, number> = new Map();
   private readonly defaultTtlMs: number = 15 * 60 * 1000; // 15 minutes TTL
+  private readonly maxCapacity: number = 10000; // Hard memory bound
+  private cleanupTimer: NodeJS.Timeout | null = null;
 
   private constructor() {
     // Periodic cleanup of expired event entries every 5 minutes
-    setInterval(() => this.cleanup(), 5 * 60 * 1000);
+    this.cleanupTimer = setInterval(() => this.cleanup(), 5 * 60 * 1000);
+    if (this.cleanupTimer.unref) {
+      this.cleanupTimer.unref();
+    }
   }
 
   public static getInstance(): EventDeduplicationService {
@@ -30,9 +35,21 @@ export class EventDeduplicationService {
       return true; // Duplicate event
     }
 
+    if (this.processedEvents.size >= this.maxCapacity) {
+      // Evict oldest entry
+      const firstKey = this.processedEvents.keys().next().value;
+      if (firstKey) {
+        this.processedEvents.delete(firstKey);
+      }
+    }
+
     // Register event
     this.processedEvents.set(eventId, now + (ttlMs || this.defaultTtlMs));
     return false;
+  }
+
+  public getCacheSize(): number {
+    return this.processedEvents.size;
   }
 
   /**

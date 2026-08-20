@@ -99,6 +99,12 @@ router.get('/idea/:id', ideaController.getById);
 router.put('/idea/:id', validateRequest(businessIdeaSchema), ideaController.update);
 router.delete('/idea/:id', ideaController.delete);
 
+router.post('/ideas', validateRequest(businessIdeaSchema), ideaController.create);
+router.get('/ideas', ideaController.getAll);
+router.get('/ideas/:id', ideaController.getById);
+router.put('/ideas/:id', validateRequest(businessIdeaSchema), ideaController.update);
+router.delete('/ideas/:id', ideaController.delete);
+
 // Client
 router.post('/client', validateRequest(clientSchema), clientController.create);
 router.get('/client', clientController.getAll);

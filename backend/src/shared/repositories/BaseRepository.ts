@@ -17,11 +17,19 @@ export class BaseRepository<T extends IBaseModel> {
   }
 
   async findAll(filter: any = {}): Promise<T[]> {
-    return this.model.find(filter);
+    return this.model.find(filter).limit(100);
   }
 
   async findWithLimit(filter: any, limit: number): Promise<T[]> {
-    return this.model.find(filter).limit(limit);
+    const safeLimit = Math.max(1, Math.min(limit || 50, 100));
+    return this.model.find(filter).limit(safeLimit);
+  }
+
+  async findWithPagination(filter: any = {}, options: { limit?: number; skip?: number; sort?: any } = {}): Promise<T[]> {
+    const limit = Math.max(1, Math.min(options.limit || 50, 100));
+    const skip = Math.max(0, options.skip || 0);
+    const sort = options.sort || { createdAt: -1 };
+    return this.model.find(filter).sort(sort).skip(skip).limit(limit);
   }
 
   async count(filter: any = {}): Promise<number> {

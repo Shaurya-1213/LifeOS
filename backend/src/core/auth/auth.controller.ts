@@ -31,6 +31,31 @@ export const mockLogin = (req: Request, res: Response) => {
   });
 };
 
+export const register = (req: Request, res: Response) => {
+  const { email, password, name } = req.body;
+  if (!email || !password) {
+    return sendResponse({ res, status: 400, success: false, message: 'Email and password are required' });
+  }
+
+  const userId = `user_${Date.now()}`;
+  const tokens = generateTokens(userId);
+
+  return sendResponse({
+    res,
+    status: 201,
+    message: 'User registered successfully',
+    data: {
+      ...tokens,
+      token: tokens.accessToken,
+      user: {
+        id: userId,
+        email,
+        name: name || 'LifeOS User'
+      }
+    }
+  });
+};
+
 export const getMe = (req: any, res: Response) => {
   const userId = req.user?.id;
   if (!userId) {
@@ -42,9 +67,21 @@ export const getMe = (req: any, res: Response) => {
     message: 'User profile retrieved',
     data: {
       id: userId,
-      email: 'admin@lifeos.com',
-      name: 'Admin User',
+      email: req.user?.email || 'admin@lifeos.com',
+      name: req.user?.name || 'Admin User',
       role: 'admin'
     }
   });
 };
+
+export const logout = (req: Request, res: Response) => {
+  return sendResponse({
+    res,
+    status: 200,
+    message: 'Logout successful',
+    data: { success: true }
+  });
+};
+
+
+

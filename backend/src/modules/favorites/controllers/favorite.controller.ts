@@ -25,11 +25,11 @@ export class FavoriteController {
         filter.workspaceId = { $in: ['default', null, undefined] };
       }
 
-      if (entityType && entityType !== 'All') {
-        filter.entityType = new RegExp(`^${entityType}$`, 'i');
-      }
+      const rawLimit = req.query.limit ? parseInt(req.query.limit as string, 10) : 50;
+      const limit = Math.max(1, Math.min(rawLimit, 100));
+      const skip = req.query.skip ? Math.max(0, parseInt(req.query.skip as string, 10)) : 0;
 
-      const favorites = await FavoriteModel.find(filter).sort({ createdAt: -1 }).lean();
+      const favorites = await FavoriteModel.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean();
       return sendResponse({
         res,
         message: 'Favorites fetched successfully',
@@ -98,6 +98,14 @@ export class FavoriteController {
         });
       }
     } catch (error: any) {
+      if (error?.code === 11000 || error?.message?.includes('duplicate key') || error?.message?.includes('E11000')) {
+        return sendResponse({
+          res,
+          status: 200,
+          message: 'Added to favorites',
+          data: { isFavorite: true },
+        });
+      }
       return sendResponse({ res, status: 500, success: false, message: error.message });
     }
   };

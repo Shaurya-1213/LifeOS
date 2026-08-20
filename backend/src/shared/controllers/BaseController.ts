@@ -61,6 +61,19 @@ export class BaseController<T extends IBaseModel> {
 
       const filter: any = { ...req.query };
 
+      // Parse and bound pagination parameters
+      const rawLimit = req.query.limit ? parseInt(req.query.limit as string, 10) : NaN;
+      const rawPage = req.query.page ? parseInt(req.query.page as string, 10) : NaN;
+      const rawSkip = req.query.skip ? parseInt(req.query.skip as string, 10) : NaN;
+
+      delete filter.limit;
+      delete filter.page;
+      delete filter.skip;
+
+      // Enforce safe server-side limit bounds: default 50, maximum 100
+      const limit = !isNaN(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 100) : 50;
+      const skip = !isNaN(rawSkip) && rawSkip >= 0 ? rawSkip : (!isNaN(rawPage) && rawPage > 0 ? (rawPage - 1) * limit : 0);
+
       // User scoping: only retrieve entities owned/created by user or unassigned legacy entities
       if (userId) {
         filter.$or = [
@@ -78,7 +91,7 @@ export class BaseController<T extends IBaseModel> {
         filter.workspaceId = { $in: ['default', null, undefined] };
       }
 
-      const docs = await this.service.getAll(filter);
+      const docs = await this.service.getAllWithPagination(filter, { limit, skip });
       return sendResponse({ res, message: 'Fetched successfully', data: docs });
     } catch (error: any) {
       return sendResponse({ res, status: 500, success: false, message: error.message });

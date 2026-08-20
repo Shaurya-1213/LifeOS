@@ -88,6 +88,18 @@ router.get('/:id', docController.getById);
 router.put('/:id', validateRequest(documentSchema), docController.update);
 router.delete('/:id', docController.delete);
 
+router.post('/documents', validateRequest(documentSchema), docController.create);
+router.get('/documents', docController.getAll);
+router.get('/documents/:id', docController.getById);
+router.put('/documents/:id', validateRequest(documentSchema), docController.update);
+router.delete('/documents/:id', docController.delete);
+
+router.post('/document', validateRequest(documentSchema), docController.create);
+router.get('/document', docController.getAll);
+router.get('/document/:id', docController.getById);
+router.put('/document/:id', validateRequest(documentSchema), docController.update);
+router.delete('/document/:id', docController.delete);
+
 // Document Version
 router.post('/version', validateRequest(documentVersionSchema), versionController.create);
 router.get('/version', versionController.getAll);

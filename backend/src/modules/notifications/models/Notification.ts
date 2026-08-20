@@ -48,5 +48,6 @@ const NotificationSchema = new Schema<INotification>(
 
 // Compound index for deduplication: providerName + entityType + entityId + notificationType + scheduledFor
 NotificationSchema.index({ providerName: 1, entityType: 1, entityId: 1, notificationType: 1, scheduledFor: 1, userId: 1 }, { unique: true });
+NotificationSchema.index({ workspaceId: 1, userId: 1, status: 1, scheduledFor: 1 });
 
 export const NotificationModel = mongoose.model<INotification>('Notification', NotificationSchema);

@@ -22,7 +22,7 @@ export class AffinityService {
     const signals = await BehaviorSignalModel.find({
       ...signalQuery,
       timestamp: { $gte: ninetyDaysAgo }
-    }).lean();
+    }).sort({ timestamp: -1 }).limit(500).lean();
 
     const now = new Date();
     const rawDomainScores: Record<string, number> = {};

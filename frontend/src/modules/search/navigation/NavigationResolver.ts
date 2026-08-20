@@ -41,6 +41,7 @@ export class NavigationResolver {
           navigation.navigate('Vehicle', { screen: 'VehicleDetails', params: { id } });
           break;
         case 'person':
+        case 'contact':
           navigation.navigate('Personal', { screen: 'PersonDetails', params: { id } });
           break;
         case 'personal':
@@ -64,6 +65,7 @@ export class NavigationResolver {
           break;
         case 'entertainment':
         case 'media':
+        case 'mediaitem':
           navigation.navigate('Entertainment', { screen: 'MediaDetails', params: { id } });
           break;
         case 'document':
@@ -72,11 +74,29 @@ export class NavigationResolver {
           break;
         case 'business':
         case 'project':
+        case 'businessproject':
           navigation.navigate('Business', { screen: 'ProjectDetails', params: { id } });
           break;
         case 'finance':
         case 'payment':
+        case 'transaction':
           navigation.navigate('Finance');
+          break;
+        case 'task':
+        case 'productivity':
+          navigation.navigate('PlannerTab', { screen: 'TaskDetails', params: { id } });
+          break;
+        case 'workflow':
+        case 'automation':
+          navigation.navigate('SettingsTab', { screen: 'AutomationDetails', params: { id } });
+          break;
+        case 'notification':
+        case 'notifications':
+          navigation.navigate('SettingsTab', { screen: 'NotificationCenter' });
+          break;
+        case 'sync':
+        case 'conflict':
+          navigation.navigate('SettingsTab', { screen: 'SyncManagement' });
           break;
         case 'activity':
           navigation.navigate('ActivityFeedScreen');

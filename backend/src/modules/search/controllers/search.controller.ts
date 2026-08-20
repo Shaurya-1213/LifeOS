@@ -21,8 +21,8 @@ export const globalSearch = async (req: Request, res: Response) => {
     const searchService = new GlobalSearchService();
     
     const options = {
-      limit: limit ? parseInt(limit as string, 10) : 50,
-      offset: offset ? parseInt(offset as string, 10) : 0,
+      limit: limit ? Math.max(1, Math.min(parseInt(limit as string, 10), 100)) : 50,
+      offset: offset ? Math.max(0, parseInt(offset as string, 10)) : 0,
       favoritesOnly: favoritesOnly === 'true',
       entityTypes: entityTypes ? (entityTypes as string).split(',') : undefined,
       workspaceId,

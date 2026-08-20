@@ -26,6 +26,7 @@ EntityRegistry.getInstance().registerSearchProvider('Productivity', productivity
 router.use(requireAuth);
 
 router.get('/analytics', getDashboardSummary);
+router.get('/summary', getDashboardSummary);
 
 // Routine
 router.get('/routine', routineController.getAll);

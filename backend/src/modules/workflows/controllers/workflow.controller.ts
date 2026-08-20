@@ -20,7 +20,11 @@ export const getWorkflows = async (req: Request, res: Response) => {
       filter.$or = [{ workspaceId }, { workspaceId: 'default' }];
     }
 
-    const workflows = await WorkflowModel.find(filter).sort({ updatedAt: -1 }).lean();
+    const rawLimit = req.query.limit ? parseInt(req.query.limit as string, 10) : 50;
+    const limit = Math.max(1, Math.min(rawLimit, 100));
+    const skip = req.query.skip ? Math.max(0, parseInt(req.query.skip as string, 10)) : 0;
+
+    const workflows = await WorkflowModel.find(filter).sort({ updatedAt: -1 }).skip(skip).limit(limit).lean();
     res.status(200).json({ success: true, data: workflows });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });
@@ -193,9 +197,14 @@ export const getExecutions = async (req: Request, res: Response) => {
       filter.status = req.query.status;
     }
 
+    const rawLimit = req.query.limit ? parseInt(req.query.limit as string, 10) : 50;
+    const limit = Math.max(1, Math.min(rawLimit, 100));
+    const skip = req.query.skip ? Math.max(0, parseInt(req.query.skip as string, 10)) : 0;
+
     const executions = await WorkflowExecutionModel.find(filter)
       .sort({ startedAt: -1 })
-      .limit(50)
+      .skip(skip)
+      .limit(limit)
       .lean();
       
     res.status(200).json({ success: true, data: executions });

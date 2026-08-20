@@ -83,12 +83,18 @@ router.use(requireAuth);
 // --- Health Dashboard ---
 router.get('/dashboard', healthDashboardController.getDashboardSummary);
 
-// --- Person Routes ---
+// --- Person / Contact Routes ---
 router.post('/person', validateRequest(personSchema), personController.create);
 router.get('/person', personController.getAll);
 router.get('/person/:id', personController.getById);
 router.put('/person/:id', validateRequest(personSchema), personController.update);
 router.delete('/person/:id', personController.delete);
+
+router.post('/contacts', validateRequest(personSchema), personController.create);
+router.get('/contacts', personController.getAll);
+router.get('/contacts/:id', personController.getById);
+router.put('/contacts/:id', validateRequest(personSchema), personController.update);
+router.delete('/contacts/:id', personController.delete);
 
 // --- Doctor Routes ---
 router.post('/doctor', validateRequest(doctorSchema), doctorController.create);

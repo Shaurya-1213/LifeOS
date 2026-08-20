@@ -20,34 +20,43 @@ export class PromptBuilder {
 
     let finalPrompt = `### System Instructions:\n${systemInstruction}\n\n`;
 
+    // Helper for safe bounded serialization
+    const safeSerialize = (data: any, maxLen = 1500) => {
+      const str = JSON.stringify(data);
+      if (str.length > maxLen) {
+        return str.substring(0, maxLen) + '...[truncated]';
+      }
+      return str;
+    };
+
     // Context section
     finalPrompt += `### User Context:\n`;
     if (context.dashboard && Object.keys(context.dashboard).length > 0) {
-      finalPrompt += `- Dashboard / Command Center: ${JSON.stringify(context.dashboard)}\n`;
+      finalPrompt += `- Dashboard / Command Center: ${safeSerialize(context.dashboard)}\n`;
     }
     if (context.graph && Object.keys(context.graph).length > 0) {
-      finalPrompt += `- Connected Knowledge Graph: ${JSON.stringify(context.graph)}\n`;
+      finalPrompt += `- Connected Knowledge Graph: ${safeSerialize(context.graph)}\n`;
     }
     if (context.timeline && Object.keys(context.timeline).length > 0) {
-      finalPrompt += `- Timeline Activity: ${JSON.stringify(context.timeline)}\n`;
+      finalPrompt += `- Timeline Activity: ${safeSerialize(context.timeline)}\n`;
     }
     if (context.notifications && Object.keys(context.notifications).length > 0) {
-      finalPrompt += `- Notifications: ${JSON.stringify(context.notifications)}\n`;
+      finalPrompt += `- Notifications: ${safeSerialize(context.notifications)}\n`;
     }
     if (context.activity && (Array.isArray(context.activity) ? context.activity.length > 0 : Object.keys(context.activity).length > 0)) {
-      finalPrompt += `- Recent Activity History: ${JSON.stringify(context.activity)}\n`;
+      finalPrompt += `- Recent Activity History: ${safeSerialize(context.activity)}\n`;
     }
     if (context.intelligence && (context.intelligence.insights?.length > 0 || context.intelligence.recommendations?.length > 0)) {
-      finalPrompt += `- Active Insights & Recommendations: ${JSON.stringify(context.intelligence)}\n`;
+      finalPrompt += `- Active Insights & Recommendations: ${safeSerialize(context.intelligence)}\n`;
     }
     if (context.personalization?.topInterests?.length > 0) {
-      finalPrompt += `- User Domain Preferences: ${JSON.stringify(context.personalization.topInterests)}\n`;
+      finalPrompt += `- User Domain Preferences: ${safeSerialize(context.personalization.topInterests)}\n`;
     }
     if (context.favorites && context.favorites.length > 0) {
-      finalPrompt += `- Pinned Favorites: ${JSON.stringify(context.favorites)}\n`;
+      finalPrompt += `- Pinned Favorites: ${safeSerialize(context.favorites)}\n`;
     }
     if (context.explicitEntities && Object.keys(context.explicitEntities).length > 0) {
-      finalPrompt += `- Focused Entities: ${JSON.stringify(context.explicitEntities)}\n`;
+      finalPrompt += `- Focused Entities: ${safeSerialize(context.explicitEntities)}\n`;
     }
     finalPrompt += `\n`;
 
@@ -56,7 +65,7 @@ export class PromptBuilder {
       finalPrompt += `### Tool Results:\n`;
       toolResults.forEach(r => {
         if (r.status === 'success' && r.data) {
-          finalPrompt += `[${r.toolName}]: ${JSON.stringify(r.data)}\n`;
+          finalPrompt += `[${r.toolName}]: ${safeSerialize(r.data, 1000)}\n`;
         } else if (r.status === 'error') {
           finalPrompt += `[${r.toolName}]: Execution error: ${r.errors?.join(', ') || 'Failed'}\n`;
         }

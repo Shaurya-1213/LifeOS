@@ -35,6 +35,31 @@ export class ActivityController {
     }
   };
 
+  getRecentlyViewed = async (req: AuthRequest, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return sendResponse({ res, status: 401, success: false, message: 'Authentication required' });
+      }
+
+      const workspaceId = (req.headers['x-workspace-id'] as string) || req.user?.workspaceId || 'default';
+      const { limit, skip } = req.query;
+
+      const filters: any = { action: 'VIEW' };
+      if (limit) filters.limit = parseInt(limit as string, 10);
+      if (skip) filters.skip = parseInt(skip as string, 10);
+
+      const activities = await this.activityService.getFeed(userId, workspaceId, filters);
+      return sendResponse({
+        res,
+        message: 'Recently viewed items fetched successfully',
+        data: activities,
+      });
+    } catch (error: any) {
+      return sendResponse({ res, status: 500, success: false, message: error.message });
+    }
+  };
+
   recordView = async (req: AuthRequest, res: Response) => {
     try {
       const userId = req.user?.id;

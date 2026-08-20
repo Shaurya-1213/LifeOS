@@ -22,6 +22,6 @@ const IntelligenceSnapshotSchema = new Schema<IIntelligenceSnapshot>({
   executionTime: { type: Number }
 });
 
-IntelligenceSnapshotSchema.index({ workspaceId: 1 });
+IntelligenceSnapshotSchema.index({ workspaceId: 1, timestamp: -1 });
 
 export const IntelligenceSnapshotModel = mongoose.model<IIntelligenceSnapshot>('IntelligenceSnapshot', IntelligenceSnapshotSchema);

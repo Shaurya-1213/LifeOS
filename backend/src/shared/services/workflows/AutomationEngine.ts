@@ -100,37 +100,53 @@ export class AutomationEngine {
     const startTime = performance.now();
 
     // 3. Create Execution Record with heartbeats and correlation tracking
-    const execution = await WorkflowExecutionModel.create({
-      executionId,
-      userId,
-      workspaceId: workflow.workspaceId,
-      workflowId: workflow._id,
-      workflowName: workflow.name,
-      idempotencyKey,
-      correlationId,
-      causationId,
-      source,
-      depth,
-      status: 'RUNNING' as ExecutionStatus,
-      triggerType,
-      triggerPayload,
-      actionLogs: [],
-      stepLogs: [],
-      variables: { ...(options.initialVariables || {}), triggerPayload },
-      attempt: 1,
-      maxAttempts: workflow.executionPolicy?.maxRetries ? workflow.executionPolicy.maxRetries + 1 : 3,
-      lastHeartbeatAt: new Date(),
-      timeoutMs: workflow.executionPolicy?.timeoutMs || 900000, // 15 minutes default
-      metrics: {
-        executionTimeMs: 0,
-        actionsExecuted: 0,
-        actionsFailed: 0,
-        retries: 0,
-        toolCalls: 0,
-        eventsPublished: 0
-      },
-      startedAt: new Date()
-    });
+    let execution: IWorkflowExecution;
+    try {
+      execution = await WorkflowExecutionModel.create({
+        executionId,
+        userId,
+        workspaceId: workflow.workspaceId,
+        workflowId: workflow._id,
+        workflowName: workflow.name,
+        idempotencyKey,
+        correlationId,
+        causationId,
+        source,
+        depth,
+        status: 'RUNNING' as ExecutionStatus,
+        triggerType,
+        triggerPayload,
+        actionLogs: [],
+        stepLogs: [],
+        variables: { ...(options.initialVariables || {}), triggerPayload },
+        attempt: 1,
+        maxAttempts: workflow.executionPolicy?.maxRetries ? workflow.executionPolicy.maxRetries + 1 : 3,
+        lastHeartbeatAt: new Date(),
+        timeoutMs: workflow.executionPolicy?.timeoutMs || 900000, // 15 minutes default
+        metrics: {
+          executionTimeMs: 0,
+          actionsExecuted: 0,
+          actionsFailed: 0,
+          retries: 0,
+          toolCalls: 0,
+          eventsPublished: 0
+        },
+        startedAt: new Date()
+      });
+    } catch (err: any) {
+      if (idempotencyKey && (err?.code === 11000 || err?.message?.includes('duplicate key') || err?.message?.includes('E11000'))) {
+        const existing = await WorkflowExecutionModel.findOne({ idempotencyKey, workspaceId: workflow.workspaceId });
+        if (existing) {
+          EventBus.getInstance().publish('Workflow:ExecutionDuplicateSkipped', {
+            workflowId,
+            idempotencyKey,
+            executionId: existing.executionId
+          }, { source: 'SYSTEM', correlationId });
+          return existing;
+        }
+      }
+      throw err;
+    }
 
     EventBus.getInstance().publish('Workflow:WorkflowStarted', {
       workflowId: workflow._id.toString(),

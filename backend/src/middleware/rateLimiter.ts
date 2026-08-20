@@ -14,6 +14,7 @@ export interface RateLimitOptions {
 
 export class RateLimiter {
   private static buckets: Map<string, RateLimitBucket> = new Map();
+  private static readonly MAX_BUCKETS = 5000;
   private static disabled = false;
 
   static setDisabled(disabled: boolean) {
@@ -36,6 +37,10 @@ export class RateLimiter {
 
       let bucket = this.buckets.get(key);
       if (!bucket) {
+        if (this.buckets.size >= this.MAX_BUCKETS) {
+          const firstKey = this.buckets.keys().next().value;
+          if (firstKey) this.buckets.delete(firstKey);
+        }
         bucket = { tokens: options.limit, lastRefill: now };
         this.buckets.set(key, bucket);
       } else {

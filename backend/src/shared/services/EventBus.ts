@@ -77,4 +77,19 @@ export class EventBus {
       }
     });
   }
+
+  getListenerCount(event?: string): number {
+    if (event) {
+      return (this.listeners[event] || []).length;
+    }
+    return Object.values(this.listeners).reduce((acc, curr) => acc + curr.length, 0);
+  }
+
+  clearListeners(event?: string): void {
+    if (event) {
+      delete this.listeners[event];
+    } else {
+      this.listeners = {};
+    }
+  }
 }
