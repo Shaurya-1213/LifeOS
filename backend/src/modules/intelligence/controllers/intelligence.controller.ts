@@ -336,4 +336,134 @@ export class IntelligenceController {
       res.status(500).json({ success: false, error: { code: 'SNOOZE_ERROR', message: error.message } });
     }
   };
+
+  public getPersonalState = async (req: Request, res: Response) => {
+    try {
+      const workspaceId = this.getWorkspaceId(req);
+      const userId = this.getUserId(req) || 'default';
+      const { PersonalStateService } = require('../../../shared/services/intelligence/PersonalStateService');
+      const state = await PersonalStateService.getPersonalState(userId, workspaceId);
+      res.status(200).json({ success: true, message: 'Success', data: state });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: { code: 'PERSONAL_STATE_ERROR', message: error.message } });
+    }
+  };
+
+  public getDailyPlan = async (req: Request, res: Response) => {
+    try {
+      const workspaceId = this.getWorkspaceId(req);
+      const userId = this.getUserId(req) || 'default';
+      const { DailyPlanService } = require('../../../shared/services/intelligence/DailyPlanService');
+      const plan = await DailyPlanService.generateDailyPlan(userId, workspaceId);
+      res.status(200).json({ success: true, message: 'Success', data: plan });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: { code: 'DAILY_PLAN_ERROR', message: error.message } });
+    }
+  };
+
+  public getFocusNow = async (req: Request, res: Response) => {
+    try {
+      const workspaceId = this.getWorkspaceId(req);
+      const userId = this.getUserId(req) || 'default';
+      const { DailyPlanService } = require('../../../shared/services/intelligence/DailyPlanService');
+      const plan = await DailyPlanService.generateDailyPlan(userId, workspaceId);
+      const focusItems = plan.items.slice(0, 3);
+      res.status(200).json({ success: true, message: 'Success', data: { focusItems, count: focusItems.length } });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: { code: 'FOCUS_ERROR', message: error.message } });
+    }
+  };
+
+  public getOpportunities = async (req: Request, res: Response) => {
+    try {
+      const workspaceId = this.getWorkspaceId(req);
+      const userId = this.getUserId(req) || 'default';
+      const { AutomationOpportunityService } = require('../../../shared/services/automation/AutomationOpportunityService');
+      const opportunities = await AutomationOpportunityService.detectOpportunities(userId, workspaceId);
+      res.status(200).json({ success: true, message: 'Success', data: opportunities });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: { code: 'OPPORTUNITIES_ERROR', message: error.message } });
+    }
+  };
+
+  public getAttention = async (req: Request, res: Response) => {
+    try {
+      const workspaceId = this.getWorkspaceId(req);
+      const userId = this.getUserId(req) || 'default';
+      const { PersonalStateService } = require('../../../shared/services/intelligence/PersonalStateService');
+      const state = await PersonalStateService.getPersonalState(userId, workspaceId);
+      res.status(200).json({
+        success: true,
+        message: 'Success',
+        data: {
+          overdueItems: state.overdueItems,
+          unreadNotifications: state.unreadNotifications,
+          failedAutomations: state.failedAutomations,
+          needsAttentionCount: state.needsAttentionCount
+        }
+      });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: { code: 'ATTENTION_ERROR', message: error.message } });
+    }
+  };
+
+  public acceptRecommendation = async (req: Request, res: Response) => {
+    try {
+      const idStr = String(req.params.id);
+      const isMongoId = mongoose.Types.ObjectId.isValid(idStr) && idStr.length === 24;
+      const query = isMongoId ? { _id: idStr } : { id: idStr };
+
+      const doc = await RecommendationModel.findOneAndUpdate(
+        query,
+        { status: 'ACCEPTED', $inc: { acceptCount: 1 }, lastInteractedAt: new Date() },
+        { new: true }
+      );
+      if (!doc) {
+        return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Recommendation not found' } });
+      }
+      res.status(200).json({ success: true, message: 'Accepted', data: doc });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: { code: 'ACCEPT_ERROR', message: error.message } });
+    }
+  };
+
+  public completeRecommendation = async (req: Request, res: Response) => {
+    try {
+      const idStr = String(req.params.id);
+      const isMongoId = mongoose.Types.ObjectId.isValid(idStr) && idStr.length === 24;
+      const query = isMongoId ? { _id: idStr } : { id: idStr };
+
+      const doc = await RecommendationModel.findOneAndUpdate(
+        query,
+        { status: 'COMPLETED', lastInteractedAt: new Date() },
+        { new: true }
+      );
+      if (!doc) {
+        return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Recommendation not found' } });
+      }
+      res.status(200).json({ success: true, message: 'Completed', data: doc });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: { code: 'COMPLETE_ERROR', message: error.message } });
+    }
+  };
+
+  public ignoreRecommendation = async (req: Request, res: Response) => {
+    try {
+      const idStr = String(req.params.id);
+      const isMongoId = mongoose.Types.ObjectId.isValid(idStr) && idStr.length === 24;
+      const query = isMongoId ? { _id: idStr } : { id: idStr };
+
+      const doc = await RecommendationModel.findOneAndUpdate(
+        query,
+        { status: 'IGNORED', $inc: { ignoreCount: 1 }, lastInteractedAt: new Date() },
+        { new: true }
+      );
+      if (!doc) {
+        return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Recommendation not found' } });
+      }
+      res.status(200).json({ success: true, message: 'Ignored', data: doc });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: { code: 'IGNORE_ERROR', message: error.message } });
+    }
+  };
 }

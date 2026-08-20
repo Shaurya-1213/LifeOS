@@ -1,5 +1,17 @@
 {
+  "name": "lifeos-root",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "npm --prefix frontend start",
+    "android": "npm --prefix frontend run android",
+    "ios": "npm --prefix frontend run ios",
+    "web": "npm --prefix frontend run web"
+  },
   "dependencies": {
     "expo": "~54.0.37"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.10",
+    "typescript": "~5.9.2"
   }
 }

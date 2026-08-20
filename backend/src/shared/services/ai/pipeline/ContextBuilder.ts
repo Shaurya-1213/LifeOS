@@ -26,6 +26,17 @@ export class ContextBuilder {
       }
     }
 
+    let personalState: any = null;
+    let dailyPlan: any = null;
+    try {
+      const { PersonalStateService } = require('../../intelligence/PersonalStateService');
+      const { DailyPlanService } = require('../../intelligence/DailyPlanService');
+      personalState = await PersonalStateService.getPersonalState(userId, workspaceId || 'default');
+      dailyPlan = await DailyPlanService.generateDailyPlan(userId, workspaceId || 'default');
+    } catch {
+      // Non-blocking fallback
+    }
+
     return {
       conversation: contextMap['Conversation'] || {},
       graph: contextMap['Graph'] || {},
@@ -37,7 +48,9 @@ export class ContextBuilder {
       activity: contextMap['Activity'] || [],
       favorites: contextMap['Favorites'] || [],
       intelligence: contextMap['Intelligence'] || { insights: [], recommendations: [] },
-      personalization: contextMap['Personalization'] || { topInterests: [] }
+      personalization: contextMap['Personalization'] || { topInterests: [] },
+      personalState,
+      dailyPlan
     } as any;
   }
 }

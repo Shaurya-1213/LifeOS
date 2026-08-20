@@ -31,7 +31,7 @@ export enum InsightSeverity {
   CRITICAL = 'CRITICAL'
 }
 
-export type IntelligenceStatus = 'ACTIVE' | 'DISMISSED' | 'COMPLETED' | 'EXPIRED' | 'SNOOZED';
+export type IntelligenceStatus = 'ACTIVE' | 'VIEWED' | 'ACCEPTED' | 'COMPLETED' | 'DISMISSED' | 'SNOOZED' | 'IGNORED' | 'EXPIRED';
 
 export interface IInsight extends IIntelligenceBase {
   type: InsightType;

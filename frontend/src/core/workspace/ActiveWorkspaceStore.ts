@@ -41,6 +41,12 @@ export const useActiveWorkspaceStore = create<ActiveWorkspaceState>((set, get) =
     if (id === activeWorkspaceId) return;
 
     setActiveWorkspaceId(id);
+    try {
+      const { usePersonalIntelligenceStore } = require('../intelligence/PersonalIntelligenceStore');
+      usePersonalIntelligenceStore.getState().invalidate();
+    } catch {
+      // Non-blocking
+    }
   },
 
   fetchWorkspaces: async () => {

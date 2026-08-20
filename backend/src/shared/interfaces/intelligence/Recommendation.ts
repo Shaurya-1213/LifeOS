@@ -20,4 +20,9 @@ export interface IRecommendation extends IIntelligenceBase {
   expiresAt?: Date;
   status: IntelligenceStatus;
   isDismissed?: boolean;
+  rankingScore?: number;
+  dismissCount?: number;
+  acceptCount?: number;
+  ignoreCount?: number;
+  lastInteractedAt?: Date;
 }

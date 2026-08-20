@@ -30,7 +30,12 @@ export class PromptBuilder {
     };
 
     // Context section
-    finalPrompt += `### User Context:\n`;
+    if (context.personalState && Object.keys(context.personalState).length > 0) {
+      finalPrompt += `- Derived Personal State: ${safeSerialize(context.personalState)}\n`;
+    }
+    if (context.dailyPlan && Object.keys(context.dailyPlan).length > 0) {
+      finalPrompt += `- Today's Daily Operating Plan: ${safeSerialize(context.dailyPlan)}\n`;
+    }
     if (context.dashboard && Object.keys(context.dashboard).length > 0) {
       finalPrompt += `- Dashboard / Command Center: ${safeSerialize(context.dashboard)}\n`;
     }

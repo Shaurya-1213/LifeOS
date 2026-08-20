@@ -187,6 +187,55 @@ export class NotificationFactory {
     }
   }
 
+  static async createProactiveNotification(userId: string, data: { title: string; subtitle?: string; description?: string; domain: string; priority?: number; deepLink?: string; workspaceId?: string }): Promise<INotification | null> {
+    try {
+      const scheduledFor = new Date();
+      scheduledFor.setSeconds(0, 0); // Deduplication bucket per minute
+
+      const notification = await NotificationModel.findOneAndUpdate(
+        {
+          userId,
+          providerName: 'ProactiveIntelligence',
+          entityType: data.domain,
+          entityId: data.title,
+          scheduledFor
+        },
+        {
+          $setOnInsert: {
+            title: data.title,
+            subtitle: data.subtitle || 'Proactive Alert',
+            description: data.description || 'LifeOS proactive notification',
+            priority: data.priority || 3,
+            actions: [
+              { label: 'View', actionType: NotificationActionEnum.Navigate, payload: { stack: data.domain, screen: 'Home' } }
+            ],
+            deepLink: data.deepLink || `lifeos://${data.domain.toLowerCase()}`
+          }
+        },
+        { upsert: true, new: true, rawResult: true }
+      );
+
+      return (notification as any)?.value;
+    } catch (error) {
+      console.error('Failed to create proactive notification', error);
+      return null;
+    }
+  }
+
+  static async suppressStaleNotifications(userId: string, maxAgeDays = 7): Promise<number> {
+    try {
+      const cutoff = new Date(Date.now() - maxAgeDays * 24 * 60 * 60 * 1000);
+      const res = await NotificationModel.updateMany(
+        { userId, isRead: false, createdAt: { $lt: cutoff } },
+        { isRead: true, isDismissed: true }
+      );
+      return res.modifiedCount || 0;
+    } catch (error) {
+      console.error('Failed to suppress stale notifications', error);
+      return 0;
+    }
+  }
+
   static initializeEventBusListeners() {
     const bus = EventBus.getInstance();
 

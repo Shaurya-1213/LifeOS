@@ -32,6 +32,8 @@ export interface AIContext {
   favorites?: any;
   intelligence?: any;
   personalization?: any;
+  personalState?: any;
+  dailyPlan?: any;
 }
 
 export interface ToolResult {

@@ -81,12 +81,22 @@ import { runCrossDomainPersonalTests } from './e2e/cross_domain_personal.e2e';
 import { runAiPersonalCapabilitiesTests } from './e2e/ai_personal_capabilities.e2e';
 import { runAutomationOpportunitiesTests } from './e2e/automation_opportunities.e2e';
 
+// Sprint 49 Personal Intelligence & Proactive Assistance Suites
+import { runPersonalStateTests } from './e2e/personal_state.e2e';
+import { runDailyPlanTests } from './e2e/daily_plan.e2e';
+import { runRecommendationFeedbackTests } from './e2e/recommendation_feedback.e2e';
+import { runProactiveIntelligenceTests } from './e2e/proactive_intelligence.e2e';
+import { runAutomationOpportunityDetectorTests } from './e2e/automation_opportunity_detector.e2e';
+import { runPersonalAITests } from './e2e/personal_ai.e2e';
+import { runNotificationIntelligenceTests } from './e2e/notification_intelligence.e2e';
+import { runCommandCenter34Tests } from './e2e/command_center_34.e2e';
+
 import { request, TestResult } from './utils';
 
 async function main() {
-  console.log('===============================================================');
-  console.log(' LifeOS Sprint 48 — Deep Personal Product Completeness Audit   ');
-  console.log('===============================================================\n');
+  console.log('========================================================================');
+  console.log(' LifeOS Sprint 49 — Personal Intelligence & Proactive Operating System  ');
+  console.log('========================================================================\n');
 
   const allResults: TestResult[] = [];
 
@@ -439,6 +449,46 @@ async function main() {
     console.log('▶ Running Personal Automation Opportunities E2E Tests (Sprint 48)...');
     const autoPersonalResults = await runAutomationOpportunitiesTests(token);
     allResults.push(...autoPersonalResults);
+
+    // Suite 69: Personal State Model (Sprint 49)
+    console.log('▶ Running Personal State Model E2E Tests (Sprint 49)...');
+    const stateResults = await runPersonalStateTests(token);
+    allResults.push(...stateResults);
+
+    // Suite 70: Daily Operating Plan (Sprint 49)
+    console.log('▶ Running Daily Operating Plan E2E Tests (Sprint 49)...');
+    const dailyPlanResults = await runDailyPlanTests(token);
+    allResults.push(...dailyPlanResults);
+
+    // Suite 71: Recommendation Ranking & Feedback (Sprint 49)
+    console.log('▶ Running Recommendation Ranking & Feedback E2E Tests (Sprint 49)...');
+    const recFeedbackResults = await runRecommendationFeedbackTests(token);
+    allResults.push(...recFeedbackResults);
+
+    // Suite 72: Proactive Intelligence Signals (Sprint 49)
+    console.log('▶ Running Proactive Intelligence Signals E2E Tests (Sprint 49)...');
+    const proIntResults = await runProactiveIntelligenceTests(token);
+    allResults.push(...proIntResults);
+
+    // Suite 73: Automation Opportunity Detection (Sprint 49)
+    console.log('▶ Running Automation Opportunity Detection E2E Tests (Sprint 49)...');
+    const autoOpResults = await runAutomationOpportunityDetectorTests(token);
+    allResults.push(...autoOpResults);
+
+    // Suite 74: Proactive Personal AI Assistant (Sprint 49)
+    console.log('▶ Running Proactive Personal AI Assistant E2E Tests (Sprint 49)...');
+    const personalAIResults = await runPersonalAITests(token);
+    allResults.push(...personalAIResults);
+
+    // Suite 75: Notification Intelligence & Filtering (Sprint 49)
+    console.log('▶ Running Notification Intelligence & Filtering E2E Tests (Sprint 49)...');
+    const notiIntResults = await runNotificationIntelligenceTests(token);
+    allResults.push(...notiIntResults);
+
+    // Suite 76: Command Center 3.4 Operating Surface (Sprint 49)
+    console.log('▶ Running Command Center 3.4 Operating Surface E2E Tests (Sprint 49)...');
+    const cc34Results = await runCommandCenter34Tests(token);
+    allResults.push(...cc34Results);
   }
 
   // Summary
