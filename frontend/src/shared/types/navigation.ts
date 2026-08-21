@@ -28,6 +28,19 @@ export type HomeStackParamList = {
   TimelineHomeScreen: undefined;
   SyncDashboardScreen: undefined;
   WorkflowExecutionDetailsScreen: { id?: string };
+  ExploreScreen: undefined;
+
+  // Domain Stacks inside Home Tab to retain Navigation Bar
+  TravelStack?: NavigatorScreenParams<TravelStackParamList>;
+  VehicleStack?: NavigatorScreenParams<VehicleStackParamList>;
+  DocumentStack?: NavigatorScreenParams<DocumentStackParamList>;
+  BusinessStack?: NavigatorScreenParams<BusinessStackParamList>;
+  EntertainmentStack?: NavigatorScreenParams<EntertainmentStackParamList>;
+  FoodStack?: NavigatorScreenParams<FoodStackParamList>;
+  ProductivityStack?: NavigatorScreenParams<PlannerStackParamList>;
+  MemoriesStack?: NavigatorScreenParams<MemoriesStackParamList>;
+  PersonalStack?: NavigatorScreenParams<PersonalStackParamList>;
+  ExploreStack?: NavigatorScreenParams<ExploreStackParamList>;
 };
 
 export type AssistantStackParamList = {

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, StatusBar } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { useRecentlyViewedStore, RecentlyViewedItem } from '@/core/history/RecentlyViewedStore';
 import { useActiveWorkspaceStore } from '@/core/workspace/ActiveWorkspaceStore';
@@ -12,6 +13,7 @@ const EMPTY_ITEMS: RecentlyViewedItem[] = [];
 export function RecentlyViewedScreen() {
   const { theme } = useAppTheme();
   const navigation = useNavigation<any>();
+  const insets = useSafeAreaInsets();
   const activeWorkspaceId = useActiveWorkspaceStore((s) => s.activeWorkspaceId);
   const historyByWorkspace = useRecentlyViewedStore((s) => s.historyByWorkspace);
   const clearHistory = useRecentlyViewedStore((s) => s.clearWorkspaceHistory);
@@ -28,15 +30,48 @@ export function RecentlyViewedScreen() {
     });
   };
 
+  const handleBack = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      const rootNav = navigation.getParent() || navigation;
+      try {
+        rootNav.navigate('HomeTab');
+      } catch {
+        navigation.navigate('HomeTab');
+      }
+    }
+  };
+
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: theme.colors.text }]}>Recently Viewed</Text>
-        {items.length > 0 && (
-          <TouchableOpacity onPress={() => clearHistory(activeWorkspaceId)}>
-            <Text style={[styles.clearText, { color: theme.colors.danger }]}>Clear</Text>
+      <StatusBar barStyle="light-content" backgroundColor={theme.colors.background} />
+
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
+        <View style={styles.titleWrapper}>
+          <Text style={[styles.title, { color: theme.colors.text }]}>Recently Viewed</Text>
+        </View>
+
+        <View style={styles.headerActions}>
+          {items.length > 0 && (
+            <TouchableOpacity
+              onPress={() => clearHistory(activeWorkspaceId)}
+              style={styles.clearBtn}
+            >
+              <Text style={[styles.clearText, { color: theme.colors.danger }]}>Clear</Text>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity
+            style={styles.backBtn}
+            onPress={handleBack}
+            activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
+            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
           </TouchableOpacity>
-        )}
+        </View>
       </View>
 
       {items.length === 0 ? (
@@ -50,7 +85,10 @@ export function RecentlyViewedScreen() {
         <FlatList
           data={items}
           keyExtractor={(item) => `rv-screen-${item.entityType}-${item.entityId}-${item.viewedAt}`}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[
+            styles.listContent,
+            { paddingBottom: Math.max(insets.bottom + 120, 150) },
+          ]}
           renderItem={({ item }) => (
             <TouchableOpacity
               style={[
@@ -106,15 +144,40 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 16,
+    paddingBottom: 16,
+  },
+  titleWrapper: {
+    flex: 1,
   },
   title: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '700',
+    letterSpacing: -0.3,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  clearBtn: {
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
   },
   clearText: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
+  },
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   centerContainer: {
     flex: 1,
@@ -128,7 +191,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: 16,
-    paddingBottom: 24,
     gap: 8,
   },
   itemCard: {
@@ -136,7 +198,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 14,
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
   },
   itemLeft: {

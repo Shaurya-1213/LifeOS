@@ -1,25 +1,61 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { RootLayout } from '@/shared/components/RootLayout';
-import { useAppTheme } from '@/theme/ThemeProvider';
+import { View, ScrollView, StyleSheet, StatusBar, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+// UI-06 Production Components
+import { ExploreHeader } from '../components/explore/ExploreHeader';
+import { ExploreHeroCard } from '../components/explore/ExploreHeroCard';
+import { ExploreCategoryGrid } from '../components/explore/ExploreCategoryGrid';
+import { ExploreMoreGrid } from '../components/explore/ExploreMoreGrid';
+import { ExploreRecentSection } from '../components/explore/ExploreRecentSection';
 
 export function ExploreScreen() {
-  const { theme } = useAppTheme();
+  const insets = useSafeAreaInsets();
 
   return (
-    <RootLayout scrollable>
-      <View style={styles.container}>
-        <Text style={[styles.title, { color: theme.colors.text }]}>Explore Screen</Text>
-        <Text style={[styles.subtitle, { color: theme.colors.text }]}>Module: Navigation Hub</Text>
-        <Text style={[styles.version, { color: theme.colors.text }]}>v0.1.0-alpha</Text>
-      </View>
-    </RootLayout>
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#020407" translucent={false} />
+
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            paddingTop: Math.max(insets.top, Platform.OS === 'ios' ? 12 : 8),
+            paddingBottom: Math.max(insets.bottom + 120, 150),
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Explore Header (Title, Subtitle & Search Bar) */}
+        <ExploreHeader />
+
+        {/* Explore Hero Card with Cosmic Glow */}
+        <ExploreHeroCard />
+
+        {/* 2-Column Categories Grid (10 Core Domains) */}
+        <ExploreCategoryGrid />
+
+        {/* 2-Column More LifeOS Grid (6 Capabilities) */}
+        <ExploreMoreGrid />
+
+        {/* Recent Section with Viewed/Edited Filter & View All */}
+        <ExploreRecentSection />
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 300 },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 8 },
-  subtitle: { fontSize: 16, marginBottom: 8 },
-  version: { fontSize: 12, opacity: 0.5, marginBottom: 24 }
+  container: {
+    flex: 1,
+    backgroundColor: '#020407',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
 });

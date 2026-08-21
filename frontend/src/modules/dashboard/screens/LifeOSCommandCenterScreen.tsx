@@ -25,6 +25,8 @@ import { TodayAgendaSection } from '../components/TodayAgendaSection';
 import { QuickAccessSection } from '../components/QuickAccessSection';
 import { RecentNotesSection } from '../components/RecentNotesSection';
 import { FocusNowSection } from '../components/FocusNowSection';
+import { ExploreEntryCard } from '../components/ExploreEntryCard';
+import { HomeRecentSection } from '../components/HomeRecentSection';
 
 export function LifeOSCommandCenterScreen() {
   const { theme } = useAppTheme();
@@ -69,7 +71,7 @@ export function LifeOSCommandCenterScreen() {
           styles.scrollContent,
           {
             paddingTop: Math.max(insets.top, Platform.OS === 'ios' ? 12 : 8),
-            paddingBottom: Math.max(insets.bottom + 90, 110),
+            paddingBottom: Math.max(insets.bottom + 130, 160),
           },
         ]}
         showsVerticalScrollIndicator={false}
@@ -111,6 +113,12 @@ export function LifeOSCommandCenterScreen() {
 
         {/* Needs Attention Widget (if critical items pending) */}
         <AttentionCenterWidget />
+
+        {/* UI-06 Explore LifeOS Entry Card */}
+        <ExploreEntryCard />
+
+        {/* 5-Item Recent Section */}
+        <HomeRecentSection />
       </ScrollView>
     </View>
   );

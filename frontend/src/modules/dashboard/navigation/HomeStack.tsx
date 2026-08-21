@@ -21,6 +21,19 @@ import { IntelligenceScreen } from '@/modules/intelligence/screens/IntelligenceS
 import { TimelineHomeScreen } from '@/modules/timeline/screens/TimelineScreens';
 import { SyncDashboardScreen } from '@/modules/sync/screens/SyncScreens';
 import { WorkflowExecutionDetailsScreen } from '@/modules/workflows/screens/WorkflowExecutionDetailsScreen';
+import { ExploreScreen } from '@/navigation/screens/ExploreScreen';
+
+// Secondary Domain Stacks embedded to retain bottom navigation bar across all screens
+import { TravelStack } from '@/modules/travel/navigation/TravelStack';
+import { VehicleStack } from '@/modules/vehicle/navigation/VehicleStack';
+import { DocumentStack } from '@/modules/documents/navigation/DocumentStack';
+import { BusinessStack } from '@/modules/business/navigation/BusinessStack';
+import { EntertainmentStack } from '@/modules/entertainment/navigation/EntertainmentStack';
+import { FoodStack } from '@/modules/food/navigation/FoodStack';
+import { ProductivityStack } from '@/modules/productivity/navigation/ProductivityStack';
+import { MemoriesStack } from '@/modules/memories/navigation/MemoriesStack';
+import { PersonalStack } from '@/modules/personal/navigation/PersonalStack';
+import { ExploreStack } from '@/navigation/stacks/ExploreStack';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
@@ -47,6 +60,19 @@ export function HomeStack() {
       <Stack.Screen name="TimelineHomeScreen" component={TimelineHomeScreen} />
       <Stack.Screen name="SyncDashboardScreen" component={SyncDashboardScreen} />
       <Stack.Screen name="WorkflowExecutionDetailsScreen" component={WorkflowExecutionDetailsScreen} />
+      <Stack.Screen name="ExploreScreen" component={ExploreScreen} />
+
+      {/* Domain Stacks inside Home Tab */}
+      <Stack.Screen name="TravelStack" component={TravelStack as any} />
+      <Stack.Screen name="VehicleStack" component={VehicleStack as any} />
+      <Stack.Screen name="DocumentStack" component={DocumentStack as any} />
+      <Stack.Screen name="BusinessStack" component={BusinessStack as any} />
+      <Stack.Screen name="EntertainmentStack" component={EntertainmentStack as any} />
+      <Stack.Screen name="FoodStack" component={FoodStack as any} />
+      <Stack.Screen name="ProductivityStack" component={ProductivityStack as any} />
+      <Stack.Screen name="MemoriesStack" component={MemoriesStack as any} />
+      <Stack.Screen name="PersonalStack" component={PersonalStack as any} />
+      <Stack.Screen name="ExploreStack" component={ExploreStack as any} />
     </Stack.Navigator>
   );
 }

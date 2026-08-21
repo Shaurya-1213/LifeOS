@@ -18,17 +18,9 @@ export function AttentionCenterWidget() {
   const totalAttentionItems =
     pendingConflictsCount + failedAutomationsCount + deadLetterCount + pendingConfirmationsCount;
 
+  // When all systems are operational, hide the widget to keep Home clean
   if (totalAttentionItems === 0) {
-    return (
-      <View style={[styles.container, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-        <View style={styles.healthyRow}>
-          <Ionicons name="checkmark-circle" size={20} color="#10B981" />
-          <Text style={[styles.healthyText, { color: theme.colors.text }]}>
-            All Systems Operational · No Attention Required
-          </Text>
-        </View>
-      </View>
-    );
+    return null;
   }
 
   return (
@@ -94,6 +86,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
+    marginHorizontal: 16,
     marginVertical: 8,
   },
   header: {
@@ -107,15 +100,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 15,
     fontWeight: '700',
-  },
-  healthyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  healthyText: {
-    fontSize: 13,
-    fontWeight: '500',
   },
   itemList: {
     gap: 8,

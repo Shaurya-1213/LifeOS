@@ -19,6 +19,7 @@ export class NavigationResolver {
       Settings: 'SettingsStack',
       Profile: 'SettingsStack',
       Home: 'HomeStack',
+      Explore: 'ExploreStack',
     };
     return map[stackName] || stackName;
   }
@@ -164,6 +165,9 @@ export class NavigationResolver {
           break;
         case 'recentlyviewed':
           navigation.navigate('RecentlyViewedScreen');
+          break;
+        case 'explore':
+          navigation.navigate('ExploreScreen');
           break;
         default:
           break;
