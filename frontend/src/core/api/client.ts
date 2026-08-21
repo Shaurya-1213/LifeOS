@@ -52,8 +52,34 @@ const createStorage = (): IStorageAdapter => {
 export const storage = createStorage();
 const TOKEN_KEY = 'lifeos_access_token';
 
+import Constants from 'expo-constants';
+
+const getBaseUrl = (): string => {
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
+  }
+
+  const hostUri =
+    Constants.expoConfig?.hostUri ||
+    (Constants as any)?.manifest2?.extra?.expoClient?.hostUri ||
+    (Constants as any)?.manifest?.debuggerHost;
+
+  if (hostUri) {
+    const host = hostUri.split(':')[0];
+    if (host) {
+      return `http://${host}:5000/api/v1`;
+    }
+  }
+
+  if (Platform.OS === 'android') {
+    return 'http://10.0.2.2:5000/api/v1';
+  }
+
+  return 'http://localhost:5000/api/v1';
+};
+
 export const apiClient = axios.create({
-  baseURL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000/api/v1',
+  baseURL: getBaseUrl(),
   withCredentials: true,
 });
 

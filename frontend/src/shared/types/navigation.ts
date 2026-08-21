@@ -20,6 +20,18 @@ export type HomeStackParamList = {
   WorkspaceCreateScreen: undefined;
   WorkspaceMembersScreen: undefined;
   WorkspaceSettingsScreen: undefined;
+  SecurityDashboardScreen: undefined;
+  ActivityFeedScreen: undefined;
+  RecentlyViewedScreen: undefined;
+  FavoritesScreen: undefined;
+  IntelligenceScreen: undefined;
+  TimelineHomeScreen: undefined;
+  SyncDashboardScreen: undefined;
+  WorkflowExecutionDetailsScreen: { id?: string };
+};
+
+export type AssistantStackParamList = {
+  ConversationScreen: undefined;
 };
 
 export type PlannerStackParamList = {
@@ -142,30 +154,54 @@ export type PersonalStackParamList = {
   InsuranceDashboard: undefined;
 };
 
+export type SearchStackParamList = {
+  GlobalSearchHome: undefined;
+  SearchResults: { query: string };
+  SearchFilters: undefined;
+};
+
 export type SettingsStackParamList = {
   SettingsScreen: undefined;
   PersonalizationDashboard: undefined;
   WorkspaceCreateScreen: undefined;
   WorkspaceMembersScreen: undefined;
   WorkspaceSettingsScreen: undefined;
+  SecurityDashboardScreen: undefined;
 };
 
 export type MainTabParamList = {
   HomeTab: NavigatorScreenParams<HomeStackParamList>;
-  PlannerTab: NavigatorScreenParams<PlannerStackParamList>;
-  QuickAdd: undefined;
-  PersonalTab: NavigatorScreenParams<PersonalStackParamList>;
-  MemoriesTab: NavigatorScreenParams<MemoriesStackParamList>;
-  TravelTab: NavigatorScreenParams<TravelStackParamList>;
-  VehicleTab: NavigatorScreenParams<VehicleStackParamList>;
-  DocumentTab: NavigatorScreenParams<DocumentStackParamList>;
-  BusinessTab: NavigatorScreenParams<BusinessStackParamList>;
-  EntertainmentTab: NavigatorScreenParams<EntertainmentStackParamList>;
-  FoodTab: NavigatorScreenParams<FoodStackParamList>;
-  SettingsTab: NavigatorScreenParams<SettingsStackParamList>;
+  AITab: NavigatorScreenParams<AssistantStackParamList>;
+  AddTab: undefined;
+  SearchTab: NavigatorScreenParams<SearchStackParamList>;
+  ProfileTab: NavigatorScreenParams<SettingsStackParamList>;
 };
 
 export type RootNavigationParamList = {
   Auth: NavigatorScreenParams<AuthNavigationParamList>;
   Main: NavigatorScreenParams<MainTabParamList>;
+
+  // Secondary Domain Stacks
+  TravelStack: NavigatorScreenParams<TravelStackParamList>;
+  VehicleStack: NavigatorScreenParams<VehicleStackParamList>;
+  DocumentStack: NavigatorScreenParams<DocumentStackParamList>;
+  BusinessStack: NavigatorScreenParams<BusinessStackParamList>;
+  EntertainmentStack: NavigatorScreenParams<EntertainmentStackParamList>;
+  FoodStack: NavigatorScreenParams<FoodStackParamList>;
+  ProductivityStack: NavigatorScreenParams<PlannerStackParamList>;
+  MemoriesStack: NavigatorScreenParams<MemoriesStackParamList>;
+  PersonalStack: NavigatorScreenParams<PersonalStackParamList>;
+  SearchStack: NavigatorScreenParams<SearchStackParamList>;
+  SettingsStack: NavigatorScreenParams<SettingsStackParamList>;
+  ExploreStack: NavigatorScreenParams<ExploreStackParamList>;
+
+  // Standalone Secondary Screens & Routes
+  ActivityFeedScreen: undefined;
+  RecentlyViewedScreen: undefined;
+  FavoritesScreen: undefined;
+  SecurityDashboardScreen: undefined;
+  WorkflowExecutionDetailsScreen: { id?: string } | undefined;
+  TimelineHomeScreen: undefined;
+  SyncDashboardScreen: undefined;
+  IntelligenceScreen: undefined;
 };

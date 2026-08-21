@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useState, useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { Ionicons } from '@expo/vector-icons';
-import Animated, { useAnimatedStyle, withTiming, useSharedValue } from 'react-native-reanimated';
 import { SearchResult } from '../../../modules/search/types';
 import { SearchResultCard } from './SearchResultCard';
 
@@ -17,18 +16,17 @@ export function SearchGroup({ name, results, onPressPreview, defaultExpanded = t
   const { theme } = useAppTheme();
   const [expanded, setExpanded] = useState(defaultExpanded);
   
-  const heightValue = useSharedValue(defaultExpanded ? 1 : 0);
+  const opacityAnim = useRef(new Animated.Value(defaultExpanded ? 1 : 0)).current;
 
   const toggleExpand = () => {
-    setExpanded(!expanded);
-    heightValue.value = withTiming(expanded ? 0 : 1, { duration: 300 });
+    const nextState = !expanded;
+    setExpanded(nextState);
+    Animated.timing(opacityAnim, {
+      toValue: nextState ? 1 : 0,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
   };
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    opacity: heightValue.value,
-    transform: [{ scaleY: heightValue.value }],
-    display: heightValue.value === 0 ? 'none' : 'flex'
-  }));
 
   if (!results || results.length === 0) return null;
 
@@ -42,7 +40,7 @@ export function SearchGroup({ name, results, onPressPreview, defaultExpanded = t
       </TouchableOpacity>
       
       {expanded && (
-        <Animated.View style={animatedStyle}>
+        <Animated.View style={{ opacity: opacityAnim }}>
           {results.map((result) => (
             <SearchResultCard 
               key={result.id} 

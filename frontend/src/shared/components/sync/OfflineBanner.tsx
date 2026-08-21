@@ -15,20 +15,27 @@ export function OfflineBanner() {
 
   if (isSyncing) {
     return (
-      <View style={[styles.banner, { backgroundColor: '#3B82F6' }]}>
-        <Ionicons name="sync-outline" size={15} color="#FFFFFF" />
-        <Text style={styles.text}>Synchronizing queued changes with LifeOS Cloud...</Text>
+      <View style={[styles.banner, { backgroundColor: '#1E3A8A', borderColor: '#3B82F6' }]}>
+        <Ionicons name="sync-outline" size={15} color="#93C5FD" />
+        <Text style={[styles.text, { color: '#EFF6FF' }]} numberOfLines={1}>
+          Synchronizing queued changes with LifeOS Cloud...
+        </Text>
       </View>
     );
   }
 
   return (
-    <View style={[styles.banner, { backgroundColor: '#D97706' }]}>
-      <Ionicons name="cloud-offline" size={15} color="#FFFFFF" />
-      <Text style={styles.text}>
+    <View style={[styles.banner, { backgroundColor: 'rgba(217, 119, 6, 0.2)', borderColor: '#D97706' }]}>
+      <Ionicons name="cloud-offline" size={15} color="#FBBF24" />
+      <Text style={[styles.text, { color: '#FEF3C7' }]} numberOfLines={1}>
         Offline Mode — {pendingCount > 0 ? `${pendingCount} mutation(s) queued` : 'Browsing local cache'}
       </Text>
-      <TouchableOpacity onPress={() => SyncStatusManager.syncNow()} style={styles.retryBtn}>
+      <TouchableOpacity
+        onPress={() => SyncStatusManager.syncNow()}
+        style={styles.retryBtn}
+        accessibilityRole="button"
+        accessibilityLabel="Retry cloud sync"
+      >
         <Text style={styles.retryText}>Retry</Text>
       </TouchableOpacity>
     </View>
@@ -39,7 +46,12 @@ const styles = StyleSheet.create({
   banner: {
     flexDirection: 'row',
     paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
+    marginHorizontal: 16,
+    marginTop: 8,
+    marginBottom: 4,
+    borderRadius: 10,
+    borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
     gap: 8,
@@ -47,19 +59,18 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#FFFFFF',
     flexShrink: 1,
   },
   retryBtn: {
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    backgroundColor: '#D97706',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
     borderRadius: 6,
-    marginLeft: 4,
+    marginLeft: 'auto',
   },
   retryText: {
     color: '#FFFFFF',
     fontSize: 11,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
 });

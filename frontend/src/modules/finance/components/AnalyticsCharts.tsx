@@ -1,6 +1,5 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Dimensions } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, Dimensions, Animated, Easing } from 'react-native';
 import { useAppTheme } from '../../../theme/ThemeProvider';
 
 const { width } = Dimensions.get('window');
@@ -12,7 +11,8 @@ interface BarChartProps {
 }
 
 export const BarChart: React.FC<BarChartProps> = ({ data, color }) => {
-  const { theme } = useAppTheme(); const colors = theme.colors;
+  const { theme } = useAppTheme();
+  const colors = theme.colors;
   const maxVal = Math.max(...data.map(d => d.value), 1);
   const barColor = color || colors.primary;
 
@@ -34,21 +34,19 @@ export const BarChart: React.FC<BarChartProps> = ({ data, color }) => {
   );
 };
 
-const AnimatedBar = ({ height, color }: { height: number, color: string }) => {
-  const animatedHeight = useSharedValue(0);
+const AnimatedBar = ({ height, color }: { height: number; color: string }) => {
+  const animatedHeight = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    animatedHeight.value = withTiming(height, {
+    Animated.timing(animatedHeight, {
+      toValue: height,
       duration: 800,
       easing: Easing.out(Easing.exp),
-    });
-  }, [height, animatedHeight]);
+      useNativeDriver: false,
+    }).start();
+  }, [height]);
 
-  const style = useAnimatedStyle(() => ({
-    height: animatedHeight.value,
-  }));
-
-  return <Animated.View style={[styles.barFill, { backgroundColor: color }, style]} />;
+  return <Animated.View style={[styles.barFill, { backgroundColor: color, height: animatedHeight }]} />;
 };
 
 const styles = StyleSheet.create({

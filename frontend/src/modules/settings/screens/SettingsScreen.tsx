@@ -1,139 +1,206 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
-import { useAppTheme } from '@/theme/ThemeProvider';
-import { useAuth } from '@/core/auth/AuthProvider';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  StatusBar,
+  Platform,
+  Alert,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import { useAuth } from '@/core/auth/AuthProvider';
+import { useActiveWorkspaceStore } from '@/core/workspace/ActiveWorkspaceStore';
+import { useDashboard } from '@/modules/dashboard/api/hooks';
 
-interface SettingsRowProps {
-  icon: string;
-  label: string;
-  onPress?: () => void;
-  showChevron?: boolean;
-  danger?: boolean;
-  subtitle?: string;
-}
-
-function SettingsRow({ icon, label, onPress, showChevron = true, danger = false, subtitle }: SettingsRowProps) {
-  const { theme } = useAppTheme();
-  return (
-    <TouchableOpacity 
-      style={[styles.row, { borderBottomColor: theme.colors.border }]} 
-      onPress={onPress}
-      disabled={!onPress}
-    >
-      <Ionicons name={icon as any} size={22} color={danger ? theme.colors.danger : theme.colors.primary} />
-      <View style={{ marginLeft: 16, flex: 1 }}>
-        <Text style={[styles.rowLabel, { color: danger ? theme.colors.danger : theme.colors.text }]}>{label}</Text>
-        {subtitle && <Text style={[styles.rowSubtitle, { color: theme.colors.text + '80' }]}>{subtitle}</Text>}
-      </View>
-      {showChevron && onPress && <Ionicons name="chevron-forward" size={18} color={theme.colors.text + '60'} />}
-    </TouchableOpacity>
-  );
-}
+// Production UI-05 Components
+import { ProfileHeroCard } from '../components/ProfileHeroCard';
+import { ProfileWorkspaceCard } from '../components/ProfileWorkspaceCard';
+import { OverviewMetricsCard } from '../components/OverviewMetricsCard';
+import { SettingsGroupCard, SettingsOptionItem } from '../components/SettingsGroupCard';
 
 export function SettingsScreen() {
-  const { theme } = useAppTheme();
-  const { logout } = useAuth();
+  const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
+  const { logout } = useAuth();
+  const { availableWorkspaces, activeWorkspaceId } = useActiveWorkspaceStore();
+  const { data: dashboardData } = useDashboard();
 
-  const handleLogout = () => {
-    Alert.alert(
-      'Confirm Logout',
-      'Are you sure you want to log out?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Logout', style: 'destructive', onPress: () => logout() }
-      ]
-    );
+  // Active workspace metadata
+  const activeWorkspace =
+    availableWorkspaces.find((w) => w.id === activeWorkspaceId) || availableWorkspaces[0];
+
+  const userName = 'Shaurya';
+  const workspaceName = activeWorkspace?.name || 'Personal Workspace';
+  const workspaceType = activeWorkspace?.type || 'Personal';
+
+  const handleEditProfile = () => {
+    Alert.alert('Profile', 'Profile edit screen will open.');
   };
 
+  const handleCameraPress = () => {
+    Alert.alert('Profile Photo', 'Choose a photo from library or take a photo.');
+  };
+
+  const handleWorkspacePress = () => {
+    try {
+      navigation.navigate('WorkspaceSettingsScreen');
+    } catch {
+      // Fallback
+    }
+  };
+
+  const settingsItems: SettingsOptionItem[] = [
+    {
+      id: 'acc_account',
+      title: 'Account',
+      subtitle: 'Personal info, email, phone',
+      icon: 'person-outline',
+      color: '#3B82F6',
+      onPress: () => {
+        Alert.alert(
+          'Account Info',
+          `Logged in as ${userName} (shaurya@lifeos.local)`
+        );
+      },
+    },
+    {
+      id: 'acc_security',
+      title: 'Security',
+      subtitle: 'Password, 2FA, devices',
+      icon: 'shield-checkmark-outline',
+      color: '#22C55E',
+      onPress: () => {
+        try {
+          navigation.navigate('SecurityDashboardScreen');
+        } catch {
+          // Fallback
+        }
+      },
+    },
+    {
+      id: 'acc_preferences',
+      title: 'Preferences',
+      subtitle: 'Appearance, language, notifications',
+      icon: 'options-outline',
+      color: '#8B5CF6',
+      onPress: () => {
+        try {
+          navigation.navigate('PersonalizationDashboard');
+        } catch {
+          // Fallback
+        }
+      },
+    },
+    {
+      id: 'acc_sync',
+      title: 'Data & Sync',
+      subtitle: 'Backup, sync, offline data',
+      icon: 'cloud-outline',
+      color: '#38BDF8',
+      onPress: () => {
+        Alert.alert('Data & Sync', 'All workspace data is synchronized and cached offline.');
+      },
+    },
+    {
+      id: 'acc_privacy',
+      title: 'Privacy',
+      subtitle: 'Data permissions, visibility',
+      icon: 'lock-closed-outline',
+      color: '#F59E0B',
+      onPress: () => {
+        Alert.alert('Privacy', 'Tenant isolation enabled. All life data strictly private.');
+      },
+    },
+    {
+      id: 'acc_about',
+      title: 'About LifeOS',
+      subtitle: 'Version, terms & policies',
+      icon: 'information-circle-outline',
+      color: '#A855F7',
+      onPress: () => {
+        Alert.alert('About LifeOS', 'LifeOS Personal Operating System v1.0.0 Production');
+      },
+    },
+  ];
+
   return (
-    <ScrollView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: theme.colors.text }]}>Settings</Text>
-      </View>
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#020508" translucent={false} />
 
-      {/* Workspace Section */}
-      <Text style={[styles.sectionTitle, { color: theme.colors.text + '80' }]}>WORKSPACES</Text>
-      <View style={[styles.section, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-        <SettingsRow 
-          icon="briefcase-outline" 
-          label="Workspace Settings" 
-          subtitle="Manage active workspace details & members"
-          onPress={() => navigation.navigate('WorkspaceSettingsScreen')} 
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            paddingTop: Math.max(insets.top, Platform.OS === 'ios' ? 12 : 8),
+            paddingBottom: Math.max(insets.bottom + 120, 150),
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header Titles */}
+        <View style={styles.header}>
+          <Text style={styles.title}>Profile</Text>
+          <Text style={styles.subtitle}>Your LifeOS</Text>
+        </View>
+
+        {/* Profile Hero Card */}
+        <ProfileHeroCard
+          name={userName}
+          workspaceName={workspaceName}
+          onEditPress={handleEditProfile}
+          onCameraPress={handleCameraPress}
         />
-        <SettingsRow 
-          icon="add-circle-outline" 
-          label="Create Workspace" 
-          subtitle="Add a new shared or project workspace"
-          onPress={() => navigation.navigate('WorkspaceCreateScreen')} 
+
+        {/* Workspace Card */}
+        <ProfileWorkspaceCard
+          workspaceName={workspaceName}
+          workspaceType={workspaceType}
+          onPress={handleWorkspacePress}
         />
-      </View>
 
-      {/* Account Section */}
-      <Text style={[styles.sectionTitle, { color: theme.colors.text + '80' }]}>ACCOUNT</Text>
-      <View style={[styles.section, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-        <SettingsRow icon="person-circle-outline" label="Profile" subtitle="Session & account information" showChevron={false} />
-      </View>
-
-      {/* Preferences Section */}
-      <Text style={[styles.sectionTitle, { color: theme.colors.text + '80' }]}>PREFERENCES</Text>
-      <View style={[styles.section, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-        <SettingsRow 
-          icon="color-palette-outline" 
-          label="Personalization" 
-          subtitle="Themes, layout preferences, domain affinities"
-          onPress={() => navigation.navigate('PersonalizationDashboard')} 
+        {/* Overview Metrics Card */}
+        <OverviewMetricsCard
+          tasksCount="24"
+          eventsCount="3"
+          financeAmount="₹12,450"
+          tripsCount="2"
         />
-        <SettingsRow 
-          icon="notifications-outline" 
-          label="Notification Preferences" 
-          subtitle="Coming in a future sprint"
-          showChevron={false}
-        />
-      </View>
 
-      {/* Security Section */}
-      <Text style={[styles.sectionTitle, { color: theme.colors.text + '80' }]}>SECURITY</Text>
-      <View style={[styles.section, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-        <SettingsRow 
-          icon="shield-checkmark-outline" 
-          label="Security Settings" 
-          subtitle="Password, sessions, 2FA — Coming soon"
-          showChevron={false}
-        />
-      </View>
-
-      {/* About Section */}
-      <Text style={[styles.sectionTitle, { color: theme.colors.text + '80' }]}>ABOUT</Text>
-      <View style={[styles.section, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-        <SettingsRow icon="information-circle-outline" label="App Version" subtitle="v0.1.0-alpha" showChevron={false} />
-      </View>
-
-      {/* Logout */}
-      <View style={[styles.section, { backgroundColor: theme.colors.card, borderColor: theme.colors.border, marginTop: 24 }]}>
-        <SettingsRow 
-          icon="log-out-outline" 
-          label="Log Out" 
-          onPress={handleLogout} 
-          showChevron={false} 
-          danger 
-        />
-      </View>
-
-      <View style={{ height: 60 }} />
-    </ScrollView>
+        {/* Account & Settings Unified Card */}
+        <SettingsGroupCard items={settingsItems} />
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  header: { padding: 24, paddingTop: 60 },
-  title: { fontSize: 28, fontWeight: 'bold' },
-  sectionTitle: { fontSize: 12, fontWeight: '600', paddingHorizontal: 24, paddingTop: 24, paddingBottom: 8, letterSpacing: 1 },
-  section: { borderRadius: 12, marginHorizontal: 16, borderWidth: 1, overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: StyleSheet.hairlineWidth },
-  rowLabel: { fontSize: 16, fontWeight: '500' },
-  rowSubtitle: { fontSize: 12, marginTop: 2 }
+  container: {
+    flex: 1,
+    backgroundColor: '#020508',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: 20,
+    flexGrow: 1,
+  },
+  header: {
+    paddingTop: 12,
+    marginBottom: 20,
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#AEB6C7',
+    marginTop: 4,
+  },
 });

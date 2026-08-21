@@ -27,7 +27,7 @@ export function FinanceSummaryWidget() {
   return (
     <TouchableOpacity 
       style={[styles.widget, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
-      onPress={() => navigation.navigate('Finance', { screen: 'FinanceDashboard' })}
+      onPress={() => navigation.navigate('FinanceDashboard')}
     >
       <View style={[styles.iconContainer, { backgroundColor: theme.colors.primary + '20' }]}>
         <Ionicons name="wallet-outline" size={24} color={theme.colors.primary} />

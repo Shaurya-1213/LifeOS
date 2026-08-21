@@ -17,7 +17,7 @@ export function PersonalHealthWidget() {
   return (
     <TouchableOpacity
       style={[styles.card, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
-      onPress={() => navigation.navigate('PersonalTab', { screen: 'PersonalDashboard' })}
+      onPress={() => navigation.navigate('PersonalStack', { screen: 'PersonalDashboard' })}
       activeOpacity={0.8}
     >
       <View style={styles.header}>

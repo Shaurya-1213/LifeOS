@@ -6,6 +6,7 @@ import { PersonalizationDashboardScreen } from '@/modules/personalization/screen
 import { WorkspaceCreateScreen } from '@/modules/workspaces/screens/WorkspaceCreateScreen';
 import { WorkspaceMembersScreen } from '@/modules/workspaces/screens/WorkspaceMembersScreen';
 import { WorkspaceSettingsScreen } from '@/modules/workspaces/screens/WorkspaceSettingsScreen';
+import { SecurityDashboardScreen } from '@/modules/security/screens/SecurityDashboardScreen';
 
 const Stack = createNativeStackNavigator<SettingsStackParamList>();
 
@@ -17,6 +18,7 @@ export function SettingsStack() {
       <Stack.Screen name="WorkspaceCreateScreen" component={WorkspaceCreateScreen} />
       <Stack.Screen name="WorkspaceMembersScreen" component={WorkspaceMembersScreen} />
       <Stack.Screen name="WorkspaceSettingsScreen" component={WorkspaceSettingsScreen} />
+      <Stack.Screen name="SecurityDashboardScreen" component={SecurityDashboardScreen} />
     </Stack.Navigator>
   );
 }

@@ -2,19 +2,46 @@ import { NavigationMetadata } from '../types';
 import { NavigationProp } from '@react-navigation/native';
 
 export class NavigationResolver {
+  private static normalizeStack(stackName: string): string {
+    const map: Record<string, string> = {
+      Travel: 'TravelStack',
+      Vehicle: 'VehicleStack',
+      Personal: 'PersonalStack',
+      Memories: 'MemoriesStack',
+      Food: 'FoodStack',
+      Entertainment: 'EntertainmentStack',
+      Documents: 'DocumentStack',
+      Document: 'DocumentStack',
+      Business: 'BusinessStack',
+      Productivity: 'ProductivityStack',
+      Planner: 'ProductivityStack',
+      Search: 'SearchStack',
+      Settings: 'SettingsStack',
+      Profile: 'SettingsStack',
+      Home: 'HomeStack',
+    };
+    return map[stackName] || stackName;
+  }
+
   static navigate(navigation: NavigationProp<any>, metadata?: NavigationMetadata) {
     if (!metadata) return;
 
     if (metadata.deepLink) {
-      return;
+      // Optional deep link string resolution can fall through or be parsed
     }
 
     if (metadata.stack && metadata.screen) {
-      navigation.navigate(metadata.stack, {
-        screen: metadata.screen,
-        params: metadata.params
-      });
-      return;
+      const normalizedStack = this.normalizeStack(metadata.stack);
+      try {
+        navigation.navigate(normalizedStack, {
+          screen: metadata.screen,
+          params: metadata.params,
+        });
+        return;
+      } catch {
+        navigation.navigate(metadata.screen, metadata.params);
+        return;
+      }
     }
 
     if (metadata.screen) {
@@ -23,80 +50,111 @@ export class NavigationResolver {
     }
 
     // Auto-resolve by entityType & entityId
-    if (metadata.entityType && metadata.entityId) {
+    if (metadata.entityType) {
       const type = metadata.entityType.toLowerCase();
       const id = metadata.entityId;
 
       switch (type) {
         case 'trip':
-          navigation.navigate('Travel', { screen: 'TripDetails', params: { id } });
+          navigation.navigate('TravelStack', { screen: 'TripDetails', params: { id } });
           break;
         case 'place':
-          navigation.navigate('Travel', { screen: 'PlaceDetails', params: { id } });
+          navigation.navigate('TravelStack', { screen: 'PlaceDetails', params: { id } });
           break;
         case 'travel':
-          navigation.navigate('Travel');
+          navigation.navigate('TravelStack', { screen: 'TravelDashboard' });
           break;
         case 'vehicle':
-          navigation.navigate('Vehicle', { screen: 'VehicleDetails', params: { id } });
+          navigation.navigate('VehicleStack', { screen: 'VehicleDetails', params: { id } });
           break;
         case 'person':
         case 'contact':
-          navigation.navigate('Personal', { screen: 'PersonDetails', params: { id } });
+        case 'family':
+          navigation.navigate('PersonalStack', { screen: 'PersonDetails', params: { id } });
+          break;
+        case 'medical':
+          navigation.navigate('PersonalStack', { screen: 'MedicalRecordDetails', params: { id } });
           break;
         case 'personal':
-          navigation.navigate('Personal');
+          navigation.navigate('PersonalStack', { screen: 'PersonalDashboard' });
           break;
         case 'memory':
-          navigation.navigate('Memories', { screen: 'MemoryDetails', params: { id } });
+          navigation.navigate('MemoriesStack', { screen: 'MemoryDetails', params: { id } });
           break;
         case 'album':
-          navigation.navigate('Memories', { screen: 'AlbumDetails', params: { id } });
+          navigation.navigate('MemoriesStack', { screen: 'AlbumDetails', params: { id } });
           break;
         case 'achievement':
-          navigation.navigate('Memories', { screen: 'AchievementDetails', params: { id } });
+          navigation.navigate('MemoriesStack', { screen: 'AchievementDetails', params: { id } });
           break;
         case 'memories':
-          navigation.navigate('Memories');
+          navigation.navigate('MemoriesStack', { screen: 'MemoryDashboard' });
           break;
         case 'food':
         case 'fooditem':
-          navigation.navigate('Food', { screen: 'FoodDetails', params: { id } });
+          navigation.navigate('FoodStack', { screen: 'FoodDetails', params: { id } });
+          break;
+        case 'experience':
+          navigation.navigate('FoodStack', { screen: 'ExperienceDetails', params: { id } });
           break;
         case 'entertainment':
         case 'media':
         case 'mediaitem':
-          navigation.navigate('Entertainment', { screen: 'MediaDetails', params: { id } });
+          navigation.navigate('EntertainmentStack', { screen: 'MediaDetails', params: { id } });
           break;
         case 'document':
         case 'documents':
-          navigation.navigate('Documents', { screen: 'DocumentDetails', params: { id } });
+          navigation.navigate('DocumentStack', { screen: 'DocumentDetails', params: { id } });
           break;
-        case 'business':
+        case 'company':
+          navigation.navigate('BusinessStack', { screen: 'CompanyDetails', params: { id } });
+          break;
         case 'project':
         case 'businessproject':
-          navigation.navigate('Business', { screen: 'ProjectDetails', params: { id } });
+          navigation.navigate('BusinessStack', { screen: 'ProjectDetails', params: { id } });
+          break;
+        case 'client':
+          navigation.navigate('BusinessStack', { screen: 'ClientDetails', params: { id } });
+          break;
+        case 'idea':
+          navigation.navigate('BusinessStack', { screen: 'IdeaDetails', params: { id } });
+          break;
+        case 'meeting':
+          navigation.navigate('BusinessStack', { screen: 'MeetingDetails', params: { id } });
+          break;
+        case 'business':
+          navigation.navigate('BusinessStack', { screen: 'BusinessDashboard' });
           break;
         case 'finance':
         case 'payment':
         case 'transaction':
-          navigation.navigate('Finance');
+          navigation.navigate('HomeStack', { screen: 'PaymentList' });
           break;
         case 'task':
         case 'productivity':
-          navigation.navigate('PlannerTab', { screen: 'TaskDetails', params: { id } });
+        case 'routine':
+          navigation.navigate('ProductivityStack', { screen: 'PlannerScreen' });
           break;
         case 'workflow':
         case 'automation':
-          navigation.navigate('SettingsTab', { screen: 'AutomationDetails', params: { id } });
+          navigation.navigate('WorkflowExecutionDetailsScreen', { id });
           break;
         case 'notification':
         case 'notifications':
-          navigation.navigate('SettingsTab', { screen: 'NotificationCenter' });
+          navigation.navigate('HomeStack', { screen: 'NotificationCenter' });
           break;
         case 'sync':
         case 'conflict':
-          navigation.navigate('SettingsTab', { screen: 'SyncManagement' });
+          navigation.navigate('SyncDashboardScreen');
+          break;
+        case 'security':
+          navigation.navigate('SecurityDashboardScreen');
+          break;
+        case 'intelligence':
+          navigation.navigate('IntelligenceScreen');
+          break;
+        case 'timeline':
+          navigation.navigate('TimelineHomeScreen');
           break;
         case 'activity':
           navigation.navigate('ActivityFeedScreen');
@@ -106,12 +164,6 @@ export class NavigationResolver {
           break;
         case 'recentlyviewed':
           navigation.navigate('RecentlyViewedScreen');
-          break;
-        case 'archived':
-          navigation.navigate('ArchivedScreen');
-          break;
-        case 'recentlydeleted':
-          navigation.navigate('RecentlyDeletedScreen');
           break;
         default:
           break;

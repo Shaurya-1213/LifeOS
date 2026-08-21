@@ -19,7 +19,7 @@ export function TravelSummaryWidget() {
   return (
     <TouchableOpacity
       style={[styles.card, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
-      onPress={() => navigation.navigate('TravelTab', { screen: 'TravelDashboard' })}
+      onPress={() => navigation.navigate('TravelStack', { screen: 'TravelDashboard' })}
       activeOpacity={0.8}
     >
       <View style={styles.header}>

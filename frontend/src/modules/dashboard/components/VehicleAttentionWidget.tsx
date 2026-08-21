@@ -20,7 +20,7 @@ export function VehicleAttentionWidget() {
   return (
     <TouchableOpacity
       style={[styles.card, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
-      onPress={() => navigation.navigate('VehicleTab', { screen: 'VehicleDashboard' })}
+      onPress={() => navigation.navigate('VehicleStack', { screen: 'VehicleDashboard' })}
       activeOpacity={0.8}
     >
       <View style={styles.header}>
