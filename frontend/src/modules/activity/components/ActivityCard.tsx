@@ -17,7 +17,7 @@ export function ActivityCard({ activity }: ActivityCardProps) {
   const getActionColor = () => {
     switch (activity.action) {
       case 'CREATE':
-        return '#10B981'; // Green
+        return '#10B981'; // Green color
       case 'UPDATE':
         return '#3B82F6'; // Blue
       case 'DELETE':
