@@ -29,6 +29,7 @@ export type HomeStackParamList = {
   SyncDashboardScreen: undefined;
   WorkflowExecutionDetailsScreen: { id?: string };
   ExploreScreen: undefined;
+  AccountScreen: undefined;
 
   // Domain Stacks inside Home Tab to retain Navigation Bar
   TravelStack?: NavigatorScreenParams<TravelStackParamList>;
@@ -175,6 +176,7 @@ export type SearchStackParamList = {
 
 export type SettingsStackParamList = {
   SettingsScreen: undefined;
+  AccountScreen: undefined;
   PersonalizationDashboard: undefined;
   WorkspaceCreateScreen: undefined;
   WorkspaceMembersScreen: undefined;

@@ -22,6 +22,7 @@ import { TimelineHomeScreen } from '@/modules/timeline/screens/TimelineScreens';
 import { SyncDashboardScreen } from '@/modules/sync/screens/SyncScreens';
 import { WorkflowExecutionDetailsScreen } from '@/modules/workflows/screens/WorkflowExecutionDetailsScreen';
 import { ExploreScreen } from '@/navigation/screens/ExploreScreen';
+import { AccountScreen } from '@/modules/settings/screens/AccountScreen';
 
 // Secondary Domain Stacks embedded to retain bottom navigation bar across all screens
 import { TravelStack } from '@/modules/travel/navigation/TravelStack';
@@ -61,6 +62,7 @@ export function HomeStack() {
       <Stack.Screen name="SyncDashboardScreen" component={SyncDashboardScreen} />
       <Stack.Screen name="WorkflowExecutionDetailsScreen" component={WorkflowExecutionDetailsScreen} />
       <Stack.Screen name="ExploreScreen" component={ExploreScreen} />
+      <Stack.Screen name="AccountScreen" component={AccountScreen} />
 
       {/* Domain Stacks inside Home Tab */}
       <Stack.Screen name="TravelStack" component={TravelStack as any} />

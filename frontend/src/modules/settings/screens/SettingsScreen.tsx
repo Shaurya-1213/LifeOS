@@ -36,11 +36,19 @@ export function SettingsScreen() {
   const workspaceType = activeWorkspace?.type || 'Personal';
 
   const handleEditProfile = () => {
-    Alert.alert('Profile', 'Profile edit screen will open.');
+    try {
+      navigation.navigate('AccountScreen');
+    } catch {
+      // Fallback
+    }
   };
 
   const handleCameraPress = () => {
-    Alert.alert('Profile Photo', 'Choose a photo from library or take a photo.');
+    try {
+      navigation.navigate('AccountScreen');
+    } catch {
+      Alert.alert('Profile Photo', 'Choose a photo from library or take a photo.');
+    }
   };
 
   const handleWorkspacePress = () => {
@@ -59,10 +67,11 @@ export function SettingsScreen() {
       icon: 'person-outline',
       color: '#3B82F6',
       onPress: () => {
-        Alert.alert(
-          'Account Info',
-          `Logged in as ${userName} (shaurya@lifeos.local)`
-        );
+        try {
+          navigation.navigate('AccountScreen');
+        } catch {
+          // Fallback
+        }
       },
     },
     {
