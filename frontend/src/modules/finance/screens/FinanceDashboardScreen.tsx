@@ -79,6 +79,17 @@ export function FinanceDashboardScreen() {
         {/* Header: Wallet Icon + Finance Title + Add (+) Button */}
         <View style={styles.header}>
           <View style={styles.headerLeftRow}>
+            {navigation.canGoBack() && (
+              <TouchableOpacity
+                style={styles.headerBackBtn}
+                onPress={() => navigation.goBack()}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Go back"
+              >
+                <Ionicons name="chevron-back" size={22} color="#F5F7FF" />
+              </TouchableOpacity>
+            )}
             <View style={styles.walletIconBox}>
               <Ionicons name="wallet-outline" size={24} color="#38BDF8" />
             </View>
@@ -630,6 +641,17 @@ const styles = StyleSheet.create({
   headerLeftRow: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  headerBackBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: 'rgba(18, 24, 38, 0.75)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 10,
   },
   walletIconBox: {
     width: 48,

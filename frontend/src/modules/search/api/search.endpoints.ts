@@ -9,8 +9,15 @@ export const SearchEndpoints = {
     if (options?.favoritesOnly) params.append('favoritesOnly', 'true');
     if (options?.entityTypes) params.append('entityTypes', options.entityTypes.join(','));
 
-    const response = await apiClient.get<{ data: GlobalSearchResponse }>(`/search?${params.toString()}`);
-    return response.data.data;
+    const response = await apiClient.get<any>(`/search?${params.toString()}`);
+    const data = response.data?.data || response.data;
+    if (data?.results && Array.isArray(data.results)) {
+      return data;
+    }
+    if (Array.isArray(data)) {
+      return { results: data };
+    }
+    return { results: [] };
   },
   
   getDiagnostics: async (): Promise<any[]> => {

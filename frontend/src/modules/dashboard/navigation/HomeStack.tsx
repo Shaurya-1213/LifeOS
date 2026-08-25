@@ -1,13 +1,11 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { HomeStackParamList } from '@/shared/types/navigation';
+
+// Core Command Center & Dashboard
 import { LifeOSCommandCenterScreen } from '@/modules/dashboard/screens/LifeOSCommandCenterScreen';
-import { FinanceDashboardScreen } from '@/modules/finance/screens/FinanceDashboardScreen';
-import { PaymentListScreen } from '@/modules/finance/screens/PaymentListScreen';
-import { MoneyLentListScreen } from '@/modules/finance/screens/MoneyLentListScreen';
-import { MoneyBorrowedListScreen } from '@/modules/finance/screens/MoneyBorrowedListScreen';
-import { AddEditPaymentScreen } from '@/modules/finance/screens/AddEditPaymentScreen';
-import { FinanceAnalyticsScreen } from '@/modules/finance/screens/FinanceAnalyticsScreen';
+import { ExploreScreen } from '@/navigation/screens/ExploreScreen';
+import { AccountScreen } from '@/modules/settings/screens/AccountScreen';
 import { ConversationScreen } from '@/modules/assistant/screens/ConversationScreen';
 import { NotificationCenterScreen } from '@/modules/notifications/screens/NotificationCenterScreen';
 import { WorkspaceCreateScreen } from '@/modules/workspaces/screens/WorkspaceCreateScreen';
@@ -21,8 +19,28 @@ import { IntelligenceScreen } from '@/modules/intelligence/screens/IntelligenceS
 import { TimelineHomeScreen } from '@/modules/timeline/screens/TimelineScreens';
 import { SyncDashboardScreen } from '@/modules/sync/screens/SyncScreens';
 import { WorkflowExecutionDetailsScreen } from '@/modules/workflows/screens/WorkflowExecutionDetailsScreen';
-import { ExploreScreen } from '@/navigation/screens/ExploreScreen';
-import { AccountScreen } from '@/modules/settings/screens/AccountScreen';
+
+// Finance Module Screens (UI-13 through UI-18)
+import { FinanceDashboardScreen } from '@/modules/finance/screens/FinanceDashboardScreen';
+import { PaymentListScreen } from '@/modules/finance/screens/PaymentListScreen';
+import { MoneyLentListScreen } from '@/modules/finance/screens/MoneyLentListScreen';
+import { MoneyBorrowedListScreen } from '@/modules/finance/screens/MoneyBorrowedListScreen';
+import { AddEditPaymentScreen } from '@/modules/finance/screens/AddEditPaymentScreen';
+import { FinanceAnalyticsScreen } from '@/modules/finance/screens/FinanceAnalyticsScreen';
+
+// Travel Module Screens (UI-19, UI-20, & Full Sub-screens)
+import { TravelDashboardScreen } from '@/modules/travel/screens/TravelDashboardScreen';
+import { TripListScreen } from '@/modules/travel/screens/TripListScreen';
+import { TripDetailsScreen } from '@/modules/travel/screens/TripDetailsScreen';
+import { TripFormScreen } from '@/modules/travel/screens/TripFormScreen';
+import { TravelBucketListScreen } from '@/modules/travel/screens/TravelBucketListScreen';
+import { PlacesScreen } from '@/modules/travel/screens/PlacesScreen';
+import { VisitedPlacesScreen } from '@/modules/travel/screens/VisitedPlacesScreen';
+import { PlaceDetailsScreen } from '@/modules/travel/screens/PlaceDetailsScreen';
+import { PlaceSearchScreen } from '@/modules/travel/screens/PlaceSearchScreen';
+import { ItineraryPlannerScreen } from '@/modules/travel/screens/ItineraryPlannerScreen';
+import { TripItineraryScreen } from '@/modules/travel/screens/TripItineraryScreen';
+import { TravelStatisticsScreen } from '@/modules/travel/screens/TravelStatisticsScreen';
 
 // Secondary Domain Stacks embedded to retain bottom navigation bar across all screens
 import { TravelStack } from '@/modules/travel/navigation/TravelStack';
@@ -41,13 +59,10 @@ const Stack = createNativeStackNavigator<HomeStackParamList>();
 export function HomeStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
+      {/* Home Command Center & Hub */}
       <Stack.Screen name="HomeScreen" component={LifeOSCommandCenterScreen} />
-      <Stack.Screen name="FinanceDashboard" component={FinanceDashboardScreen} />
-      <Stack.Screen name="PaymentList" component={PaymentListScreen} />
-      <Stack.Screen name="MoneyLentList" component={MoneyLentListScreen} />
-      <Stack.Screen name="MoneyBorrowedList" component={MoneyBorrowedListScreen} />
-      <Stack.Screen name="AddEditPayment" component={AddEditPaymentScreen} />
-      <Stack.Screen name="FinanceAnalytics" component={FinanceAnalyticsScreen} />
+      <Stack.Screen name="ExploreScreen" component={ExploreScreen} />
+      <Stack.Screen name="AccountScreen" component={AccountScreen} />
       <Stack.Screen name="AssistantScreen" component={ConversationScreen} />
       <Stack.Screen name="NotificationCenter" component={NotificationCenterScreen} />
       <Stack.Screen name="WorkspaceCreateScreen" component={WorkspaceCreateScreen} />
@@ -61,8 +76,28 @@ export function HomeStack() {
       <Stack.Screen name="TimelineHomeScreen" component={TimelineHomeScreen} />
       <Stack.Screen name="SyncDashboardScreen" component={SyncDashboardScreen} />
       <Stack.Screen name="WorkflowExecutionDetailsScreen" component={WorkflowExecutionDetailsScreen} />
-      <Stack.Screen name="ExploreScreen" component={ExploreScreen} />
-      <Stack.Screen name="AccountScreen" component={AccountScreen} />
+
+      {/* Finance Screens */}
+      <Stack.Screen name="FinanceDashboard" component={FinanceDashboardScreen} />
+      <Stack.Screen name="PaymentList" component={PaymentListScreen} />
+      <Stack.Screen name="MoneyLentList" component={MoneyLentListScreen} />
+      <Stack.Screen name="MoneyBorrowedList" component={MoneyBorrowedListScreen} />
+      <Stack.Screen name="AddEditPayment" component={AddEditPaymentScreen} />
+      <Stack.Screen name="FinanceAnalytics" component={FinanceAnalyticsScreen} />
+
+      {/* Travel Screens */}
+      <Stack.Screen name="TravelDashboard" component={TravelDashboardScreen} />
+      <Stack.Screen name="TripList" component={TripListScreen} />
+      <Stack.Screen name="TripDetails" component={TripDetailsScreen} />
+      <Stack.Screen name="AddEditTrip" component={TripFormScreen} />
+      <Stack.Screen name="BucketList" component={TravelBucketListScreen} />
+      <Stack.Screen name="Places" component={PlacesScreen} />
+      <Stack.Screen name="VisitedPlaces" component={PlacesScreen} />
+      <Stack.Screen name="PlaceDetails" component={PlaceDetailsScreen} />
+      <Stack.Screen name="PlaceSearch" component={PlaceSearchScreen} />
+      <Stack.Screen name="ItineraryPlanner" component={TripItineraryScreen} />
+      <Stack.Screen name="TripItinerary" component={TripItineraryScreen} />
+      <Stack.Screen name="TravelStatistics" component={TravelStatisticsScreen} />
 
       {/* Domain Stacks inside Home Tab */}
       <Stack.Screen name="TravelStack" component={TravelStack as any} />

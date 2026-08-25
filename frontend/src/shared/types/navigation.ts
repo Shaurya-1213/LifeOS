@@ -31,6 +31,113 @@ export type HomeStackParamList = {
   ExploreScreen: undefined;
   AccountScreen: undefined;
 
+  // Travel domain direct routes
+  TravelDashboard: undefined;
+  TripList: undefined;
+  TripDetails: { id: string };
+  AddEditTrip: { id?: string };
+  BucketList: undefined;
+  Places: undefined;
+  VisitedPlaces: undefined;
+  PlaceDetails: { id: string };
+  PlaceSearch: undefined;
+  ItineraryPlanner: { tripId: string };
+  TripItinerary: { tripId?: string; id?: string } | undefined;
+  TravelStatistics: undefined;
+
+  // Vehicle domain direct routes
+  VehicleDashboard: undefined;
+  VehicleList: undefined;
+  VehicleDetails: { id: string };
+  AddEditVehicle: { id?: string };
+  ServiceHistory: undefined;
+  FuelHistory: undefined;
+  RepairHistory: undefined;
+  PollutionCertificates: undefined;
+  VehicleDocuments: undefined;
+  Challans: undefined;
+  VehicleAnalytics: undefined;
+
+  // Document domain direct routes
+  DocumentDashboard: undefined;
+  DocumentList: undefined;
+  DocumentDetails: { id: string };
+  UploadDocument: { id?: string };
+  Categories: undefined;
+  Tags: undefined;
+  DocumentAnalytics: undefined;
+  ExpiryCenter: undefined;
+
+  // Productivity domain direct routes
+  PlannerScreen: undefined;
+
+  // Business domain direct routes
+  BusinessDashboard: undefined;
+  CompanyList: undefined;
+  CompanyDetails: { id: string };
+  AddEditCompany: { id?: string };
+  ProjectList: undefined;
+  ProjectDetails: { id: string };
+  AddEditProject: { id?: string };
+  IdeaList: undefined;
+  IdeaDetails: { id: string };
+  AddEditIdea: { id?: string };
+  ClientList: undefined;
+  ClientDetails: { id: string };
+  AddEditClient: { id?: string };
+  MeetingCalendar: undefined;
+  MeetingDetails: { id: string };
+  AddEditMeeting: { id?: string };
+  BusinessAnalytics: undefined;
+
+  // Entertainment domain direct routes
+  EntertainmentDashboard: undefined;
+  MediaLibrary: undefined;
+  MediaDetails: { id: string };
+  AddEditMedia: { id?: string };
+  Favorites: undefined;
+  ContinueWatching: undefined;
+  ContinueReading: undefined;
+  ContinueListening: undefined;
+  Statistics: undefined;
+
+  // Food domain direct routes
+  FoodDashboard: undefined;
+  FoodLibrary: undefined;
+  FoodDetails: { id: string };
+  AddEditFood: { id?: string };
+  ExperienceDetails: { id: string };
+  AddEditExperience: { id?: string };
+  Wishlist: undefined;
+  FoodMap: undefined;
+
+  // Memories domain direct routes
+  MemoryDashboard: undefined;
+  MemoryList: undefined;
+  AlbumList: undefined;
+  AchievementList: undefined;
+  QuotesLibrary: undefined;
+  PhotoVault: undefined;
+  MemoryDetails: { id: string };
+  AlbumDetails: { id: string };
+  AchievementDetails: { id: string };
+  AddEditMemory: { id?: string };
+  JournalEditor: { id?: string };
+  ReflectionDashboard: undefined;
+  JournalDashboard: undefined;
+
+  // Personal domain direct routes
+  PersonalDashboard: undefined;
+  FamilyList: undefined;
+  PersonDetails: { id: string };
+  AddEditPerson: { id?: string };
+  MedicalDashboard: undefined;
+  MedicalRecordDetails: { id: string };
+  AddEditMedical: { id?: string };
+  RelationshipDashboard: undefined;
+  EmergencyContacts: undefined;
+  InsuranceDashboard: undefined;
+
   // Domain Stacks inside Home Tab to retain Navigation Bar
   TravelStack?: NavigatorScreenParams<TravelStackParamList>;
   VehicleStack?: NavigatorScreenParams<VehicleStackParamList>;
@@ -74,10 +181,12 @@ export type TravelStackParamList = {
   TripDetails: { id: string };
   AddEditTrip: { id?: string };
   BucketList: undefined;
+  Places: undefined;
   VisitedPlaces: undefined;
   PlaceDetails: { id: string };
   PlaceSearch: undefined;
   ItineraryPlanner: { tripId: string };
+  TripItinerary: { tripId?: string; id?: string } | undefined;
   TravelStatistics: undefined;
 };
 

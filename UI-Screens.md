@@ -251,7 +251,7 @@ SettingsStack (Profile Tab)
 
 ---
 
-## 🎨 14. UI Reference Mapping Index (UI-01 through UI-12)
+## 🎨 14. UI Reference Mapping Index (UI-01 through UI-26)
 
 | Identifier | Screen Name | File Path | Route Key |
 | :--- | :--- | :--- | :--- |
@@ -268,6 +268,17 @@ SettingsStack (Profile Tab)
 | **UI-13** | **Finance Dashboard** | [`FinanceDashboardScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/finance/screens/FinanceDashboardScreen.tsx) | `FinanceDashboard` |
 | **UI-14** | **Finance Transactions / Payments** | [`PaymentListScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/finance/screens/PaymentListScreen.tsx) | `PaymentList` |
 | **UI-15** | **Add / Edit Transaction** | [`AddEditPaymentScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/finance/screens/AddEditPaymentScreen.tsx) | `AddEditPayment` |
+| **UI-16** | **Money Lent List** | [`MoneyLentListScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/finance/screens/MoneyLentListScreen.tsx) | `MoneyLentList` |
+| **UI-17** | **Money Borrowed List** | [`MoneyBorrowedListScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/finance/screens/MoneyBorrowedListScreen.tsx) | `MoneyBorrowedList` |
+| **UI-18** | **Finance Analytics** | [`FinanceAnalyticsScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/finance/screens/FinanceAnalyticsScreen.tsx) | `FinanceAnalytics` |
+| **UI-19** | **Travel Dashboard** | [`TravelDashboardScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/travel/screens/TravelDashboardScreen.tsx) | `TravelDashboard` |
+| **UI-20** | **Trips / Trip List** | [`TripListScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/travel/screens/TripListScreen.tsx) | `TripList` |
+| **UI-21** | **Trip Details** | [`TripDetailsScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/travel/screens/TripDetailsScreen.tsx) | `TripDetails` |
+| **UI-22** | **Trip Itinerary** | [`TripItineraryScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/travel/screens/TripItineraryScreen.tsx) | `TripItinerary` |
+| **UI-23** | **Places** | [`PlacesScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/travel/screens/PlacesScreen.tsx) | `Places` |
+| **UI-24** | **Place Details** | [`PlaceDetailsScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/travel/screens/PlaceDetailsScreen.tsx) | `PlaceDetails` |
+| **UI-25** | **Bucket List** | [`TravelBucketListScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/travel/screens/TravelBucketListScreen.tsx) | `BucketList` |
+| **UI-26** | **Vehicle Dashboard** | [`VehicleDashboardScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/vehicle/screens/VehicleDashboardScreen.tsx) | `VehicleDashboard` |
 
 ---
 

@@ -7,7 +7,7 @@ import { SearchGroup } from '../../../shared/components/search/SearchGroup';
 import { SearchFilterChip } from '../../../shared/components/search/SearchFilterChip';
 import { EmptyState } from '../../../shared/components/search/EmptyState';
 import { PreviewBottomSheet } from '../../../shared/components/search/PreviewBottomSheet';
-import { useDebounce } from 'use-debounce'; // Assuming installed
+import { useDebounce } from 'use-debounce';
 
 const FILTERS = ['All', 'Favorites', 'People', 'Finance', 'Travel', 'Food', 'Vehicle', 'Documents', 'Business', 'Entertainment'];
 
@@ -20,24 +20,25 @@ export function SearchResultsScreen() {
   const [activeFilter, setActiveFilter] = useState('All');
   const [previewResult, setPreviewResult] = useState<any>(null);
 
-  const { data, isLoading, error } = useGlobalSearch(debouncedQuery, {
+  const { data, isLoading } = useGlobalSearch(debouncedQuery, {
     favoritesOnly: activeFilter === 'Favorites',
-    // ... map other filters to entityTypes
   });
+
+  const resultsList = Array.isArray(data?.results) ? data.results : [];
 
   // Effect to track history when search succeeds
   React.useEffect(() => {
-    if (data?.results.length && debouncedQuery.length > 2) {
+    if (resultsList.length > 0 && debouncedQuery.length > 2) {
       addSearch(debouncedQuery);
     }
-  }, [data, debouncedQuery]);
+  }, [resultsList, debouncedQuery]);
 
   const handleClear = () => {
     setQuery('');
     setSearchActive(false);
   };
 
-  if (debouncedQuery && !isLoading && (!data || (data as any).results.length === 0)) {
+  if (debouncedQuery && !isLoading && resultsList.length === 0) {
     return <EmptyState query={debouncedQuery} onClear={handleClear} />;
   }
 
@@ -45,7 +46,7 @@ export function SearchResultsScreen() {
     <View style={styles.container}>
       <View style={styles.filtersWrapper}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-          {FILTERS.map(f => (
+          {FILTERS.map((f) => (
             <SearchFilterChip 
               key={f} 
               label={f} 
@@ -57,11 +58,11 @@ export function SearchResultsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.results}>
-        {data?.results.map((group: any) => (
+        {resultsList.map((group: any, idx: number) => (
           <SearchGroup 
-            key={group.name} 
-            name={group.name} 
-            results={group.results} 
+            key={group?.name || group?.id || `group_${idx}`} 
+            name={group?.name || 'Results'} 
+            results={Array.isArray(group?.results) ? group.results : (Array.isArray(group?.items) ? group.items : [])} 
             onPressPreview={setPreviewResult} 
           />
         ))}
@@ -81,5 +82,5 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   filtersWrapper: { paddingVertical: 8 },
   filters: { paddingHorizontal: 16 },
-  results: { padding: 16 }
+  results: { padding: 16 },
 });
