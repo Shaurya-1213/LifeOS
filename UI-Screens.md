@@ -251,7 +251,7 @@ SettingsStack (Profile Tab)
 
 ---
 
-## 🎨 14. UI Reference Mapping Index (UI-01 through UI-26)
+## 🎨 14. UI Reference Mapping Index (UI-01 through UI-28)
 
 | Identifier | Screen Name | File Path | Route Key |
 | :--- | :--- | :--- | :--- |
@@ -279,6 +279,8 @@ SettingsStack (Profile Tab)
 | **UI-24** | **Place Details** | [`PlaceDetailsScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/travel/screens/PlaceDetailsScreen.tsx) | `PlaceDetails` |
 | **UI-25** | **Bucket List** | [`TravelBucketListScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/travel/screens/TravelBucketListScreen.tsx) | `BucketList` |
 | **UI-26** | **Vehicle Dashboard** | [`VehicleDashboardScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/vehicle/screens/VehicleDashboardScreen.tsx) | `VehicleDashboard` |
+| **UI-27** | **Vehicle Details** | [`VehicleDetailsScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/vehicle/screens/VehicleDetailsScreen.tsx) | `VehicleDetails` |
+| **UI-28** | **Fuel History** | [`FuelHistoryScreen.tsx`](file:///c:/Users/hp/Desktop/LifeOS/frontend/src/modules/vehicle/screens/FuelHistoryScreen.tsx) | `FuelHistory` |
 
 ---
 
