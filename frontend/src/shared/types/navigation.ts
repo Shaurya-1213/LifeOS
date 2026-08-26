@@ -51,10 +51,13 @@ export type HomeStackParamList = {
   VehicleDetails: { id: string };
   AddEditVehicle: { id?: string };
   ServiceHistory: undefined;
+  VehicleServiceMaintenance?: { vehicleId?: string };
   FuelHistory: undefined;
-  RepairHistory: undefined;
+  RepairHistory?: { vehicleId?: string };
   PollutionCertificates: undefined;
   VehicleDocuments: undefined;
+  VehicleInsurance?: { vehicleId?: string };
+  VehicleExpenses?: { vehicleId?: string };
   Challans: undefined;
   VehicleAnalytics: undefined;
 
@@ -196,10 +199,13 @@ export type VehicleStackParamList = {
   VehicleDetails: { id: string };
   AddEditVehicle: { id?: string };
   ServiceHistory: undefined;
+  VehicleServiceMaintenance?: { vehicleId?: string };
   FuelHistory: undefined;
-  RepairHistory: undefined;
+  RepairHistory?: { vehicleId?: string };
   PollutionCertificates: undefined;
   VehicleDocuments: undefined;
+  VehicleInsurance?: { vehicleId?: string };
+  VehicleExpenses?: { vehicleId?: string };
   Challans: undefined;
   VehicleAnalytics: undefined;
 };
